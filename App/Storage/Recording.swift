@@ -11,6 +11,10 @@ struct RecordingSegment: Codable, Identifiable, Equatable, Sendable {
     var translation: String?
     var engine: String?
     var bookmarked = false
+    /// What the recognizer wrote, kept when AI correction changed `original` (tap to see or undo).
+    var heard: String?
+
+    var isAICorrected: Bool { heard != nil }
 }
 
 /// AI summary sections, made on Apple Intelligence devices only.

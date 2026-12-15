@@ -36,6 +36,11 @@ struct SettingsView: View {
                             environment.updateSpeechSettings(slow: value, voices: environment.preferences.voices)
                         }
                     NavigationLink("settings.voices") { VoiceSettingsView() }
+                    if TranscriptCorrector.isAvailable {
+                        Toggle("settings.recordingAICorrection", isOn: Binding(
+                            get: { environment.preferences.recordingAICorrection },
+                            set: { environment.preferences.recordingAICorrection = $0 }))
+                    }
                 }
                 Section {
                     Toggle("settings.saveHistory", isOn: $saveHistory)

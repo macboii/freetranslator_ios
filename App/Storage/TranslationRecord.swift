@@ -86,6 +86,8 @@ enum SchemaV1: VersionedSchema {
         var summaryData: Data?
         /// True while recording; still true at launch means the app was killed mid-recording.
         var inProgress: Bool = false
+        /// 0: live captions only, 1: re-transcribed from the file, 2: and AI-corrected.
+        var transcriptPass: Int = 0
 
         init(id: UUID = UUID(), title: String, duration: TimeInterval, sourceLanguage: String,
              targetLanguage: String, audioFileName: String?, segments: [RecordingSegment]) {

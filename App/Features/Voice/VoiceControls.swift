@@ -123,15 +123,17 @@ struct MicButton: View {
     @Environment(SpeechSynthesizer.self) private var speech
     @Binding var picker: LanguagePickerView.Side?
     @State private var voiceSupported = true
+    @State private var showUnsupported = false
 
     private var dictation: Dictation { environment.dictation }
 
     var body: some View {
         Group {
-            if voiceSupported {
-                MicStopButton(dictation: dictation, action: voiceTapped)
-                    .accessibilityIdentifier("entry.voice")
-            }
+            // Never hidden (user feedback 2026-12-15: "the mic keeps disappearing"): dimmed when this
+            // language cannot be heard here, and a tap says why and what to do.
+            MicStopButton(dictation: dictation, action: voiceSupported ? voiceTapped : { showUnsupported = true })
+                .opacity(voiceSupported || dictation.isActive ? 1 : 0.35)
+                .accessibilityIdentifier("entry.voice")
         }
         .onChange(of: dictation.text) { _, text in
             if dictation.isActive { model.inputText = text }
@@ -148,6 +150,26 @@ struct MicButton: View {
             if active { VoiceTip().invalidate(reason: .actionPerformed) }
         }
         .dictationFailureAlert(dictation, onRetry: startListening)
+        .alert(Text("voice.unsupportedLanguage \(model.effectiveSource?.displayName ?? "")"), isPresented: $showUnsupported) {
+            Button("voice.listenAuto") {
+                model.setSource(nil)
+                voiceSupported = true
+                startListening()
+            }
+            Button("voice.changeLanguage") { picker = .source }
+            Button("action.close", role: .cancel) {}
+        } message: {
+            if let source = model.effectiveSource, SpeechLocale.mightNeedDictationLanguage(source) {
+                Text("voice.unsupportedLanguage.dictationHint")
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            // Back from iOS Settings (a dictation language may have been added): check again.
+            Task {
+                guard let source = model.effectiveSource, !model.isAutoDetect else { return }
+                voiceSupported = await dictation.availability(for: source) != .unsupported
+            }
+        }
     }
 
     private func voiceTapped() {

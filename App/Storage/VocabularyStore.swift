@@ -67,6 +67,22 @@ final class VocabularyStore {
         try? context.save()
     }
 
+    func remove(term: String, pair: LanguagePair) {
+        let trimmed = term.trimmingCharacters(in: .whitespacesAndNewlines)
+        let source = pair.source.code
+        let target = pair.target.code
+        try? context.delete(model: VocabItem.self, where: #Predicate {
+            $0.term == trimmed && $0.sourceLanguage == source && $0.targetLanguage == target
+        })
+        try? context.save()
+    }
+
+    /// The one star (user decision 2026-12-15): starring a translation saves it to Vocabulary and
+    /// marks it a favorite in History; un-starring undoes both.
+    func setStarred(_ starred: Bool, term: String, meaning: String, pair: LanguagePair) {
+        if starred { save(term: term, meaning: meaning, pair: pair) } else { remove(term: term, pair: pair) }
+    }
+
     func contains(term: String, pair: LanguagePair) -> Bool {
         let trimmed = term.trimmingCharacters(in: .whitespacesAndNewlines)
         let source = pair.source.code

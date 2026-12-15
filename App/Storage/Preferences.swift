@@ -123,6 +123,12 @@ final class Preferences {
         set { defaults.set(newValue?.code, forKey: "recording.target") }
     }
 
+    /// AI correction of recordings after the second pass (Apple Intelligence devices). On by default.
+    var recordingAICorrection: Bool {
+        get { defaults.object(forKey: "recording.aiCorrection") as? Bool ?? true }
+        set { defaults.set(newValue, forKey: "recording.aiCorrection") }
+    }
+
     var autoSpeak: Bool {
         get { defaults.bool(forKey: Key.autoSpeak) }
         set { defaults.set(newValue, forKey: Key.autoSpeak) }

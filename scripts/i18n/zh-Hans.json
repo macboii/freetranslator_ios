@@ -334,7 +334,21 @@
   "action.less": "收起",
   "recording.noTranslation": "不翻译",
   "recording.auto %@": "自动・%@",
-  "translate.alreadyInTarget %@": "输入的文字已经是%1$@。用其他语言输入就会翻译成%1$@。"
+  "translate.alreadyInTarget %@": "输入的文字已经是%1$@。用其他语言输入就会翻译成%1$@。",
+  "voice.unsupportedLanguage %@": "这台 iPhone 无法使用%@语音输入",
+  "voice.unsupportedLanguage.dictationHint": "在 iPhone 设置 > 通用 > 键盘 > 听写语言 中添加此语言后或许就能使用。添加后回到 App 会再检查一次。",
+  "voice.listenAuto": "用自动检测聆听",
+  "voice.changeLanguage": "更改说话语言",
+  "recording.pass.transcribing": "正在用整段录音整理文字稿",
+  "recording.pass.correcting": "AI 正在修正识别错误",
+  "recording.pass.translating": "正在翻译",
+  "recording.pass.failed": "无法整理文字稿。当前显示的是实时文字稿，可用 ••• > 重新转写 再试一次。",
+  "recording.pass.live": "实时文字稿（大致）",
+  "recording.retranscribe": "重新转写",
+  "recording.revert": "还原",
+  "recording.aiCorrected": "AI 修正",
+  "recording.aiCorrected.hint": "向左轻扫可还原为原本转写的内容",
+  "settings.recordingAICorrection": "用 AI 修正录音文字稿"
  },
  "infoPlist": {
   "CFBundleDisplayName": "Zero翻译",

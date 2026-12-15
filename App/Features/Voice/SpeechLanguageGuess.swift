@@ -21,6 +21,15 @@ enum SpeechLanguageGuess {
         }
     }
 
+    /// The most common script among the letters of `text`, however short.
+    static func script(ofText text: String) -> Script? {
+        var counts: [Script: Int] = [:]
+        for scalar in text.unicodeScalars where CharacterSet.letters.contains(scalar) {
+            counts[script(ofScalar: scalar), default: 0] += 1
+        }
+        return counts.max(by: { $0.value < $1.value })?.key
+    }
+
     /// The main script of the letters in `text`, if one clearly dominates (70%).
     static func dominantScript(_ text: String) -> Script? {
         var counts: [Script: Int] = [:]

@@ -334,7 +334,21 @@
   "action.less": "ย่อ",
   "recording.noTranslation": "ไม่แปล",
   "recording.auto %@": "อัตโนมัติ · %@",
-  "translate.alreadyInTarget %@": "ข้อความนี้เป็น%1$@อยู่แล้ว พิมพ์ภาษาอื่นเพื่อแปลเป็น%1$@"
+  "translate.alreadyInTarget %@": "ข้อความนี้เป็น%1$@อยู่แล้ว พิมพ์ภาษาอื่นเพื่อแปลเป็น%1$@",
+  "voice.unsupportedLanguage %@": "ใช้การป้อนเสียงภาษา%@บน iPhone เครื่องนี้ไม่ได้",
+  "voice.unsupportedLanguage.dictationHint": "การเพิ่มภาษานี้ที่ การตั้งค่า > ทั่วไป > แป้นพิมพ์ > ภาษาสำหรับการป้อนตามคำบอก อาจทำให้ใช้ได้ แอปจะตรวจอีกครั้งเมื่อคุณกลับมา",
+  "voice.listenAuto": "ฟังด้วยการตรวจหาอัตโนมัติ",
+  "voice.changeLanguage": "เปลี่ยนภาษาที่พูด",
+  "recording.pass.transcribing": "กำลังเกลาข้อความจากการบันทึกทั้งหมด",
+  "recording.pass.correcting": "AI กำลังแก้ข้อผิดพลาดในการถอดเสียง",
+  "recording.pass.translating": "กำลังแปล",
+  "recording.pass.failed": "เกลาข้อความไม่สำเร็จ ข้อความที่เห็นคือการถอดเสียงแบบสด ลอง ••• > ถอดเสียงอีกครั้ง",
+  "recording.pass.live": "ถอดเสียงสด (โดยประมาณ)",
+  "recording.retranscribe": "ถอดเสียงอีกครั้ง",
+  "recording.revert": "ย้อนการแก้ไข",
+  "recording.aiCorrected": "AI แก้แล้ว",
+  "recording.aiCorrected.hint": "ปัดซ้ายเพื่อกลับไปเป็นข้อความที่ได้ยิน",
+  "settings.recordingAICorrection": "ให้ AI แก้ข้อความถอดเสียงจากการบันทึก"
  },
  "infoPlist": {
   "CFBundleDisplayName": "Zero Translator",

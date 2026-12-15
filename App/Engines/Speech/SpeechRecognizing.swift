@@ -80,8 +80,24 @@ enum SpeechLocale {
         case "pl": "pl-PL"
         case "nl": "nl-NL"
         case "uk": "uk-UA"
-        default: language.code
+        case "no": "nb-NO"
+        default: withLikelyRegion(language.code)
         }
+    }
+
+    /// "da" → "da-DK": recognizers do not match a bare language code (device bug 2026-12-15:
+    /// Danish had no microphone because "da" matched no recognizer locale).
+    static func withLikelyRegion(_ code: String) -> String {
+        let maximal = Locale.Language(identifier: code).maximalIdentifier
+        guard let region = Locale.Language(identifier: maximal).region?.identifier else { return code }
+        return "\(code)-\(region)"
+    }
+
+    /// Whether iOS knows this language for speech at all, but has no on-device model for it yet
+    /// (often fixed by adding it under Settings > General > Keyboard > Dictation Languages).
+    static func mightNeedDictationLanguage(_ language: Language) -> Bool {
+        guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: identifier(for: language))) else { return false }
+        return !recognizer.supportsOnDeviceRecognition
     }
 }
 

@@ -256,10 +256,14 @@ final class RecordingSessionModel {
             lastChange = now
         }
         let paused = now.timeIntervalSince(lastChange)
-        guard let source = Self.sentenceSource(finalized: dictation.finalizedText, whole: heard,
-                                               usedWords: usedWords, paused: paused) else { return }
-        let sentence = Self.words(source, after: usedWords)
-        usedWords = Self.wordCount(source)
+        let span = (recorder?.currentTime ?? elapsed) - segmentStart
+        // Settled words only; recognizers that settle nothing until the end use the whole text.
+        let finalized = dictation.finalizedText
+        let source = finalized.isEmpty && paused >= Self.unsettledPause ? heard : finalized
+        let words = source.split(whereSeparator: \.isWhitespace).map(String.init)
+        guard let end = Self.sentenceCut(words: words, used: usedWords, paused: paused, span: span) else { return }
+        let sentence = words[usedWords..<end].joined(separator: " ")
+        usedWords = end
         append(sentence)
         segmentStart = recorder?.currentTime ?? elapsed
     }
@@ -286,11 +290,25 @@ final class RecordingSessionModel {
         dictation.pin(language)
     }
 
-    /// Which transcript a sentence may be cut from right now, or nil to keep waiting.
-    static func sentenceSource(finalized: String, whole: String, usedWords: Int, paused: TimeInterval) -> String? {
-        if paused >= sentencePause, wordCount(finalized) > usedWords { return finalized }
-        if paused >= unsettledPause, finalized.isEmpty, wordCount(whole) > usedWords { return whole }
-        return nil
+    /// Longest a sentence may run when the speaker never pauses at a sentence end.
+    static let maxSentenceSeconds: TimeInterval = 28
+    /// A pause this long means the speaker stopped: whatever is settled becomes a sentence.
+    static let longPause: TimeInterval = 2.5
+
+    /// Sentence-based splitting (user decision 2026-12-15): returns the word index the next sentence
+    /// ends at, or nil to keep waiting. After a pause it cuts at the last sentence end (. ? ! 。 ？ ！),
+    /// keeping the rest for the next sentence; a long pause or a very long run cuts everything settled.
+    static func sentenceCut(words: [String], used: Int, paused: TimeInterval, span: TimeInterval) -> Int? {
+        guard words.count > used, paused >= sentencePause else { return nil }
+        if let lastEnd = words.indices.last(where: { $0 >= used && endsSentence(words[$0]) }) {
+            return lastEnd + 1
+        }
+        return paused >= longPause || span >= maxSentenceSeconds ? words.count : nil
+    }
+
+    nonisolated static func endsSentence(_ word: String) -> Bool {
+        guard let last = word.trimmingCharacters(in: CharacterSet(charactersIn: "\"'”’)」』")).last else { return false }
+        return ".?!。？！…".contains(last)
     }
 
     static func wordCount(_ text: String) -> Int {

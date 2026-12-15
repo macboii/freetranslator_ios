@@ -100,7 +100,10 @@ struct RecordingsView: View {
                 })
             }
             .fullScreenCover(item: $session) { model in
-                RecordingSessionView(model: model) { _ in }
+                RecordingSessionView(model: model) { item in
+                    // Second pass: the whole file again, AI correction, then translation.
+                    RecordingPostProcessor.shared.process(item, environment: environment)
+                }
             }
             .alert("recording.lowStorage.title", isPresented: $showLowStorage) {
                 Button("action.cancel", role: .cancel) {}
@@ -235,6 +238,38 @@ struct RecordingDetailView: View {
         .onDisappear { player?.stop() }
     }
 
+    private var retranscribeLanguages: [Language] {
+        var result: [Language] = []
+        for language in [Language(item.sourceLanguage), Language(item.targetLanguage), Preferences.userLanguage(), .english, .korean]
+        where !result.contains(language) {
+            result.append(language)
+        }
+        return result
+    }
+
+    /// Where the transcript stands: being redone from the file, AI-corrected, or live captions only.
+    @ViewBuilder
+    private var passRow: some View {
+        switch RecordingPostProcessor.shared.phase(of: item) {
+        case .waiting?, .transcribing(0)?:
+            Label("recording.pass.transcribing", systemImage: "waveform").foregroundStyle(.secondary)
+        case .transcribing(let progress)?:
+            ProgressView(value: progress) {
+                Label("recording.pass.transcribing", systemImage: "waveform").font(.subheadline)
+            }
+        case .correcting?:
+            Label("recording.pass.correcting", systemImage: "sparkles").foregroundStyle(.secondary)
+        case .translating?:
+            Label("recording.pass.translating", systemImage: "character.bubble").foregroundStyle(.secondary)
+        case .failed?:
+            Label("recording.pass.failed", systemImage: "exclamationmark.triangle").foregroundStyle(.secondary)
+        case nil:
+            if item.transcriptPass == 0, !item.inProgress, !item.segments.isEmpty {
+                Label("recording.pass.live", systemImage: "captions.bubble").font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+    }
+
     private var list: some View {
         List {
             Section {
@@ -245,6 +280,7 @@ struct RecordingDetailView: View {
                     LabeledContent("recording.audioSize",
                                    value: ByteCountFormatter.string(fromByteCount: environment.recordings.audioSize(for: item), countStyle: .file))
                 }
+                passRow
             }
             summarySection
             let bookmarks = item.segments.filter(\.bookmarked)
@@ -271,6 +307,23 @@ struct RecordingDetailView: View {
                             editing = segment
                         }
                         .tint(.blue)
+                        if let heard = segment.heard {
+                            // Undo the AI correction: back to what the recognizer wrote.
+                            Button("recording.revert", systemImage: "arrow.uturn.backward") {
+                                var segments = item.segments
+                                if let index = segments.firstIndex(where: { $0.id == segment.id }) {
+                                    segments[index].original = heard
+                                    segments[index].heard = nil
+                                    segments[index].translation = nil
+                                    item.segments = segments
+                                    Task {
+                                        await RecordingTranslator.translateRemaining(item, registry: environment.registry,
+                                                                                     context: environment.recordings.context)
+                                    }
+                                }
+                            }
+                            .tint(.orange)
+                        }
                     }
                 }
             }
@@ -281,6 +334,17 @@ struct RecordingDetailView: View {
             ToolbarItem(placement: .primaryAction) {
                 Menu {
                     Button("recording.export", systemImage: "square.and.arrow.up") { export() }
+                    if environment.recordings.audioURL(for: item) != nil {
+                        // Transcribe the file again, in the detected language or another one.
+                        Menu("recording.retranscribe", systemImage: "text.badge.checkmark") {
+                            ForEach(retranscribeLanguages, id: \.self) { language in
+                                Button(language.displayName) {
+                                    RecordingPostProcessor.shared.process(item, language: language, environment: environment)
+                                }
+                            }
+                        }
+                        .disabled(RecordingPostProcessor.shared.isBusy(item))
+                    }
                     if environment.recordings.audioURL(for: item) != nil {
                         Button("recording.deleteAudio", systemImage: "waveform.slash", role: .destructive) {
                             confirmDeleteAudio = true
@@ -321,10 +385,11 @@ struct RecordingDetailView: View {
                                                              context: environment.recordings.context)
             }
         }
-        .task {
-            // Summaries are made in the foreground after recording ends, including recordings that
-            // finished while the app was in the background.
-            if item.summary == nil, !item.inProgress, RecordingSummarizer.canSummarize, !item.segments.isEmpty {
+        .task(id: RecordingPostProcessor.shared.isBusy(item)) {
+            // Summaries are made in the foreground after recording ends (and after the second pass
+            // has replaced the live captions), including recordings that finished in the background.
+            if item.summary == nil, !item.inProgress, !RecordingPostProcessor.shared.isBusy(item),
+               RecordingSummarizer.canSummarize, !item.segments.isEmpty {
                 summarize()
             }
         }

@@ -334,7 +334,21 @@
   "action.less": "Lebih sedikit",
   "recording.noTranslation": "Tanpa terjemahan",
   "recording.auto %@": "Otomatis · %@",
-  "translate.alreadyInTarget %@": "Teks ini sudah dalam %1$@. Ketik dalam bahasa lain untuk menerjemahkannya ke %1$@."
+  "translate.alreadyInTarget %@": "Teks ini sudah dalam %1$@. Ketik dalam bahasa lain untuk menerjemahkannya ke %1$@.",
+  "voice.unsupportedLanguage %@": "Input suara %@ tidak tersedia di iPhone ini",
+  "voice.unsupportedLanguage.dictationHint": "Menambahkan bahasa ini di Pengaturan > Umum > Papan Ketik > Bahasa Dikte mungkin membuatnya tersedia. App memeriksa lagi saat Anda kembali.",
+  "voice.listenAuto": "Dengar dengan deteksi otomatis",
+  "voice.changeLanguage": "Ganti bahasa ucapan",
+  "recording.pass.transcribing": "Merapikan transkrip dari seluruh rekaman",
+  "recording.pass.correcting": "AI sedang memperbaiki kesalahan transkrip",
+  "recording.pass.translating": "Menerjemahkan",
+  "recording.pass.failed": "Transkrip tidak bisa dirapikan. Yang terlihat adalah transkrip langsung. Coba ••• > Transkripsi ulang.",
+  "recording.pass.live": "Transkrip langsung (perkiraan)",
+  "recording.retranscribe": "Transkripsi ulang",
+  "recording.revert": "Batalkan perbaikan AI",
+  "recording.aiCorrected": "Diperbaiki AI",
+  "recording.aiCorrected.hint": "Geser ke kiri untuk kembali ke yang terdengar",
+  "settings.recordingAICorrection": "Perbaikan AI untuk transkrip rekaman"
  },
  "infoPlist": {
   "CFBundleDisplayName": "Zero Translator",

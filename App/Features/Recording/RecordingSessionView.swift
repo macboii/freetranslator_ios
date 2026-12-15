@@ -30,15 +30,20 @@ struct RecordingSessionView: View {
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                         }
-                        if !model.liveText.isEmpty {
-                            Text(model.liveText)
-                                .foregroundStyle(.secondary)
+                        // The sentence being spoken streams in word by word, so the transcript never looks stuck
+                        // between sentences; it turns into a normal row once the speaker pauses.
+                        if model.state == .recording {
+                            LiveCaptionRow(text: model.liveText)
                                 .id("live")
+                                .listRowSeparator(.hidden)
                         }
                     }
                     .listStyle(.plain)
                     .onChange(of: model.segments.count) { _, _ in
-                        withAnimation { proxy.scrollTo(model.segments.last?.id, anchor: .bottom) }
+                        withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo("live", anchor: .bottom) }
+                    }
+                    .onChange(of: model.liveText) { _, _ in
+                        proxy.scrollTo("live", anchor: .bottom)
                     }
                 }
                 controls
@@ -165,6 +170,12 @@ struct SegmentRow: View {
                 .frame(minWidth: 44, alignment: .leading)
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(segment.original).font(.body)
+                if segment.isAICorrected {
+                    Label("recording.aiCorrected", systemImage: "sparkles")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .accessibilityHint(Text("recording.aiCorrected.hint"))
+                }
                 if showsTranslation {
                     if let translation = segment.translation {
                         Text(translation).font(.body).foregroundStyle(Color.accentColor)
@@ -181,5 +192,27 @@ struct SegmentRow: View {
             }
         }
         .padding(.vertical, Spacing.xxs)
+    }
+}
+
+/// The words heard so far in the current sentence, with a blinking cursor while listening.
+private struct LiveCaptionRow: View {
+    let text: String
+    @State private var cursorOn = true
+
+    var body: some View {
+        (Text(text) + Text(verbatim: cursorOn ? " ▍" : "  ").foregroundStyle(Color.accentColor))
+            .font(.body)
+            .foregroundStyle(.primary.opacity(0.75))
+            .frame(maxWidth: .infinity, minHeight: 28, alignment: .leading)
+            .contentTransition(.interpolate)
+            .animation(.easeOut(duration: 0.15), value: text)
+            .task {
+                while !Task.isCancelled {
+                    try? await Task.sleep(for: .milliseconds(530))
+                    cursorOn.toggle()
+                }
+            }
+            .accessibilityHidden(text.isEmpty)
     }
 }

@@ -334,7 +334,21 @@
   "action.less": "閉じる",
   "recording.noTranslation": "翻訳なし",
   "recording.auto %@": "自動・%@",
-  "translate.alreadyInTarget %@": "入力した文はすでに%1$@です。別の言語で入力すると%1$@に翻訳されます。"
+  "translate.alreadyInTarget %@": "入力した文はすでに%1$@です。別の言語で入力すると%1$@に翻訳されます。",
+  "voice.unsupportedLanguage %@": "%@はこのiPhoneで音声入力を使えません",
+  "voice.unsupportedLanguage.dictationHint": "iPhoneの設定 > 一般 > キーボード > 音声入力の言語 にこの言語を追加すると使えるかもしれません。追加後アプリに戻ると再確認します。",
+  "voice.listenAuto": "自動検出で聞く",
+  "voice.changeLanguage": "話す言語を変更",
+  "recording.pass.transcribing": "録音全体から文字起こしを整えています",
+  "recording.pass.correcting": "AIが文字起こしの誤りを直しています",
+  "recording.pass.translating": "翻訳しています",
+  "recording.pass.failed": "文字起こしを整えられませんでした。表示中はリアルタイムの文字起こしです。••• > もう一度文字起こしでやり直せます。",
+  "recording.pass.live": "リアルタイム文字起こし（概略）",
+  "recording.retranscribe": "もう一度文字起こし",
+  "recording.revert": "元に戻す",
+  "recording.aiCorrected": "AI修正",
+  "recording.aiCorrected.hint": "左にスワイプすると元の文字起こしに戻せます",
+  "settings.recordingAICorrection": "録音の文字起こしをAIで修正"
  },
  "infoPlist": {
   "CFBundleDisplayName": "Zero翻訳",

@@ -23,7 +23,7 @@ final class VocabularyFlowUITests: XCTestCase {
     func testSaveThenReview() {
         let app = launch()
         translate("가까운 지하철역이 어디인가요?", in: app)
-        app.buttons["saveVocabulary"].tap()
+        app.buttons["favorite"].tap()
         XCTAssertTrue(app.descendants(matching: .any)["toast.saved"].firstMatch.waitForExistence(timeout: wait))
         app.tabBars.buttons.element(boundBy: 2).tap()
         let review = app.buttons["vocabulary.review"]

@@ -680,6 +680,14 @@
    "ko": "할 일",
    "en": "Action items"
   },
+  "recording.aiCorrected": {
+   "ko": "AI 교정",
+   "en": "AI fixed"
+  },
+  "recording.aiCorrected.hint": {
+   "ko": "왼쪽으로 밀어 원래 받아쓴 글로 되돌릴 수 있어요",
+   "en": "Swipe left to go back to what was heard"
+  },
   "recording.audioSize": {
    "ko": "녹음 파일 크기",
    "en": "Audio size"
@@ -760,6 +768,26 @@
    "ko": "녹음하기 전에",
    "en": "Before you record"
   },
+  "recording.pass.correcting": {
+   "ko": "AI가 받아쓰기 오류를 고치고 있어요",
+   "en": "AI is fixing transcription errors"
+  },
+  "recording.pass.failed": {
+   "ko": "받아쓰기 정리를 못 했어요. 지금 보이는 자막은 실시간 받아쓰기예요. ••• > 다시 받아쓰기로 다시 할 수 있어요.",
+   "en": "Couldn’t refine the transcript. What you see is the live transcript. Try ••• > Transcribe Again."
+  },
+  "recording.pass.live": {
+   "ko": "실시간 받아쓰기(대략)",
+   "en": "Live transcript (approximate)"
+  },
+  "recording.pass.transcribing": {
+   "ko": "녹음 전체로 받아쓰기를 정리하고 있어요",
+   "en": "Refining the transcript from the whole recording"
+  },
+  "recording.pass.translating": {
+   "ko": "번역하고 있어요",
+   "en": "Translating"
+  },
   "recording.pastHour": {
    "ko": "60분이 지났어요. 녹음은 계속되지만 안정성은 보장하지 않아요.",
    "en": "Past 60 minutes. Recording continues, but stability isn't guaranteed."
@@ -771,6 +799,14 @@
   "recording.recording": {
    "ko": "녹음 중",
    "en": "Recording"
+  },
+  "recording.retranscribe": {
+   "ko": "다시 받아쓰기",
+   "en": "Transcribe Again"
+  },
+  "recording.revert": {
+   "ko": "원래대로",
+   "en": "Undo AI Fix"
   },
   "recording.saved": {
    "ko": "저장한 녹음",
@@ -955,6 +991,10 @@
   "settings.privacy": {
    "ko": "번역은 이 기기 안에서 처리돼요. 로그인이 필요 없어요.",
    "en": "Translations are processed on this device. No sign-in needed."
+  },
+  "settings.recordingAICorrection": {
+   "ko": "녹음 받아쓰기 AI 교정",
+   "en": "AI fixes for recording transcripts"
   },
   "settings.resetEngines": {
    "ko": "엔진 선택 초기화",
@@ -1252,6 +1292,10 @@
    "ko": "단어장에 ‘%@’이(가) 없어요",
    "en": "“%@” isn’t in your vocabulary"
   },
+  "voice.changeLanguage": {
+   "ko": "말할 언어 바꾸기",
+   "en": "Change spoken language"
+  },
   "voice.download": {
    "ko": "받기",
    "en": "Download"
@@ -1304,6 +1348,10 @@
    "ko": "이 언어는 이 iPhone에서 음성 인식이 안 돼요. 키보드로 입력하면 번역은 그대로 돼요.",
    "en": "This iPhone can’t recognize speech in this language. Type instead; translation still works."
   },
+  "voice.listenAuto": {
+   "ko": "자동 감지로 듣기",
+   "en": "Listen with auto detect"
+  },
   "voice.listening": {
    "ko": "말씀하세요…",
    "en": "Speak now…"
@@ -1327,6 +1375,14 @@
   "voice.title": {
    "ko": "음성",
    "en": "Voice"
+  },
+  "voice.unsupportedLanguage %@": {
+   "ko": "%@는 이 iPhone에서 음성 입력을 쓸 수 없어요",
+   "en": "%@ voice input isn’t available on this iPhone"
+  },
+  "voice.unsupportedLanguage.dictationHint": {
+   "ko": "iPhone 설정 > 일반 > 키보드 > 받아쓰기 언어에 이 언어를 추가하면 쓸 수 있을 수도 있어요. 추가한 뒤 앱으로 돌아오면 다시 확인해요.",
+   "en": "Adding this language under Settings > General > Keyboard > Dictation Languages may make it available. The app checks again when you come back."
   },
   "voice.useKeyboard": {
    "ko": "키보드로 입력",

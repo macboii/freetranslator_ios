@@ -334,7 +334,21 @@
   "action.less": "收合",
   "recording.noTranslation": "不翻譯",
   "recording.auto %@": "自動・%@",
-  "translate.alreadyInTarget %@": "輸入的文字已經是%1$@。用其他語言輸入就會翻譯成%1$@。"
+  "translate.alreadyInTarget %@": "輸入的文字已經是%1$@。用其他語言輸入就會翻譯成%1$@。",
+  "voice.unsupportedLanguage %@": "這支 iPhone 無法使用%@語音輸入",
+  "voice.unsupportedLanguage.dictationHint": "在 iPhone 設定 > 一般 > 鍵盤 > 聽寫語言 加入此語言後或許就能使用。加入後回到 App 會再檢查一次。",
+  "voice.listenAuto": "用自動偵測聆聽",
+  "voice.changeLanguage": "變更說話語言",
+  "recording.pass.transcribing": "正在用整段錄音整理逐字稿",
+  "recording.pass.correcting": "AI 正在修正辨識錯誤",
+  "recording.pass.translating": "正在翻譯",
+  "recording.pass.failed": "無法整理逐字稿。目前顯示的是即時逐字稿，可用 ••• > 重新聽寫 再試一次。",
+  "recording.pass.live": "即時逐字稿（概略）",
+  "recording.retranscribe": "重新聽寫",
+  "recording.revert": "還原",
+  "recording.aiCorrected": "AI 修正",
+  "recording.aiCorrected.hint": "向左滑動可還原為原本聽寫的內容",
+  "settings.recordingAICorrection": "用 AI 修正錄音逐字稿"
  },
  "infoPlist": {
   "CFBundleDisplayName": "Zero翻譯",

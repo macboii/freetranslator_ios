@@ -109,19 +109,15 @@ struct ResultSection: View {
                 }
                 IconButton(systemImage: "doc.on.doc", label: "action.copy") { copy(text) }
                     .accessibilityIdentifier("copy")
-                IconButton(systemImage: isSaved(text) ? "bookmark.fill" : "bookmark", label: "vocabulary.save") {
-                    save(text)
+                // One star: saves to Vocabulary and marks the History item a favorite.
+                let starred = isStarred(text)
+                IconButton(systemImage: starred ? "star.fill" : "star",
+                           label: starred ? "action.unfavorite" : "action.favorite",
+                           tint: starred ? .yellow : .accentColor) {
+                    toggleStar(text, starred: starred)
                 }
-                .accessibilityIdentifier("saveVocabulary")
-                if model.canFavorite {
-                    IconButton(systemImage: model.isFavorite ? "star.fill" : "star",
-                               label: model.isFavorite ? "action.unfavorite" : "action.favorite",
-                               tint: model.isFavorite ? .yellow : .accentColor) {
-                        model.toggleFavorite()
-                    }
-                    .accessibilityIdentifier("favorite")
-                    .sensoryFeedback(.selection, trigger: model.isFavorite)
-                }
+                .accessibilityIdentifier("favorite")
+                .sensoryFeedback(.selection, trigger: starred)
                 IconButton(systemImage: "arrow.up.left.and.arrow.down.right", label: "action.expand") {
                     expandedText = ExpandedText(text: text, language: targetLanguage)
                 }
@@ -274,17 +270,18 @@ struct ResultSection: View {
         flash(.copied)
     }
 
-    private func isSaved(_ text: String) -> Bool {
-        guard let pair = model.resultPair else { return false }
-        _ = savedTrigger // re-evaluate after saving
-        return environment.vocabulary.contains(term: model.inputText, pair: pair)
+    private func isStarred(_ text: String) -> Bool {
+        guard let pair = model.resultPair else { return model.isFavorite }
+        _ = savedTrigger // re-evaluate after starring
+        return model.isFavorite || environment.vocabulary.contains(term: model.inputText, pair: pair)
     }
 
-    private func save(_ text: String) {
+    private func toggleStar(_ text: String, starred: Bool) {
         guard let pair = model.resultPair else { return }
-        environment.vocabulary.save(term: model.inputText, meaning: text, pair: pair)
+        environment.vocabulary.setStarred(!starred, term: model.inputText, meaning: text, pair: pair)
+        model.setFavorite(!starred)
         savedTrigger += 1
-        flash(.saved)
+        if !starred { flash(.saved) }
     }
 
     private func flash(_ kind: Toast) {

@@ -13,6 +13,7 @@ struct WordLookupPanel: View {
     @State private var picker: LanguagePickerView.Side?
     @State private var listenAfterPicking = false
     @State private var micSupported = true
+    @State private var showUnsupported = false
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -32,6 +33,14 @@ struct WordLookupPanel: View {
         }
         .task(id: translate.effectiveSource) { await checkMic() }
         .modifier(OptionalDictationAlert(dictation: dictation, onRetry: listen))
+        .alert(Text("voice.unsupportedLanguage \(translate.effectiveSource?.displayName ?? "")"), isPresented: $showUnsupported) {
+            Button("voice.changeLanguage") { picker = .source }
+            Button("action.close", role: .cancel) {}
+        } message: {
+            if let source = translate.effectiveSource, SpeechLocale.mightNeedDictationLanguage(source) {
+                Text("voice.unsupportedLanguage.dictationHint")
+            }
+        }
     }
 
     // MARK: Input
@@ -69,12 +78,12 @@ struct WordLookupPanel: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("action.clear"))
             }
-            if micSupported {
-                if let dictation {
-                    MicStopButton(dictation: dictation, idleSize: 36) { micTapped() }
-                        .padding(.trailing, Spacing.xxs)
-                        .accessibilityIdentifier("lookup.mic")
-                }
+            if let dictation {
+                // Dimmed, not hidden, when this language cannot be heard here.
+                MicStopButton(dictation: dictation, idleSize: 36) { if micSupported { micTapped() } else { showUnsupported = true } }
+                    .opacity(micSupported || dictation.isActive ? 1 : 0.35)
+                    .padding(.trailing, Spacing.xxs)
+                    .accessibilityIdentifier("lookup.mic")
             }
         }
         .padding(.leading, Spacing.s)

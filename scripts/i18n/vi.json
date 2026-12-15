@@ -334,7 +334,21 @@
   "action.less": "Thu gọn",
   "recording.noTranslation": "Không dịch",
   "recording.auto %@": "Tự động · %@",
-  "translate.alreadyInTarget %@": "Nội dung đã là %1$@. Nhập bằng ngôn ngữ khác để dịch sang %1$@."
+  "translate.alreadyInTarget %@": "Nội dung đã là %1$@. Nhập bằng ngôn ngữ khác để dịch sang %1$@.",
+  "voice.unsupportedLanguage %@": "Không thể nhập bằng giọng nói %@ trên iPhone này",
+  "voice.unsupportedLanguage.dictationHint": "Thêm ngôn ngữ này trong Cài đặt > Cài đặt chung > Bàn phím > Ngôn ngữ đọc chính tả có thể giúp dùng được. Ứng dụng sẽ kiểm tra lại khi bạn quay về.",
+  "voice.listenAuto": "Nghe với tự động phát hiện",
+  "voice.changeLanguage": "Đổi ngôn ngữ nói",
+  "recording.pass.transcribing": "Đang tinh chỉnh bản ghi từ toàn bộ bản ghi âm",
+  "recording.pass.correcting": "AI đang sửa lỗi nhận dạng",
+  "recording.pass.translating": "Đang dịch",
+  "recording.pass.failed": "Không tinh chỉnh được bản ghi. Bạn đang xem bản ghi trực tiếp. Thử ••• > Chép lại.",
+  "recording.pass.live": "Bản ghi trực tiếp (gần đúng)",
+  "recording.retranscribe": "Chép lại",
+  "recording.revert": "Hoàn tác sửa AI",
+  "recording.aiCorrected": "AI đã sửa",
+  "recording.aiCorrected.hint": "Vuốt sang trái để quay về nội dung đã nghe",
+  "settings.recordingAICorrection": "AI sửa bản ghi ghi âm"
  },
  "infoPlist": {
   "CFBundleDisplayName": "Zero Translator",

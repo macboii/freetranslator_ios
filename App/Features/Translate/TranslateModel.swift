@@ -127,9 +127,13 @@ final class TranslateModel {
     }
 
     func toggleFavorite() {
+        setFavorite(!isFavorite)
+    }
+
+    func setFavorite(_ favorite: Bool) {
         guard let record = currentRecord else { return }
-        record.isFavorite.toggle()
-        isFavorite = record.isFavorite
+        record.isFavorite = favorite
+        isFavorite = favorite
         try? record.modelContext?.save()
     }
 

@@ -8,6 +8,7 @@ struct HistoryView: View {
     let onOpen: () -> Void
     @Environment(TranslateModel.self) private var model
     @Environment(\.modelContext) private var context
+    @Environment(AppEnvironment.self) private var environment
     @Query(sort: \TranslationRecord.updatedAt, order: .reverse) private var records: [TranslationRecord]
     @State private var favoritesOnly = false
     @State private var query = ""
@@ -96,7 +97,7 @@ struct HistoryView: View {
                                target: Language(record.targetLanguage))
                     onOpen()
                 } label: {
-                    HistoryRow(record: record) { record.isFavorite.toggle() }
+                    HistoryRow(record: record) { toggleStar(record) }
                 }
                 .buttonStyle(.plain)
                 .swipeActions(edge: .trailing) {
@@ -107,7 +108,7 @@ struct HistoryView: View {
                 .swipeActions(edge: .leading) {
                     Button(record.isFavorite ? "action.unfavorite" : "action.favorite",
                            systemImage: record.isFavorite ? "star.slash" : "star") {
-                        record.isFavorite.toggle()
+                        toggleStar(record)
                     }
                     .tint(.yellow)
                 }
@@ -122,6 +123,14 @@ struct HistoryView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .searchable(text: $query, prompt: Text("history.search"))
+    }
+
+    /// Same star as the result card: a favorite here is also saved to Vocabulary.
+    private func toggleStar(_ record: TranslationRecord) {
+        record.isFavorite.toggle()
+        environment.vocabulary.setStarred(record.isFavorite, term: record.sourceText, meaning: record.shownTranslation,
+                                          pair: LanguagePair(source: Language(record.sourceLanguage),
+                                                             target: Language(record.targetLanguage)))
     }
 }
 

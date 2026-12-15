@@ -334,7 +334,21 @@
   "action.less": "Menos",
   "recording.noTranslation": "Sem tradução",
   "recording.auto %@": "Auto · %@",
-  "translate.alreadyInTarget %@": "Isto já está em %1$@. Digite em outro idioma para traduzir para %1$@."
+  "translate.alreadyInTarget %@": "Isto já está em %1$@. Digite em outro idioma para traduzir para %1$@.",
+  "voice.unsupportedLanguage %@": "A entrada por voz em %@ não está disponível neste iPhone",
+  "voice.unsupportedLanguage.dictationHint": "Adicionar este idioma em Ajustes > Geral > Teclado > Idiomas do Ditado pode torná-la disponível. O app verifica de novo quando você voltar.",
+  "voice.listenAuto": "Ouvir com detecção automática",
+  "voice.changeLanguage": "Mudar idioma falado",
+  "recording.pass.transcribing": "Refinando a transcrição com a gravação inteira",
+  "recording.pass.correcting": "A IA está corrigindo erros de transcrição",
+  "recording.pass.translating": "Traduzindo",
+  "recording.pass.failed": "Não foi possível refinar a transcrição. Você vê a transcrição ao vivo. Tente ••• > Transcrever de novo.",
+  "recording.pass.live": "Transcrição ao vivo (aproximada)",
+  "recording.retranscribe": "Transcrever de novo",
+  "recording.revert": "Desfazer correção",
+  "recording.aiCorrected": "Corrigido por IA",
+  "recording.aiCorrected.hint": "Deslize para a esquerda para voltar ao que foi ouvido",
+  "settings.recordingAICorrection": "Correção por IA nas transcrições"
  },
  "infoPlist": {
   "CFBundleDisplayName": "Zero Translator",

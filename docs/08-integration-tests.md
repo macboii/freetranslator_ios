@@ -164,4 +164,9 @@
 | IT-116 | 설정 맨 위 준비 상태: 문제 항목 빨간 점·그 자리 해결, 전체 화면에 권한·언어별 음성 모델·Apple Intelligence | UI `testSettingsShowsReadiness` | ⏳ | ⏳ (12 Pro: AI 미지원 표시) |
 | IT-117 | 같은 실패 2번 연속이면 [인식 방식 바꾸기]가 첫 버튼, 누르면 다른 인식기로 다시 듣기 | 단위 `repeatedFailureIsCounted`, `chosenRecognizerIsUsed` | ⏳ | ⏳ (iPhone 17) |
 | IT-118 | iOS 설정에서 권한을 켜고 앱으로 돌아오면 준비 상태가 바로 갱신 | — | — | ⏳ |
+| IT-119 | 음성 입력이 안 되는 언어(예: 덴마크어 받아쓰기 언어 미설치)에서 마이크가 흐리게 보이고, 누르면 이유·[자동 감지로 듣기]·[말할 언어 바꾸기] | — | — | ⏳ |
+| IT-120 | 받아쓰기 언어를 iOS 설정에서 추가하고 돌아오면 마이크가 다시 켜진다 | — | — | ⏳ |
+| IT-121 | 지역 없는 언어 코드(da, sv, fi 등)도 음성 인식 로캘로 맞게 바뀐다(da → da-DK) | — | — | ⏳ (덴마크어 실기기) |
+| IT-122 | 녹음 문장이 시간 아닌 문장 끝(. ? !)에서 나뉘고, 쉬지 않고 28초 넘으면 한 번 끊긴다 | 단위 `recordingsAreSplitIntoSentences` | ✅ | ⏳ |
+| IT-123 | 자동 감지 음성: 한국어+영어 동시 인식으로 "Hi, how are you" → 영어, "안녕하세요" → 한국어 | 단위 `LanguageChooserTests`, `simultaneousListeningFollowsTheLanguageSpoken` | ✅ | ⏳ (iPhone 17) |
 

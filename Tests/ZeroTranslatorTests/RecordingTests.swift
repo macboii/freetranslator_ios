@@ -82,20 +82,47 @@ import FTCore
         #expect(RecordingStore.hasRoomForLongRecording)
     }
 
-    /// Sentences are cut from settled words only, by word, so a recognizer revising earlier words
-    /// ("Hows the wither" → "How's the weather") never cuts a word or repeats one.
-    @Test func sentencesComeFromSettledWords() {
-        // Settled words grew after a pause: they become the sentence.
-        #expect(RecordingSessionModel.sentenceSource(finalized: "How's the weather", whole: "How's the weather is it",
-                                                     usedWords: 0, paused: 1.5) == "How's the weather")
-        // Only volatile words so far, newer recognizer: wait instead of cutting.
-        #expect(RecordingSessionModel.sentenceSource(finalized: "How's the weather", whole: "How's the weather is it sunny",
-                                                     usedWords: 3, paused: 1.5) == nil)
-        // Older recognizer (nothing settles until the end): a longer pause cuts the whole text.
-        #expect(RecordingSessionModel.sentenceSource(finalized: "", whole: "Hows the wither",
-                                                     usedWords: 0, paused: 2.5) == "Hows the wither")
-        // A revision of already-used words keeps the word count, so the next sentence starts cleanly.
-        #expect(RecordingSessionModel.words("How's the weather is it sunny", after: 3) == "is it sunny")
+    /// Sentence-based splitting (user decision 2026-12-15): cut at sentence ends, never on a timer.
+    @Test func recordingsAreSplitIntoSentences() {
+        let words = "오늘 회의를 시작합니다. 첫 번째 안건은 예산입니다 그리고".split(separator: " ").map(String.init)
+        // A short pause after a sentence end: cut there, keep the unfinished rest.
+        #expect(RecordingSessionModel.sentenceCut(words: words, used: 0, paused: 1.3, span: 8) == 3)
+        // No sentence end yet and a short pause: keep waiting (no cut every few seconds).
+        #expect(RecordingSessionModel.sentenceCut(words: words, used: 3, paused: 1.3, span: 8) == nil)
+        // The speaker stopped (long pause): take everything settled.
+        #expect(RecordingSessionModel.sentenceCut(words: words, used: 3, paused: 2.6, span: 8) == words.count)
+        // A very long run without any sentence end is cut once at the cap.
+        #expect(RecordingSessionModel.sentenceCut(words: words, used: 3, paused: 1.3, span: 30) == words.count)
+        // Still talking (no pause): never cut.
+        #expect(RecordingSessionModel.sentenceCut(words: words, used: 0, paused: 0.2, span: 40) == nil)
+        #expect(RecordingSessionModel.endsSentence("뭐예요?”"))
+        #expect(!RecordingSessionModel.endsSentence("그리고"))
+    }
+
+    /// Second pass: words with times from the whole file become sentences at their ends.
+    @Test func fileTranscriptBecomesTimedSentences() {
+        let words: [(text: String, start: TimeInterval)] = [
+            ("오늘", 0.0), (" 회의를", 0.4), (" 시작합니다.", 0.9), (" ", 1.5),
+            ("첫", 2.0), (" 안건은", 2.3), (" 예산입니다", 2.8),
+        ]
+        let sentences = FileTranscriber.sentences(from: words)
+        #expect(sentences == [
+            FileTranscriber.Sentence(start: 0, text: "오늘 회의를 시작합니다."),
+            FileTranscriber.Sentence(start: 2.0, text: "첫 안건은 예산입니다"),
+        ])
+        // No sentence end for a long stretch: cut at the cap, keeping each part's start time.
+        let long = (0..<40).map { (text: " 말", start: TimeInterval($0)) }
+        let parts = FileTranscriber.sentences(from: long, maxSeconds: 28)
+        #expect(parts.count == 2)
+        #expect(parts[1].start == 28)
+    }
+
+    /// AI fixes are kept only when they stay close to what was heard (or change writing system).
+    @Test func implausibleCorrectionsAreDropped() {
+        #expect(TranscriptCorrector.isPlausible(original: "하이 하와유", corrected: "Hi, how are you"))
+        #expect(TranscriptCorrector.isPlausible(original: "오늘 회의 를 시작 합니다", corrected: "오늘 회의를 시작합니다."))
+        #expect(!TranscriptCorrector.isPlausible(original: "예산", corrected: "오늘 회의에서는 예산과 일정, 인력 계획을 모두 논의했습니다."))
+        #expect(!TranscriptCorrector.isPlausible(original: "the budget is tight", corrected: "we will hire two people"))
     }
 
     @Test func titlesLeftMidCompositionFallBackToTheDefault() {
