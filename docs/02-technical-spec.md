@@ -89,7 +89,9 @@ FreeTranslator_ios/
 - 엔진은 전부 프로토콜 뒤에 둔다. 뷰모델은 프로토콜만 알고, 테스트에서는 가짜 엔진을 주입한다.
 - 의존성 주입: SwiftUI `Environment` + 이니셜라이저 주입. DI 프레임워크 없음.
 - 동시성: async/await. 엔진은 `actor` 또는 `@MainActor` 격리를 명시. 콜백 기반 API(ML Kit)는 continuation으로 감싼다.
-- 서드파티 의존성은 **ML Kit 하나뿐**을 목표로 한다.
+- 서드파티 의존성은 ML Kit 번역, 그리고 추가 AI 모델(F12)을 넣게 되면 **기기 내 추론 런타임 1개**(llama.cpp 계열 또는 MLX 중 S7에서 선정)까지다. 그 밖의 의존성은 넣지 않는다.
+- 추가 AI 모델은 `LocalModelTranslationEngine`으로 같은 `TranslationEngine` 프로토콜 뒤에 둔다. 모델 목록은 번들의 `ModelCatalog.json`(이름, 주소, 크기, 해시, 최소 RAM, 라이선스)으로 관리하고, 기기 RAM은 `ProcessInfo.physicalMemory`로 확인한다. 키보드 확장에는 링크하지 않는다.
+- 내 API 키 기능(F13, 후순위)은 `RemoteAPITranslationEngine`으로 같은 프로토콜 뒤에 둔다. 착수 전에는 코드에 네트워크 호출을 넣지 않는다.
 
 ### 핵심 프로토콜 (초안)
 
