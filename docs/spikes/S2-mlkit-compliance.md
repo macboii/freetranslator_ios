@@ -57,11 +57,30 @@ Cloud Translation 요건 중 앱에 해당하는 것:
 - "Language models are around 30MB" · "Translators can occupy 30MB-150MB when loaded in memory."
 - 영어 경유(pivot) 여부: 이번에 읽은 페이지에는 없음 → S3에서 한↔일 품질로 간접 확인.
 
-## 4. 실측으로 남은 것
+## 4. 빌드 실측 (2026-12-15, Xcode 27.1, `Spikes/MLKitSpike`)
 
-- [ ] Xcode 27.1에서 CocoaPods + XcodeGen 빌드 성공 여부, 경고
+| 항목 | 결과 |
+| --- | --- |
+| 설치된 버전 | GoogleMLKit 9.0.0 / MLKitTranslate 8.0.x (CocoaPods) |
+| 그대로 빌드 | **실패**: 의존 Pod들의 배포 타깃이 iOS 9~12로 되어 있어 Xcode 27(최소 15.0)이 거부 |
+| 해결 | Podfile `post_install`에서 모든 Pod의 `IPHONEOS_DEPLOYMENT_TARGET`을 18.0으로 덮어쓰기 → 실기기용 빌드 성공 |
+| 앱 크기 | 실험 앱 Debug 빌드 46MB(최적화 전, ML Kit 포함). Release·App Thinning 후 크기는 실기기 측정 필요 |
+| 경고 | GoogleDataTransport·GoogleUtilities가 iOS 17.4에서 지원 중단된 SCNetworkReachability 사용(경고만) |
+| **시뮬레이터** | **Apple Silicon 시뮬레이터에서 실행 불가.** Pod 설정에 `EXCLUDED_ARCHS[sdk=iphonesimulator*] = arm64`가 들어 있음 |
+| Swift 6 | 콜백 API를 감싸는 코드에서 메인 액터 관련 경고 → continuation 래핑으로 해결 가능 |
+
+### 설계 영향
+
+- ML Kit를 본 앱에 그대로 넣으면 **시뮬레이터 빌드·UI 테스트 전체가 막힌다.** 해결안:
+  1. (권장) ML Kit 의존을 별도 타깃(`MLKitBridge` 프레임워크)에 격리하고 실기기 빌드에서만 링크. 시뮬레이터에서는 `#if canImport(MLKitTranslate)`로 엔진을 빼고 가짜 엔진으로 테스트.
+  2. 시뮬레이터 빌드 설정에서 Pod 링크 플래그를 제거(`OTHER_LDFLAGS[sdk=iphonesimulator*]`).
+- Google 지표 전송(GoogleDataTransport)이 들어오는 것이 확인됨 → `docs/01` §5 고지와 개인정보 라벨 방침 그대로 유지.
+
+## 5. 실측으로 남은 것
+
+- [x] Xcode 27.1에서 CocoaPods + XcodeGen 빌드 성공 여부, 경고 (§4)
 - [ ] 앱 용량 증가분, 언어 모델 실제 크기
 - [ ] 번역기 로드 시 메모리 최고치
 - [ ] ML Kit 초기화 전·후 네트워크 요청 목록(프록시 또는 Instruments)
 - [ ] 비행기 모드에서 지표 전송 실패가 번역을 막지 않는지
-- [ ] arm64 시뮬레이터 실행 여부
+- [x] arm64 시뮬레이터 실행 여부 → 불가 (§4)

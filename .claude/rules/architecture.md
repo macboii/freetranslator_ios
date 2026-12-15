@@ -9,3 +9,5 @@
 - 프로젝트 설정은 `project.yml`에서만 바꾼다. 타깃·빌드 설정·권한 문구 포함.
 - 서드파티 의존성 추가는 사용자 승인이 필요하다.
 - `Spikes/`의 코드를 출시 타깃에서 참조하지 않는다.
+- 백엔드 없음: 서버·클라우드 DB·인증·BaaS(Supabase, Firebase 등)를 붙이는 코드나 설정을 만들지 않는다. 저장은 SwiftData(사용자 데이터)·SQLite(사전팩, 시스템 `libsqlite3`)·UserDefaults(설정)·FileManager(리소스 파일)만 쓴다.
+- 다운로드형 리소스는 `ResourcePackManaging` 뒤에서만 다룬다. 기능 코드는 파일 경로나 배포 방식을 모른다.

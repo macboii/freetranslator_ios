@@ -1,0 +1,63 @@
+# Phase 0 experiments. Never referenced by release targets.
+name: Spikes
+options:
+  bundleIdPrefix: com.appscape.translator.spike
+  deploymentTarget:
+    iOS: "26.0"
+  developmentLanguage: ko
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    DEVELOPMENT_TEAM: C99FYNBPWW
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGN_STYLE: Automatic
+    GENERATE_INFOPLIST_FILE: YES
+    MARKETING_VERSION: "0.0.1"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  EngineLab:
+    type: application
+    platform: iOS
+    sources: [EngineLab]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.appscape.translator.spike.enginelab
+        INFOPLIST_KEY_CFBundleDisplayName: EngineLab
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: 기기 내 음성 인식 지원 언어를 확인해요.
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: 기기 내 음성 인식 지원 언어를 확인해요.
+  KeyboardHost:
+    type: application
+    platform: iOS
+    sources: [KeyboardSpike/Host]
+    dependencies:
+      - target: SpikeKeyboard
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.appscape.translator.spike.kbhost
+        INFOPLIST_KEY_CFBundleDisplayName: KB Spike
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_UIRequiresFullScreen: YES
+  SpikeKeyboard:
+    type: app-extension
+    platform: iOS
+    sources: [KeyboardSpike/Keyboard]
+    info:
+      path: KeyboardSpike/Keyboard/Info.plist
+      properties:
+        CFBundleDisplayName: KB Spike
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.keyboard-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController
+          NSExtensionAttributes:
+            IsASCIICapable: false
+            PrefersRightToLeft: false
+            PrimaryLanguage: ko-KR
+            RequestsOpenAccess: false
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: NO
+        PRODUCT_BUNDLE_IDENTIFIER: com.appscape.translator.spike.kbhost.keyboard

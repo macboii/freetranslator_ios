@@ -2,6 +2,7 @@
 
 iPhone 전용 무료 오프라인 번역기. 앱 이름은 **Zero Translator**이고 `FreeTranslator`는 코드명(폴더·타깃 이름)이다(`docs/01` §7).
 대상은 전 연령(관광객·학생·성인). 처음 쓰는 사람도 설명 없이 쓸 수 있어야 한다.
+판매 포인트: 완전 무료 · 로그인 없음 · 기기 안 AI로 오프라인 동작 · 여러 엔진 결과 비교.
 팀 `C99FYNBPWW` · 번들 ID `com.appscape.translator` · UI 언어 한국어·영어.
 
 ## 문서 (작업 전 해당 문서를 읽는다)
@@ -12,14 +13,18 @@ iPhone 전용 무료 오프라인 번역기. 앱 이름은 **Zero Translator**�
 - `docs/04-dev-plan.md` — Phase별 할 일과 완료 조건(체크박스가 진행 상태)
 - `docs/05-device-test-checklist.md` — 실기기 시험 순서
 - `docs/06-language-matrix.md` — 언어·기능 지원표
+- `docs/07-feature-backlog.md` — 경쟁 앱 10개 기능 조사, 후보 분류(채택·보류·제외)
+- `docs/09-app-store-aso.md` — App Store 이름·부제·키워드·설명·스크린샷 문구
 - `docs/spikes/` — Phase 0 검증 결과. 결정의 근거
 
 명세와 구현이 어긋나면 임의로 맞추지 말고 사용자에게 알린다. 결정이 바뀌면 문서를 먼저 고친다.
 
 ## 절대 원칙
 
-- 서버 없음, 로그인·결제·분석 SDK·제3자 광고 없음. 기본 동작은 외부 AI API를 쓰지 않는다. 네트워크는 언어·모델 다운로드에만 쓴다.
-- 예외는 문서에 정의된 두 가지뿐이다: 추가 AI 번역 모델 받기(F12, S7 통과 후), 내 API 키로 번역(F13, 후순위·출시 후). 둘 다 착수 지시가 있기 전에는 구현하지 않는다.
+- **백엔드 없는 앱(Backend-free)이다.** 자체 서버·외부 DB·인증·결제가 없고, Supabase·Firebase·AWS 같은 백엔드 서비스를 넣지 않는다. 사용자 데이터는 SwiftData·SQLite·UserDefaults로 기기 안에만 둔다(`docs/02` §3.0).
+- 로그인·결제·분석 SDK·제3자 광고 없음. 기본 동작은 외부 AI API를 쓰지 않는다. 통계는 App Store Connect 기본 제공분만 본다.
+- 네트워크 원칙: **리소스를 내려받는 것은 허용, 사용자 데이터를 보내는 것은 금지.** 허용되는 것은 번역 언어팩·음성 모델(OS 수행), ML Kit 모델, Apple 호스팅 에셋 팩(사전팩·추가 AI 모델·표현집 등)의 받기와 업데이트, 자사 앱 App Store 페이지 열기뿐이다. 번역 원문·결과·음성·이미지·기록·단어장·용어집은 밖으로 보내지 않는다(`docs/01` §5).
+- 사용자 데이터가 나가는 유일한 예외는 내 API 키로 번역(F13, 후순위·출시 후, 사용자가 직접 켬)이다. F12(추가 AI 모델)와 F13은 착수 지시가 있기 전에는 구현하지 않는다.
 - 광고는 자사 앱 홍보뿐이다. 번들에 든 데이터만 쓰고, 번역 홈·카메라·대화·키보드에는 두지 않는다(`docs/01` F11).
 - 번역 엔진 구성은 Phase 0 검증 전까지 기본안이다. 엔진을 프로토콜 뒤에 두고 어느 하나에 묶이는 코드를 쓰지 않는다.
 - ML Kit는 사용자가 ML Kit 언어를 처음 받을 때 초기화한다(Google로 사용 통계가 가기 때문).
@@ -44,23 +49,28 @@ Swift 6 · SwiftUI · iOS 18.0+ · iPhone 전용 · XcodeGen(`project.yml`) · C
 ## 명령
 
 ```bash
-xcodegen generate && pod install                 # project.yml / Podfile 변경 후
+xcodegen generate                                # project.yml 변경 후 (ML Kit 도입 후에는 + pod install, -workspace 사용)
+python3 scripts/strings.py                       # UI 문자열(ko·en) 수정 후. 문자열의 원본은 이 스크립트
 swift test --package-path Packages/FTCore        # 빠른 테스트(먼저 이것부터)
-xcodebuild -workspace FreeTranslator.xcworkspace -scheme FreeTranslator \
-  -destination 'platform=iOS Simulator,name=iPhone 15 Pro' -quiet build
-xcodebuild -workspace FreeTranslator.xcworkspace -scheme FreeTranslator \
-  -destination 'platform=iOS Simulator,name=iPhone 15 Pro' -quiet test
+SIM=F8BF072A-EF7D-4E88-8329-A41CEC54B1D9         # iPhone 17 Pro, iOS 26.5
+xcodebuild -project FreeTranslator.xcodeproj -scheme FreeTranslator -destination "id=$SIM" \
+  -derivedDataPath build/dd -quiet build
+xcodebuild -project FreeTranslator.xcodeproj -scheme FreeTranslator -destination "id=$SIM" \
+  -derivedDataPath build/dd -only-testing:FreeTranslatorTests test      # 앱 단위 테스트(~30초)
+xcodebuild ... -only-testing:FreeTranslatorUITests test                # UI 흐름(수 분, 가짜 엔진)
 ```
 
 `/build`, `/test`, `/spike`, `/phase`, `/new-feature`, `/privacy-audit` 스킬이 있다.
-`project.yml`은 Phase 0에서 만든다. 그 전에는 위 명령이 동작하지 않는다.
+- UI 테스트는 `-ui-testing` 실행 인자로 가짜 엔진·메모리 저장소를 쓴다(`AppEnvironment`).
+- 통합 테스트 목록은 `docs/08-integration-tests.md`. 기능을 추가하면 항목부터 적는다.
+- UI 문자열은 `Localizable.xcstrings`를 직접 고치지 말고 `scripts/strings.py`를 고친다.
 
 ## 검증 규칙
 
 - Apple 번역·음성 인식·카메라·키보드 메모리·오프라인 동작은 **시뮬레이터로 검증할 수 없다**. 실기기 확인은 사용자가 한다.
 - 실기기에서 확인하지 못한 것은 "실기기 미검증"이라고 명시한다. 빌드 성공을 동작 확인처럼 말하지 않는다.
 - 코드를 바꾸면 최소한 `swift test`(FTCore)와 시뮬레이터 빌드를 돌린다.
-- 이 Mac의 시뮬레이터 런타임은 iOS 26.4·26.5뿐이다. iOS 18 동작은 별도 확인이 필요하다.
+- 시뮬레이터 런타임: iOS 18.6(최저 지원 버전 확인용), 26.5. 실기기: iPhone 17.
 
 ## 작업 방식
 

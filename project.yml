@@ -1,0 +1,88 @@
+name: FreeTranslator
+options:
+  bundleIdPrefix: com.appscape
+  deploymentTarget:
+    iOS: "18.0"
+  developmentLanguage: ko
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    DEVELOPMENT_TEAM: C99FYNBPWW
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGN_STYLE: Automatic
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+packages:
+  FTCore:
+    path: Packages/FTCore
+targets:
+  FreeTranslator:
+    type: application
+    platform: iOS
+    sources:
+      - App
+    dependencies:
+      - package: FTCore
+    info:
+      path: App/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Zero Translator
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: ko
+        CFBundleLocalizations: [ko, en]
+        ITSAppUsesNonExemptEncryption: false
+        LSApplicationCategoryType: public.app-category.utilities
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIRequiredDeviceCapabilities: [arm64]
+        NSMicrophoneUsageDescription: 말한 내용을 번역하려고 마이크를 사용해요. 음성은 기기 안에서만 처리돼요.
+        NSSpeechRecognitionUsageDescription: 말한 내용을 글자로 바꾸려고 음성 인식을 사용해요. 기기 안에서만 처리되고 밖으로 보내지 않아요.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.appscape.translator
+        PRODUCT_NAME: FreeTranslator
+        MARKETING_VERSION: 0.1.0
+        CURRENT_PROJECT_VERSION: 1
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+  FreeTranslatorTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - Tests/FreeTranslatorTests
+    dependencies:
+      - target: FreeTranslator
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.appscape.translator.tests
+  FreeTranslatorUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - Tests/FreeTranslatorUITests
+    dependencies:
+      - target: FreeTranslator
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.appscape.translator.uitests
+        TEST_TARGET_NAME: FreeTranslator
+schemes:
+  FreeTranslator:
+    build:
+      targets:
+        FreeTranslator: all
+    test:
+      gatherCoverageData: true
+      targets:
+        - FreeTranslatorTests
+        - FreeTranslatorUITests
+    run:
+      config: Debug
