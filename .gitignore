@@ -1,0 +1,18 @@
+.DS_Store
+# 생성물 (project.yml / Podfile에서 다시 만든다)
+*.xcodeproj
+*.xcworkspace
+Pods/
+# Xcode
+DerivedData/
+build/
+xcuserdata/
+*.xcuserstate
+# SwiftPM
+.build/
+.swiftpm/
+# Claude Code 개인 설정
+.claude/settings.local.json
+# 서명
+*.p12
+*.mobileprovision
