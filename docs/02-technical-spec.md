@@ -31,16 +31,16 @@
 
 | 타깃 | 종류 | 의존 | 비고 |
 | --- | --- | --- | --- |
-| `FreeTranslator` | iOS 앱 | FTCore, ML Kit(Pods) | 본 앱 |
+| `ZeroTranslator` | iOS 앱 | FTCore, ML Kit(Pods) | 본 앱 |
 | `FTKeyboard` | 키보드 확장 | FTCore | **ML Kit 링크 금지**(메모리). Phase 4 |
 | `FTCore` | 로컬 Swift 패키지 | 없음(Foundation만) | 언어 카탈로그, 엔진 라우팅, 모델, 복습 알고리즘 |
-| `FreeTranslatorTests` | 단위 테스트 | 앱 | 엔진 어댑터·뷰모델(가짜 엔진 주입) |
-| `FreeTranslatorUITests` | UI 테스트 | 앱 | 핵심 흐름 스모크 |
+| `ZeroTranslatorTests` | 단위 테스트 | 앱 | 엔진 어댑터·뷰모델(가짜 엔진 주입) |
+| `ZeroTranslatorUITests` | UI 테스트 | 앱 | 핵심 흐름 스모크 |
 
 ### 폴더 구조
 
 ```
-FreeTranslator_ios/
+ZeroTranslator_ios/
 ├── CLAUDE.md
 ├── project.yml                 # XcodeGen 정의 (Phase 0에서 생성)
 ├── Podfile                     # ML Kit (Phase 0 S2에서 생성)
@@ -56,7 +56,7 @@ FreeTranslator_ios/
 │       │   └── Review/         # 라이트너 복습 스케줄러
 │       └── Tests/FTCoreTests/
 ├── App/
-│   ├── FreeTranslatorApp.swift
+│   ├── ZeroTranslatorApp.swift
 │   ├── Features/
 │   │   ├── Translate/          # 텍스트 번역 홈
 │   │   ├── Voice/              # 음성 입력, 읽어주기
@@ -80,8 +80,8 @@ FreeTranslator_ios/
 │   └── Resources/              # Assets, Localizable.xcstrings, PrivacyInfo.xcprivacy
 ├── Keyboard/                   # FTKeyboard (Phase 4)
 ├── Tests/
-│   ├── FreeTranslatorTests/
-│   └── FreeTranslatorUITests/
+│   ├── ZeroTranslatorTests/
+│   └── ZeroTranslatorUITests/
 └── Spikes/                     # Phase 0 실험용 임시 앱(출시 코드와 분리)
 ```
 
@@ -328,7 +328,7 @@ Apple 번역은 "언어가 목록에 있다"와 "그 조합이 번역된다"가 
 
 ## 9. 현지화·접근성
 
-- UI 언어 한국어·영어(둘 다 1차 범위). 개발 언어 한국어. String Catalog(`Localizable.xcstrings`)에 두 언어를 함께 채운다. 코드에 문자열을 직접 쓰지 않고 키로 관리.
+- UI 언어 12개(`01` §1): ko, en, ja, zh-Hans, zh-Hant, pt-BR, es, de, fr, vi, th, id. **개발·대체 언어는 영어**(`project.yml`의 `developmentLanguage: en`, `CFBundleDevelopmentRegion: en`, String Catalog `sourceLanguage: en`). 기기 언어가 목록에 없으면 영어로 뜬다. `CFBundleLocalizations`에 12개를 모두 적는다. String Catalog(`Localizable.xcstrings`, `InfoPlist.xcstrings`)에 12개 언어를 모두 채운다(권한 요청 문구·홈 화면 이름 포함). 원본은 `scripts/strings.py`의 한국어·영어, 나머지 10개는 번역해서 넣고 상태를 `translated`로 둔다. 빠진 언어가 있으면 빌드 전 검사로 막는다. 코드에 문자열을 직접 쓰지 않고 키로 관리.
 - 권한 문구(`InfoPlist.xcstrings`)와 App Store 메타데이터도 두 언어.
 - 언어 이름은 `Locale.current.localizedString(forIdentifier:)`로 표시(직접 번역하지 않음).
 - Dynamic Type 전 구간, VoiceOver 레이블, 다크 모드, RTL 언어(아랍어·히브리어·페르시아어·우르두어) 번역 결과의 글 방향 처리.
@@ -345,16 +345,16 @@ xcodegen generate && pod install
 swift test --package-path Packages/FTCore
 
 # 시뮬레이터 빌드
-xcodebuild -workspace FreeTranslator.xcworkspace -scheme FreeTranslator \
+xcodebuild -workspace ZeroTranslator.xcworkspace -scheme ZeroTranslator \
   -destination 'platform=iOS Simulator,name=iPhone 15 Pro' -quiet build
 
 # 앱 단위 테스트
-xcodebuild -workspace FreeTranslator.xcworkspace -scheme FreeTranslator \
+xcodebuild -workspace ZeroTranslator.xcworkspace -scheme ZeroTranslator \
   -destination 'platform=iOS Simulator,name=iPhone 15 Pro' -quiet test
 
 # 실기기 빌드·설치 (기기 연결 + 서명 팀 설정 필요)
 xcrun devicectl list devices
-xcodebuild -workspace FreeTranslator.xcworkspace -scheme FreeTranslator \
+xcodebuild -workspace ZeroTranslator.xcworkspace -scheme ZeroTranslator \
   -destination 'platform=iOS,id=<기기 UDID>' -allowProvisioningUpdates build
 ```
 

@@ -1,0 +1,758 @@
+{
+ "ui": {
+  "action.cancel": {
+   "ko": "취소",
+   "en": "Cancel"
+  },
+  "action.clear": {
+   "ko": "지우기",
+   "en": "Clear"
+  },
+  "action.close": {
+   "ko": "닫기",
+   "en": "Close"
+  },
+  "action.copy": {
+   "ko": "복사",
+   "en": "Copy"
+  },
+  "action.delete": {
+   "ko": "삭제",
+   "en": "Delete"
+  },
+  "action.done": {
+   "ko": "완료",
+   "en": "Done"
+  },
+  "action.download": {
+   "ko": "받기",
+   "en": "Download"
+  },
+  "action.expand": {
+   "ko": "크게 보기",
+   "en": "Show large"
+  },
+  "action.favorite": {
+   "ko": "즐겨찾기",
+   "en": "Favorite"
+  },
+  "action.more": {
+   "ko": "더 보기",
+   "en": "More"
+  },
+  "action.ok": {
+   "ko": "확인",
+   "en": "OK"
+  },
+  "action.openSettings": {
+   "ko": "설정 열기",
+   "en": "Open Settings"
+  },
+  "action.paste": {
+   "ko": "붙여넣기",
+   "en": "Paste"
+  },
+  "action.retry": {
+   "ko": "다시 시도",
+   "en": "Try again"
+  },
+  "action.share": {
+   "ko": "공유",
+   "en": "Share"
+  },
+  "action.speak": {
+   "ko": "읽어주기",
+   "en": "Read aloud"
+  },
+  "action.swap": {
+   "ko": "언어 맞바꾸기",
+   "en": "Swap languages"
+  },
+  "action.unfavorite": {
+   "ko": "즐겨찾기 해제",
+   "en": "Unfavorite"
+  },
+  "camera.empty": {
+   "ko": "글자를 비춰 보세요",
+   "en": "Point the camera at text"
+  },
+  "camera.pause": {
+   "ko": "멈추기",
+   "en": "Pause"
+  },
+  "camera.photo": {
+   "ko": "사진에서 번역",
+   "en": "Translate a photo"
+  },
+  "camera.photo.noText": {
+   "ko": "사진에서 글자를 찾지 못했어요",
+   "en": "No text found in this photo"
+  },
+  "camera.photo.pick": {
+   "ko": "사진 고르기",
+   "en": "Choose a photo"
+  },
+  "camera.photo.reading": {
+   "ko": "글자를 읽고 있어요…",
+   "en": "Reading text…"
+  },
+  "camera.photo.title": {
+   "ko": "사진 번역",
+   "en": "Photo translation"
+  },
+  "camera.resume": {
+   "ko": "다시 시작",
+   "en": "Resume"
+  },
+  "camera.shutter": {
+   "ko": "찍어서 번역",
+   "en": "Capture and translate"
+  },
+  "camera.title": {
+   "ko": "카메라",
+   "en": "Camera"
+  },
+  "camera.torch": {
+   "ko": "손전등",
+   "en": "Flashlight"
+  },
+  "camera.unavailable.detail": {
+   "ko": "대신 사진이나 스크린샷을 골라 번역할 수 있어요.",
+   "en": "You can still translate a photo or screenshot."
+  },
+  "camera.unavailable.title": {
+   "ko": "이 기기에서는 실시간 카메라 번역을 쓸 수 없어요",
+   "en": "Live camera translation isn't available on this device"
+  },
+  "camera.zoom": {
+   "ko": "확대",
+   "en": "Zoom"
+  },
+  "compare.count %lld": {
+   "ko": "비교 %lld",
+   "en": "Compare %lld"
+  },
+  "compare.failed": {
+   "ko": "이 엔진은 번역하지 못했어요",
+   "en": "This engine couldn't translate"
+  },
+  "compare.hint": {
+   "ko": "다른 엔진의 번역도 함께 보여줘요",
+   "en": "Shows translations from other engines"
+  },
+  "compare.moreAfterDownload": {
+   "ko": "언어를 더 받으면 더 많은 엔진과 비교할 수 있어요",
+   "en": "Download more to compare more engines"
+  },
+  "compare.title": {
+   "ko": "다른 엔진 결과",
+   "en": "Other engines"
+  },
+  "compare.use": {
+   "ko": "이걸로 쓰기",
+   "en": "Use this"
+  },
+  "conversation.autoSpeak": {
+   "ko": "자동으로 읽어주기",
+   "en": "Read translations aloud"
+  },
+  "conversation.discard": {
+   "ko": "저장 안 함",
+   "en": "Don't save"
+  },
+  "conversation.layout.faceToFace": {
+   "ko": "마주보기",
+   "en": "Face to face"
+  },
+  "conversation.layout.sideBySide": {
+   "ko": "나란히 보기",
+   "en": "Side by side"
+  },
+  "conversation.listening": {
+   "ko": "듣고 있어요…",
+   "en": "Listening…"
+  },
+  "conversation.onDevice": {
+   "ko": "기기 안에서 인식 중",
+   "en": "Recognizing on device"
+  },
+  "conversation.prompt.me": {
+   "ko": "버튼을 누르고 말하세요",
+   "en": "Tap the button and speak"
+  },
+  "conversation.save": {
+   "ko": "저장",
+   "en": "Save"
+  },
+  "conversation.save.title": {
+   "ko": "대화를 기록에 저장할까요?",
+   "en": "Save this conversation to history?"
+  },
+  "conversation.stop": {
+   "ko": "멈추기",
+   "en": "Stop"
+  },
+  "conversation.title": {
+   "ko": "대화",
+   "en": "Conversation"
+  },
+  "engine.appleHighFidelity": {
+   "ko": "Apple 번역 · 고품질",
+   "en": "Apple Translate · High quality"
+  },
+  "engine.appleStandard": {
+   "ko": "Apple 번역",
+   "en": "Apple Translate"
+  },
+  "engine.foundationModels": {
+   "ko": "Apple Intelligence",
+   "en": "Apple Intelligence"
+  },
+  "engine.localModel %@": {
+   "ko": "%@",
+   "en": "%@"
+  },
+  "engine.mlKit": {
+   "ko": "Google 번역 (ML Kit)",
+   "en": "Google Translate (ML Kit)"
+  },
+  "history.clear": {
+   "ko": "기록 지우기",
+   "en": "Clear history"
+  },
+  "history.clear.confirm": {
+   "ko": "기록을 지울까요?",
+   "en": "Clear history?"
+  },
+  "history.clear.detail": {
+   "ko": "즐겨찾기는 남겨둬요.",
+   "en": "Favorites are kept."
+  },
+  "history.empty.detail": {
+   "ko": "번역하면 여기에 저장돼요. 기록은 이 기기에만 있어요.",
+   "en": "Translations are saved here, only on this device."
+  },
+  "history.empty.title": {
+   "ko": "아직 번역 기록이 없어요",
+   "en": "No history yet"
+  },
+  "history.filter": {
+   "ko": "보기",
+   "en": "Show"
+  },
+  "history.filter.all": {
+   "ko": "전체",
+   "en": "All"
+  },
+  "history.filter.favorites": {
+   "ko": "즐겨찾기",
+   "en": "Favorites"
+  },
+  "history.search": {
+   "ko": "기록 검색",
+   "en": "Search history"
+  },
+  "houseAd.hide": {
+   "ko": "30일 동안 숨기기",
+   "en": "Hide for 30 days"
+  },
+  "houseAd.label": {
+   "ko": "광고",
+   "en": "Ad"
+  },
+  "houseAd.view": {
+   "ko": "보기",
+   "en": "View"
+  },
+  "language.auto": {
+   "ko": "자동 감지",
+   "en": "Detect language"
+  },
+  "language.detected %@": {
+   "ko": "%@ (감지됨)",
+   "en": "%@ (detected)"
+  },
+  "languages.all": {
+   "ko": "모든 언어",
+   "en": "All languages"
+  },
+  "languages.manage.apple": {
+   "ko": "시스템 언어 (Apple 번역)",
+   "en": "System languages (Apple Translate)"
+  },
+  "languages.manage.apple.empty": {
+   "ko": "아직 받은 언어가 없어요",
+   "en": "No languages downloaded yet"
+  },
+  "languages.manage.apple.footer": {
+   "ko": "Apple 번역 언어는 iOS가 관리해요. 설정 > 앱 > 번역에서 지울 수 있어요.",
+   "en": "iOS manages Apple Translate languages. Remove them in Settings > Apps > Translate."
+  },
+  "languages.manage.delete.confirm": {
+   "ko": "이 언어를 지울까요?",
+   "en": "Delete this language?"
+  },
+  "languages.manage.mlKit": {
+   "ko": "받은 언어 (ML Kit)",
+   "en": "Downloaded (ML Kit)"
+  },
+  "languages.manage.mlKit.empty": {
+   "ko": "아직 받은 ML Kit 언어가 없어요",
+   "en": "No ML Kit languages yet"
+  },
+  "languages.manage.mlKit.footer": {
+   "ko": "밀어서 삭제할 수 있어요. 지운 언어는 번역할 때 다시 받을 수 있어요.",
+   "en": "Swipe to delete. You can download again any time."
+  },
+  "languages.manage.storage": {
+   "ko": "받은 언어",
+   "en": "Downloaded"
+  },
+  "languages.manage.storage.value %lld %lld": {
+   "ko": "%lld개 · 약 %lldMB",
+   "en": "%lld · about %lld MB"
+  },
+  "languages.manage.title": {
+   "ko": "언어 관리",
+   "en": "Languages"
+  },
+  "languages.needsDownload": {
+   "ko": "받아야 하는 언어",
+   "en": "Download needed"
+  },
+  "languages.ready": {
+   "ko": "바로 사용 가능",
+   "en": "Ready to use"
+  },
+  "languages.recent": {
+   "ko": "최근",
+   "en": "Recent"
+  },
+  "languages.search": {
+   "ko": "언어 검색",
+   "en": "Search languages"
+  },
+  "languages.selected": {
+   "ko": "선택됨",
+   "en": "Selected"
+  },
+  "languages.source": {
+   "ko": "출발 언어",
+   "en": "Translate from"
+  },
+  "languages.target": {
+   "ko": "도착 언어",
+   "en": "Translate to"
+  },
+  "onboarding.languages.detail": {
+   "ko": "지금 받아 두면 비행기 안에서도 바로 번역할 수 있어요.",
+   "en": "Download now and translate right away, even on a plane."
+  },
+  "onboarding.languages.download": {
+   "ko": "받기",
+   "en": "Download"
+  },
+  "onboarding.languages.preparing": {
+   "ko": "언어를 받고 있어요…",
+   "en": "Downloading…"
+  },
+  "onboarding.languages.title": {
+   "ko": "자주 쓰는 언어를 골라 주세요",
+   "en": "Pick your languages"
+  },
+  "onboarding.later": {
+   "ko": "나중에",
+   "en": "Later"
+  },
+  "onboarding.next": {
+   "ko": "다음",
+   "en": "Next"
+  },
+  "onboarding.promise.detail": {
+   "ko": "번역은 이 iPhone 안에서 처리돼요. 여러 번역 엔진의 결과를 비교해 볼 수도 있어요.",
+   "en": "Translations happen on this iPhone. You can even compare results from several engines."
+  },
+  "onboarding.promise.title": {
+   "ko": "평생 무료.\n로그인 없이.\n인터넷 없이.",
+   "en": "Free forever.\nNo sign-in.\nNo internet needed."
+  },
+  "onboarding.ready.later": {
+   "ko": "언어는 번역할 때 언제든 받을 수 있어요.",
+   "en": "You can download languages any time you translate."
+  },
+  "onboarding.ready.offline": {
+   "ko": "이제 인터넷 없이도 번역할 수 있어요.",
+   "en": "You can now translate without internet."
+  },
+  "onboarding.ready.title": {
+   "ko": "준비됐어요",
+   "en": "You're all set"
+  },
+  "onboarding.skip": {
+   "ko": "건너뛰기",
+   "en": "Skip"
+  },
+  "onboarding.start": {
+   "ko": "시작하기",
+   "en": "Get started"
+  },
+  "refine.alternatives": {
+   "ko": "다른 표현",
+   "en": "Other ways to say it"
+  },
+  "refine.casual": {
+   "ko": "더 편하게",
+   "en": "More casual"
+  },
+  "refine.failed": {
+   "ko": "지금은 다듬을 수 없어요. 잠시 뒤 다시 해 주세요.",
+   "en": "Couldn't refine right now. Try again shortly."
+  },
+  "refine.fixMine": {
+   "ko": "내 문장 고치기",
+   "en": "Fix my sentence"
+  },
+  "refine.fixMine.result": {
+   "ko": "고친 문장",
+   "en": "Corrected"
+  },
+  "refine.grammar": {
+   "ko": "문법 설명",
+   "en": "Explain grammar"
+  },
+  "refine.hint": {
+   "ko": "원하는 다듬기를 골라 주세요",
+   "en": "Choose how to refine it"
+  },
+  "refine.natural": {
+   "ko": "더 자연스럽게",
+   "en": "More natural"
+  },
+  "refine.onDevice": {
+   "ko": "기기 안의 Apple Intelligence로 처리해요",
+   "en": "Processed on device with Apple Intelligence"
+  },
+  "refine.polite": {
+   "ko": "더 정중하게",
+   "en": "More polite"
+  },
+  "refine.title": {
+   "ko": "다듬기",
+   "en": "Refine"
+  },
+  "refine.use": {
+   "ko": "이 문장으로 바꾸기",
+   "en": "Use this"
+  },
+  "result.edit": {
+   "ko": "직접 고치기",
+   "en": "Edit translation"
+  },
+  "result.edited": {
+   "ko": "직접 고친 문장",
+   "en": "Edited by you"
+  },
+  "result.revert": {
+   "ko": "되돌리기",
+   "en": "Revert"
+  },
+  "review.done.score %lld %lld": {
+   "ko": "알아요 %lld · 몰라요 %lld",
+   "en": "Known %lld · Not yet %lld"
+  },
+  "review.done.title": {
+   "ko": "복습을 마쳤어요",
+   "en": "Review complete"
+  },
+  "review.dontKnow": {
+   "ko": "몰라요",
+   "en": "Not yet"
+  },
+  "review.know": {
+   "ko": "알아요",
+   "en": "I know it"
+  },
+  "review.retryMissed": {
+   "ko": "모르는 것만 다시",
+   "en": "Retry the ones I missed"
+  },
+  "review.swipeHint": {
+   "ko": "카드를 오른쪽으로 밀면 알아요, 왼쪽은 몰라요",
+   "en": "Swipe right if you know it, left if not"
+  },
+  "review.tapToFlip": {
+   "ko": "탭하면 뜻이 보여요",
+   "en": "Tap to see the meaning"
+  },
+  "settings.about": {
+   "ko": "정보",
+   "en": "About"
+  },
+  "settings.appearance": {
+   "ko": "화면 모드",
+   "en": "Appearance"
+  },
+  "settings.appearance.dark": {
+   "ko": "다크",
+   "en": "Dark"
+  },
+  "settings.appearance.light": {
+   "ko": "라이트",
+   "en": "Light"
+  },
+  "settings.appearance.system": {
+   "ko": "시스템 설정 따르기",
+   "en": "Match system"
+  },
+  "settings.autoSpeak": {
+   "ko": "번역 후 자동으로 읽어주기",
+   "en": "Read translations aloud"
+  },
+  "settings.display": {
+   "ko": "화면",
+   "en": "Display"
+  },
+  "settings.engines": {
+   "ko": "번역 엔진과 Google 표기",
+   "en": "Engines & Google attribution"
+  },
+  "settings.engines.apple": {
+   "ko": "Apple 번역과 Apple Intelligence는 iPhone 안에서 동작해요. 번역할 글은 기기 밖으로 나가지 않아요.",
+   "en": "Apple Translate and Apple Intelligence run on your iPhone. Your text stays on the device."
+  },
+  "settings.engines.googleLink": {
+   "ko": "Google Cloud Translation 알아보기",
+   "en": "About Google Cloud Translation"
+  },
+  "settings.engines.mlKit": {
+   "ko": "Apple 번역에 없는 언어는 Google Translate(ML Kit 기기 내 번역)로 번역해요. 번역할 글은 기기 밖으로 나가지 않지만, ML Kit 언어를 받은 뒤에는 Google이 사용 통계를 받아요.",
+   "en": "Languages Apple doesn't cover are translated with Google Translate (ML Kit on-device translation). Your text stays on the device, but after you download an ML Kit language, Google receives usage statistics."
+  },
+  "settings.otherApps": {
+   "ko": "만든 사람의 다른 앱",
+   "en": "More apps from the developer"
+  },
+  "settings.privacy": {
+   "ko": "번역은 이 기기 안에서 처리돼요. 로그인이 필요 없어요.",
+   "en": "Translations are processed on this device. No sign-in needed."
+  },
+  "settings.resetEngines": {
+   "ko": "엔진 선택 초기화",
+   "en": "Reset engine choices"
+  },
+  "settings.resetEngines.confirm": {
+   "ko": "초기화",
+   "en": "Reset"
+  },
+  "settings.resetEngines.footer": {
+   "ko": "비교에서 \"이걸로 쓰기\"로 고른 엔진을 처음 상태로 되돌려요.",
+   "en": "Forget engines you picked with \"Use this\"."
+  },
+  "settings.saveHistory": {
+   "ko": "번역 기록 저장",
+   "en": "Save history"
+  },
+  "settings.speakSlowly": {
+   "ko": "천천히 읽기",
+   "en": "Speak slowly"
+  },
+  "settings.speech": {
+   "ko": "음성",
+   "en": "Speech"
+  },
+  "settings.version": {
+   "ko": "버전",
+   "en": "Version"
+  },
+  "settings.voices": {
+   "ko": "목소리",
+   "en": "Voices"
+  },
+  "settings.voices.automatic": {
+   "ko": "자동",
+   "en": "Automatic"
+  },
+  "settings.voices.footer": {
+   "ko": "★는 고품질 목소리예요. 더 많은 목소리는 iPhone 설정 > 손쉬운 사용 > 읽기 및 말하기 > 음성에서 받을 수 있어요.",
+   "en": "★ marks enhanced voices. Download more in Settings > Accessibility > Read & Speak > Voices."
+  },
+  "tab.history": {
+   "ko": "기록",
+   "en": "History"
+  },
+  "tab.settings": {
+   "ko": "설정",
+   "en": "Settings"
+  },
+  "tab.translate": {
+   "ko": "번역",
+   "en": "Translate"
+  },
+  "tab.vocabulary": {
+   "ko": "단어장",
+   "en": "Vocabulary"
+  },
+  "translate.copied": {
+   "ko": "복사했어요",
+   "en": "Copied"
+  },
+  "translate.downloading": {
+   "ko": "언어를 받고 있어요…",
+   "en": "Downloading language…"
+  },
+  "translate.failed": {
+   "ko": "번역하지 못했어요",
+   "en": "Couldn't translate"
+  },
+  "translate.input.placeholder": {
+   "ko": "번역할 내용을 입력하세요",
+   "en": "Enter text"
+  },
+  "translate.needsDownload %@": {
+   "ko": "%@를 받아야 해요",
+   "en": "%@ needs to be downloaded"
+  },
+  "translate.needsDownload.detail": {
+   "ko": "한 번만 받으면 인터넷 없이 번역할 수 있어요.",
+   "en": "Download once and translate without internet."
+  },
+  "translate.needsDownload.mlKit": {
+   "ko": "이 언어는 Google ML Kit 번역을 써요. 한 번 받으면(약 30MB, Wi-Fi) 인터넷 없이 번역돼요. 번역 내용은 기기 밖으로 나가지 않지만, Google이 사용 통계(기기 종류, 앱 버전, 언어 쌍, 오류)를 받아요.",
+   "en": "This language uses Google ML Kit. Download once (about 30 MB, Wi-Fi) to translate offline. Your text never leaves the device, but Google receives usage statistics (device type, app version, language pair, errors)."
+  },
+  "translate.placeholder.result": {
+   "ko": "번역 결과가 여기에 나타나요",
+   "en": "Translation appears here"
+  },
+  "translate.recent": {
+   "ko": "최근 번역",
+   "en": "Recent"
+  },
+  "translate.translating": {
+   "ko": "번역하고 있어요",
+   "en": "Translating"
+  },
+  "translate.unsupported": {
+   "ko": "이 언어 조합은 아직 번역할 수 없어요",
+   "en": "This language pair isn't supported yet"
+  },
+  "vocabulary.empty.detail": {
+   "ko": "번역 결과의 책갈피를 누르면 여기에 모여요. 문장은 나만의 표현집이 돼요.",
+   "en": "Tap the bookmark on a translation to save it here. Sentences become your phrasebook."
+  },
+  "vocabulary.empty.title": {
+   "ko": "아직 저장한 단어가 없어요",
+   "en": "Nothing saved yet"
+  },
+  "vocabulary.folder": {
+   "ko": "폴더",
+   "en": "Folder"
+  },
+  "vocabulary.folder.all": {
+   "ko": "전체",
+   "en": "All"
+  },
+  "vocabulary.folder.create": {
+   "ko": "만들기",
+   "en": "Create"
+  },
+  "vocabulary.folder.move": {
+   "ko": "폴더로 옮기기",
+   "en": "Move to folder"
+  },
+  "vocabulary.folder.name": {
+   "ko": "폴더 이름 (예: 일본 여행)",
+   "en": "Folder name (e.g. Japan trip)"
+  },
+  "vocabulary.folder.new": {
+   "ko": "새 폴더",
+   "en": "New folder"
+  },
+  "vocabulary.folder.none": {
+   "ko": "폴더 없음",
+   "en": "No folder"
+  },
+  "vocabulary.kind": {
+   "ko": "종류",
+   "en": "Kind"
+  },
+  "vocabulary.kind.phrases": {
+   "ko": "표현",
+   "en": "Phrases"
+  },
+  "vocabulary.kind.words": {
+   "ko": "단어",
+   "en": "Words"
+  },
+  "vocabulary.noPhrases": {
+   "ko": "저장한 표현이 없어요",
+   "en": "No phrases yet"
+  },
+  "vocabulary.noWords": {
+   "ko": "저장한 단어가 없어요",
+   "en": "No words yet"
+  },
+  "vocabulary.review.none": {
+   "ko": "오늘 복습할 카드가 없어요",
+   "en": "Nothing to review today"
+  },
+  "vocabulary.review.start %lld": {
+   "ko": "복습 시작 · %lld개",
+   "en": "Review · %lld"
+  },
+  "vocabulary.save": {
+   "ko": "단어장에 저장",
+   "en": "Save to vocabulary"
+  },
+  "vocabulary.saved": {
+   "ko": "단어장에 저장했어요",
+   "en": "Saved to vocabulary"
+  },
+  "vocabulary.search": {
+   "ko": "단어장 검색",
+   "en": "Search vocabulary"
+  },
+  "voice.error.audio": {
+   "ko": "마이크를 사용할 수 없어요",
+   "en": "The microphone isn't available"
+  },
+  "voice.error.network": {
+   "ko": "음성 인식 언어를 처음 받을 때 인터넷 연결이 한 번 필요해요",
+   "en": "Connect to the internet once to download speech recognition"
+  },
+  "voice.error.permission": {
+   "ko": "설정에서 마이크와 음성 인식을 허용해 주세요",
+   "en": "Allow microphone and speech recognition in Settings"
+  },
+  "voice.error.unsupported": {
+   "ko": "이 언어는 이 기기에서 음성 인식을 할 수 없어요",
+   "en": "Speech recognition isn't available for this language on this device"
+  },
+  "voice.stop": {
+   "ko": "멈추기",
+   "en": "Stop"
+  },
+  "voice.title": {
+   "ko": "음성",
+   "en": "Voice"
+  }
+ },
+ "infoPlist": {
+  "CFBundleDisplayName": {
+   "ko": "Zero 번역기",
+   "en": "Zero Translator"
+  },
+  "NSCameraUsageDescription": {
+   "ko": "비추는 글자를 번역하려고 카메라를 사용해요. 영상은 기기 안에서만 처리되고 저장하지 않아요.",
+   "en": "The camera reads text you point it at so it can be translated. Video stays on this device and is never saved."
+  },
+  "NSMicrophoneUsageDescription": {
+   "ko": "말한 내용을 번역하려고 마이크를 사용해요. 음성은 기기 안에서만 처리돼요.",
+   "en": "Zero Translator uses the microphone to translate what you say. Audio stays on this device."
+  },
+  "NSSpeechRecognitionUsageDescription": {
+   "ko": "말한 내용을 글자로 바꾸려고 음성 인식을 사용해요. 기기 안에서만 처리되고 밖으로 보내지 않아요.",
+   "en": "Speech recognition turns what you say into text. It runs on this device and nothing is sent out."
+  }
+ }
+}

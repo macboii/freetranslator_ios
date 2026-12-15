@@ -2,7 +2,7 @@ import Testing
 import Foundation
 import SwiftData
 import FTCore
-@testable import FreeTranslator
+@testable import ZeroTranslator
 
 @MainActor
 @Suite struct VocabularyStoreTests {
@@ -10,7 +10,7 @@ import FTCore
 
     private func makeStore() throws -> (VocabularyStore, ModelContainer) {
         let container = try Persistence.makeContainer(inMemory: true)
-        return (VocabularyStore(context: container.mainContext), container)
+        return (VocabularyStore(container: container), container)
     }
 
     @Test func savingSameTermTwiceKeepsOne() throws {
@@ -57,7 +57,7 @@ import FTCore
         preferences.source = .korean
         preferences.target = .english
         let container = try Persistence.makeContainer(inMemory: true)
-        let history = HistoryStore(context: container.mainContext)
+        let history = HistoryStore(container: container)
         let model = TranslateModel(registry: EngineRegistry(engines: [FakeTranslationEngine(.appleStandard, delay: .milliseconds(1))]),
                                    preferences: preferences, history: history, debounce: .milliseconds(1))
         model.inputText = "안녕하세요"

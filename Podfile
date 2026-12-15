@@ -1,8 +1,8 @@
 platform :ios, '18.0'
-project 'FreeTranslator.xcodeproj'
+project 'ZeroTranslator.xcodeproj'
 
 # Only third-party dependency (CLAUDE.md). ML Kit is used solely inside MLKitTranslationEngine.
-target 'FreeTranslator' do
+target 'ZeroTranslator' do
   use_frameworks! :linkage => :static
   pod 'GoogleMLKit/Translate', '~> 9.0'
 end

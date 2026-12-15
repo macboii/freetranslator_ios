@@ -1,9 +1,10 @@
-name: FreeTranslator
+name: ZeroTranslator
 options:
   bundleIdPrefix: com.appscape
   deploymentTarget:
     iOS: "18.0"
-  developmentLanguage: ko
+  # Fallback for devices in languages the app doesn't ship (user decision 2026-12-15).
+  developmentLanguage: en
   createIntermediateGroups: true
 settings:
   base:
@@ -20,7 +21,7 @@ packages:
   FTCore:
     path: Packages/FTCore
 targets:
-  FreeTranslator:
+  ZeroTranslator:
     type: application
     platform: iOS
     sources:
@@ -33,8 +34,8 @@ targets:
         CFBundleDisplayName: Zero Translator
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        CFBundleDevelopmentRegion: ko
-        CFBundleLocalizations: [ko, en]
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, ko, ja, zh-Hans, zh-Hant, pt-BR, es, de, fr, vi, th, id]
         ITSAppUsesNonExemptEncryption: false
         LSApplicationCategoryType: public.app-category.utilities
         UILaunchScreen: {}
@@ -48,43 +49,43 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.appscape.translator
-        PRODUCT_NAME: FreeTranslator
+        PRODUCT_NAME: ZeroTranslator
         MARKETING_VERSION: 0.1.0
         CURRENT_PROJECT_VERSION: 1
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
-  FreeTranslatorTests:
+  ZeroTranslatorTests:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - Tests/FreeTranslatorTests
+      - Tests/ZeroTranslatorTests
     dependencies:
-      - target: FreeTranslator
+      - target: ZeroTranslator
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: com.appscape.translator.tests
-  FreeTranslatorUITests:
+  ZeroTranslatorUITests:
     type: bundle.ui-testing
     platform: iOS
     sources:
-      - Tests/FreeTranslatorUITests
+      - Tests/ZeroTranslatorUITests
     dependencies:
-      - target: FreeTranslator
+      - target: ZeroTranslator
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: com.appscape.translator.uitests
-        TEST_TARGET_NAME: FreeTranslator
+        TEST_TARGET_NAME: ZeroTranslator
 schemes:
-  FreeTranslator:
+  ZeroTranslator:
     build:
       targets:
-        FreeTranslator: all
+        ZeroTranslator: all
     test:
       gatherCoverageData: true
       targets:
-        - FreeTranslatorTests
-        - FreeTranslatorUITests
+        - ZeroTranslatorTests
+        - ZeroTranslatorUITests
     run:
       config: Debug

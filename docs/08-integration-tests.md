@@ -2,8 +2,8 @@
 
 개발하면서 함께 늘려 가는 목록이다. 기능을 추가할 때 여기에 항목을 먼저 적고, 자동 테스트를 붙인다.
 
-- **자동(UI)**: 시뮬레이터 + 가짜 엔진(`-ui-testing`). `Tests/FreeTranslatorUITests`. `/test ui`로 실행.
-- **자동(단위)**: 모델·저장소·라우팅. `Tests/FreeTranslatorTests`, `Packages/FTCore`. `/test`로 실행.
+- **자동(UI)**: 시뮬레이터 + 가짜 엔진(`-ui-testing`). `Tests/ZeroTranslatorUITests`. `/test ui`로 실행.
+- **자동(단위)**: 모델·저장소·라우팅. `Tests/ZeroTranslatorTests`, `Packages/FTCore`. `/test`로 실행.
 - **실기기**: 진짜 엔진·오프라인·권한. 순서는 `docs/05-device-test-checklist.md`. 결과는 아래 표의 "실기기" 칸에 날짜와 함께 적는다.
 
 상태: ✅ 통과 · ❌ 실패 · ⏳ 미실행 · — 해당 없음
@@ -72,11 +72,11 @@
 
 | ID | 시나리오 | 자동 | 자동 결과 | 실기기 |
 | --- | --- | --- | --- | --- |
-| IT-46 | 번역 홈 → 카메라 열기 → 닫기. 실시간 카메라가 안 되는 기기에서는 "사진 고르기"가 주 버튼으로 보인다 | UI `testCameraOpensWithPhotoOptionAndCloses` + 스크린샷 | ⏳ | ⏳ |
+| IT-46 | 번역 홈 → 카메라 열기 → 닫기. 실시간 카메라가 안 되는 기기에서는 "사진 고르기"가 주 버튼으로 보인다 | UI `testCameraOpensWithPhotoOptionAndCloses` + 스크린샷 | ✅ | ⏳ |
 | IT-49 | 같은 글자가 0.5초 이상 보여야 목록에 오르고, 깜빡이는 글자는 오르지 않는다 | 단위 `TextStabilizerTests` 5개 | ✅ | ⏳ |
-| IT-50 | 목록은 위→아래 순서, 다시 비춘 글자는 다시 번역하지 않는다(캐시) | 단위 `reappearingLineIsNotTranslatedAgain` | ⏳ | ⏳ |
+| IT-50 | 목록은 위→아래 순서, 다시 비춘 글자는 다시 번역하지 않는다(캐시) | 단위 `reappearingLineIsNotTranslatedAgain` | ✅ | ⏳ |
 | IT-51 | 일본어 메뉴판을 비추면 2초 안에 아래 목록에 번역 | — | — | ⏳ |
-| IT-52 | 정지 → 목록 고정, 다시 시작 → 갱신 / 1×·2× 확대 / 손전등 | 단위 `pausedModelIgnoresNewFrames` | ⏳ | ⏳ |
+| IT-52 | 정지 → 목록 고정, 다시 시작 → 갱신 / 1×·2× 확대 / 손전등 | 단위 `pausedModelIgnoresNewFrames` | ✅ | ⏳ |
 | IT-53 | 셔터로 찍거나 사진첩·스크린샷을 고르면 번호 표시 + 같은 번호 목록, 고품질 모드로 번역 | — | — | ⏳ |
 | IT-54 | ML Kit 언어의 카메라·사진 결과 옆에 Google 배지 | — | — | ⏳ |
 
@@ -84,15 +84,26 @@
 
 | ID | 시나리오 | 자동 | 자동 결과 | 실기기 |
 | --- | --- | --- | --- | --- |
-| IT-47 | 결과의 책갈피 → "단어장에 저장했어요" → 단어장 탭에서 복습 → 알아요 → 요약 | UI `testSaveThenReview` | ⏳ | ⏳ |
-| IT-48 | 더 보기 → 직접 고치기 → 결과가 고친 문장으로 바뀌고 "되돌리기"로 원래 번역 | UI `testEditResultAndRevert` | ⏳ | ⏳ |
-| IT-55 | 같은 단어를 두 번 저장해도 하나만 남는다 / 문장은 "표현", 짧은 말은 "단어"로 나뉜다 | 단위 `VocabularyStoreTests` | ⏳ | — |
+| IT-47 | 결과의 책갈피 → "단어장에 저장했어요" → 단어장 탭에서 복습 → 알아요 → 요약 | UI `testSaveThenReview` | ✅ | ⏳ |
+| IT-48 | 더 보기 → 직접 고치기 → 결과가 고친 문장으로 바뀌고 "되돌리기"로 원래 번역 | UI `testEditResultAndRevert` | ✅ | ⏳ |
+| IT-55 | 같은 단어를 두 번 저장해도 하나만 남는다 / 문장은 "표현", 짧은 말은 "단어"로 나뉜다 | 단위 `VocabularyStoreTests` | ✅ | — |
 | IT-56 | 복습 일정: 알아요 → 3·7·14·30일, 몰라요 → 다음 날 | 단위 `LeitnerSchedulerTests` | ✅ | — |
-| IT-57 | 고친 문장과 원래 번역이 기록에 함께 남는다 | 단위 `editReplacesShownResultAndIsKeptInHistory` | ⏳ | — |
+| IT-57 | 고친 문장과 원래 번역이 기록에 함께 남는다 | 단위 `editReplacesShownResultAndIsKeptInHistory` | ✅ | — |
 | IT-58 | Apple Intelligence 기기: 다듬기 버튼 → 더 정중하게/편하게/자연스럽게/다른 표현/문법 설명/내 문장 고치기, "이 문장으로 바꾸기" | — | — | ⏳ |
 | IT-59 | Apple Intelligence 미지원·꺼짐 기기: 다듬기 버튼과 비교 목록의 Apple Intelligence 항목이 보이지 않는다 | 시뮬레이터에서 숨김 확인 | ⏳ | ⏳ |
 | IT-60 | 다듬기에 질문·지시를 넣어도 답하지 않고 다듬기만 한다(4+ 등급) | — | — | ⏳ |
 | IT-61 | 자사 앱 홍보는 설정·기록 맨 아래·복습 완료에만, "광고" 표시와 30일 숨기기, 탭 전 네트워크 0 | — | — | ⏳ (홍보 앱 목록 필요) |
+
+## 다국어 UI (4일차, 12개 언어)
+
+| ID | 시나리오 | 자동 | 자동 결과 | 실기기 |
+| --- | --- | --- | --- | --- |
+| IT-62 | ko·en·ja·zh-Hans·zh-Hant·pt-BR·es·de·fr·vi·th·id 12개 언어가 모든 문자열을 번역해 담고 있다 | 단위 `LocalizationTests` + `scripts/strings.py --strict` | ✅ | — |
+| IT-63 | 목록 밖 언어(예: 아랍어) 기기에서는 영어로 뜬다 | UI `testUnsupportedFallsBackToEnglish` | ✅ | ⏳ |
+| IT-64 | 독일어·프랑스어에서 결과 카드 버튼·비교 칩·탭 이름이 잘리지 않는다 (2026-12-15 칩 여백·엔진 줄 바꿈·언어 이름 대문자 수정 후 확인) | UI 스크린샷 `LocalizationScreenshotUITests` | ✅ | ⏳ |
+| IT-65 | 권한 문구(마이크·음성 인식·카메라)와 홈 화면 이름이 기기 언어로 나온다 | — | — | ⏳ |
+| IT-66 | Google 사용 통계 고지가 12개 언어 모두 원문과 같은 뜻이다(표본 ja·de·vi·zh-Hans 대조 완료) | 수동 대조 | ✅ | — |
+| IT-67 | 크래시 회귀: 저장소가 컨테이너를 잡고 있어 테스트·앱에서 SwiftData trap이 없다 | 단위 `VocabularyStoreTests` 전체 | ✅ | — |
 
 ## 이후 Phase에서 추가할 항목 (자리만)
 

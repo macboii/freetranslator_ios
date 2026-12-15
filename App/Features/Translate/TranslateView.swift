@@ -106,12 +106,13 @@ private struct LanguageBar: View {
             HStack(spacing: Spacing.xxs) {
                 Text(title)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .minimumScaleFactor(0.7)
                 Image(systemName: "chevron.down")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
             }
             .font(.headline)
+            .padding(.horizontal, Spacing.s)
             .frame(maxWidth: .infinity, minHeight: 44)
             .background(Color(.secondarySystemGroupedBackground), in: Capsule())
         }

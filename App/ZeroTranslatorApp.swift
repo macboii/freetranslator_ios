@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct FreeTranslatorApp: App {
+struct ZeroTranslatorApp: App {
     @State private var environment = AppEnvironment.live()
 
     var body: some Scene {

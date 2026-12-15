@@ -1,9 +1,9 @@
-# FreeTranslator (코드명)
+# ZeroTranslator (코드명)
 
-iPhone 전용 무료 오프라인 번역기. 앱 이름은 **Zero Translator**이고 `FreeTranslator`는 코드명(폴더·타깃 이름)이다(`docs/01` §7).
+iPhone 전용 무료 오프라인 번역기. 앱 이름은 **Zero Translator**이고 `ZeroTranslator`는 코드명(폴더·타깃 이름)이다(`docs/01` §7).
 대상은 전 연령(관광객·학생·성인). 처음 쓰는 사람도 설명 없이 쓸 수 있어야 한다.
 판매 포인트: 완전 무료 · 로그인 없음 · 기기 안 AI로 오프라인 동작 · 여러 엔진 결과 비교.
-팀 `C99FYNBPWW` · 번들 ID `com.appscape.translator` · UI 언어 한국어·영어.
+팀 `C99FYNBPWW` · 번들 ID `com.appscape.translator` · UI 언어 12개(`docs/01` §1).
 
 ## 문서 (작업 전 해당 문서를 읽는다)
 
@@ -50,14 +50,14 @@ Swift 6 · SwiftUI · iOS 18.0+ · iPhone 전용 · XcodeGen(`project.yml`) · C
 
 ```bash
 xcodegen generate && pod install                 # project.yml / Podfile 변경 후 (항상 둘 다)
-python3 scripts/strings.py                       # UI 문자열(ko·en) 수정 후. 문자열의 원본은 이 스크립트
+python3 scripts/strings.py --strict              # UI 문자열 수정 후. 원본 ko·en은 이 스크립트, 나머지 9개 언어는 scripts/i18n/<code>.json. 빠진 번역이 있으면 실패
 swift test --package-path Packages/FTCore        # 빠른 테스트(먼저 이것부터)
 SIM=F8BF072A-EF7D-4E88-8329-A41CEC54B1D9         # iPhone 17 Pro, iOS 26.5
-xcodebuild -workspace FreeTranslator.xcworkspace -scheme FreeTranslator -destination "id=$SIM" \
+xcodebuild -workspace ZeroTranslator.xcworkspace -scheme ZeroTranslator -destination "id=$SIM" \
   -derivedDataPath build/dd -quiet build
-xcodebuild -workspace FreeTranslator.xcworkspace -scheme FreeTranslator -destination "id=$SIM" \
-  -derivedDataPath build/dd -only-testing:FreeTranslatorTests test      # 앱 단위 테스트(~30초)
-xcodebuild ... -only-testing:FreeTranslatorUITests test                # UI 흐름(수 분, 가짜 엔진)
+xcodebuild -workspace ZeroTranslator.xcworkspace -scheme ZeroTranslator -destination "id=$SIM" \
+  -derivedDataPath build/dd -only-testing:ZeroTranslatorTests test      # 앱 단위 테스트(~30초)
+xcodebuild ... -only-testing:ZeroTranslatorUITests test                # UI 흐름(수 분, 가짜 엔진)
 ```
 
 `/build`, `/test`, `/spike`, `/phase`, `/new-feature`, `/privacy-audit` 스킬이 있다.
@@ -75,7 +75,7 @@ xcodebuild ... -only-testing:FreeTranslatorUITests test                # UI 흐�
 
 ## 작업 방식
 
-- 한국어로 답한다. 코드 식별자와 주석은 영어, 사용자에게 보이는 문자열은 String Catalog에 한국어·영어를 함께 넣는다.
+- 한국어로 답한다. 코드 식별자와 주석은 영어, 사용자에게 보이는 문자열은 String Catalog에 UI 언어 12개를 모두 넣는다(원본은 한국어·영어, 나머지는 번역 후 검토).
 - 한 번에 한 Phase. 현재 Phase의 완료 조건 밖의 일을 미리 하지 않는다.
 - 커밋·푸시는 사용자가 요청할 때만 한다.
 - 세부 규칙은 `.claude/rules/`에 있다(경로별로 자동 적용).

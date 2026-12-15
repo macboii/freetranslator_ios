@@ -18,7 +18,9 @@ enum Radius {
 extension Language {
     /// The language name in the user's UI language, from the system (never hand-translated).
     var displayName: String {
-        Locale.current.localizedString(forIdentifier: code) ?? code
+        let name = Locale.current.localizedString(forIdentifier: code) ?? code
+        // Some languages (e.g. French "coréen") lowercase language names; labels start capitalized.
+        return name.prefix(1).uppercased(with: .current) + name.dropFirst()
     }
 
     var layoutDirection: LayoutDirection {

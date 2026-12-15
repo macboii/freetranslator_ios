@@ -5,7 +5,10 @@ import FTCore
 /// Saves translations to on-device history, merging rapid edits of the same input into one record.
 @MainActor
 final class HistoryStore {
-    let context: ModelContext
+    /// Held strongly: a ModelContext does not keep its container alive, and using a context whose
+    /// container is gone traps inside SwiftData.
+    let container: ModelContainer
+    var context: ModelContext { container.mainContext }
     var isEnabled: () -> Bool
     let limit: Int
     /// Edits within this window that extend or trim the previous input update the same record.
@@ -13,9 +16,9 @@ final class HistoryStore {
 
     private var lastRecord: TranslationRecord?
 
-    init(context: ModelContext, limit: Int = 1000, mergeWindow: TimeInterval = 30,
+    init(container: ModelContainer, limit: Int = 1000, mergeWindow: TimeInterval = 30,
          isEnabled: @escaping () -> Bool = { true }) {
-        self.context = context
+        self.container = container
         self.limit = limit
         self.mergeWindow = mergeWindow
         self.isEnabled = isEnabled

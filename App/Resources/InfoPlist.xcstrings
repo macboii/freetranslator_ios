@@ -1,17 +1,77 @@
 {
-  "sourceLanguage": "ko",
+  "sourceLanguage": "en",
   "version": "1.0",
   "strings": {
     "CFBundleDisplayName": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zero Translator"
+          }
+        },
         "ko": {
           "stringUnit": {
             "state": "translated",
             "value": "Zero 번역기"
           }
         },
-        "en": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zero翻訳"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zero翻译"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zero翻譯"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zero Translator"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zero Translator"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zero Translator"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zero Translator"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zero Translator"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zero Translator"
+          }
+        },
+        "id": {
           "stringUnit": {
             "state": "translated",
             "value": "Zero Translator"
@@ -22,16 +82,76 @@
     "NSCameraUsageDescription": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The camera reads text you point it at so it can be translated. Video stays on this device and is never saved."
+          }
+        },
         "ko": {
           "stringUnit": {
             "state": "translated",
             "value": "비추는 글자를 번역하려고 카메라를 사용해요. 영상은 기기 안에서만 처리되고 저장하지 않아요."
           }
         },
-        "en": {
+        "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "The camera reads text you point it at so it can be translated. Video stays on this device and is never saved."
+            "value": "カメラで映した文字を読み取って翻訳します。映像はこのデバイス上でのみ処理され、保存されません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相机会读取你对准的文字以进行翻译。画面仅在此设备上处理，不会保存。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相機會讀取您對準的文字以進行翻譯。影像僅在此裝置上處理，不會儲存。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A câmera lê o texto que você aponta para que ele possa ser traduzido. O vídeo fica neste aparelho e nunca é salvo."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cámara lee el texto al que la apuntas para poder traducirlo. El vídeo permanece en este dispositivo y nunca se guarda."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Kamera liest Text, auf den du sie richtest, damit er übersetzt werden kann. Das Video bleibt auf diesem Gerät und wird nie gespeichert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La caméra lit le texte que vous pointez afin de le traduire. La vidéo reste sur cet appareil et n’est jamais enregistrée."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera đọc văn bản bạn hướng vào để có thể dịch. Video chỉ ở trên thiết bị này và không bao giờ được lưu."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "กล้องอ่านข้อความที่คุณหันกล้องไปเพื่อนำไปแปล วิดีโอจะอยู่บนอุปกรณ์เครื่องนี้และจะไม่ถูกบันทึก"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamera membaca teks yang Anda arahkan agar dapat diterjemahkan. Video tetap berada di perangkat ini dan tidak pernah disimpan."
           }
         }
       }
@@ -39,16 +159,76 @@
     "NSMicrophoneUsageDescription": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zero Translator uses the microphone to translate what you say. Audio stays on this device."
+          }
+        },
         "ko": {
           "stringUnit": {
             "state": "translated",
             "value": "말한 내용을 번역하려고 마이크를 사용해요. 음성은 기기 안에서만 처리돼요."
           }
         },
-        "en": {
+        "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zero Translator uses the microphone to translate what you say. Audio stays on this device."
+            "value": "Zero Translator は、話した内容を翻訳するためにマイクを使用します。音声はこのデバイス上でのみ処理されます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zero Translator 使用麦克风翻译你说的话。音频仅在此设备上处理。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zero Translator 使用麥克風來翻譯您說的話。音訊僅在此裝置上處理。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Zero Translator usa o microfone para traduzir o que você diz. O áudio fica neste aparelho."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zero Translator usa el micrófono para traducir lo que dices. El audio permanece en este dispositivo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zero Translator verwendet das Mikrofon, um zu übersetzen, was du sagst. Das Audio bleibt auf diesem Gerät."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zero Translator utilise le micro pour traduire ce que vous dites. L’audio reste sur cet appareil."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zero Translator dùng micro để dịch lời bạn nói. Âm thanh chỉ ở trên thiết bị này."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zero Translator ใช้ไมโครโฟนเพื่อแปลสิ่งที่คุณพูด เสียงจะอยู่บนอุปกรณ์เครื่องนี้"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zero Translator menggunakan mikrofon untuk menerjemahkan ucapan Anda. Audio tetap berada di perangkat ini."
           }
         }
       }
@@ -56,16 +236,76 @@
     "NSSpeechRecognitionUsageDescription": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speech recognition turns what you say into text. It runs on this device and nothing is sent out."
+          }
+        },
         "ko": {
           "stringUnit": {
             "state": "translated",
             "value": "말한 내용을 글자로 바꾸려고 음성 인식을 사용해요. 기기 안에서만 처리되고 밖으로 보내지 않아요."
           }
         },
-        "en": {
+        "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Speech recognition turns what you say into text. It runs on this device and nothing is sent out."
+            "value": "音声認識は、話した内容をテキストに変換します。このデバイス上で実行され、外部には何も送信されません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "语音识别会将你说的话转换为文字。它在此设备上运行，不会向外发送任何内容。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語音辨識會將您說的話轉成文字。它在此裝置上執行，不會傳送任何內容到外部。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O reconhecimento de voz transforma o que você diz em texto. Ele roda neste aparelho e nada é enviado para fora."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El reconocimiento de voz convierte lo que dices en texto. Se ejecuta en este dispositivo y no se envía nada."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Spracherkennung wandelt Gesprochenes in Text um. Sie läuft auf diesem Gerät, und es wird nichts gesendet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La reconnaissance vocale transforme ce que vous dites en texte. Elle s’exécute sur cet appareil et rien n’est envoyé."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhận dạng giọng nói chuyển lời bạn nói thành văn bản. Việc này chạy trên thiết bị này và không có gì được gửi đi."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การรู้จำเสียงพูดจะเปลี่ยนสิ่งที่คุณพูดเป็นข้อความ ทำงานบนอุปกรณ์เครื่องนี้ และไม่มีการส่งข้อมูลออกไป"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pengenalan ucapan mengubah ucapan Anda menjadi teks. Berjalan di perangkat ini dan tidak ada yang dikirim keluar."
           }
         }
       }

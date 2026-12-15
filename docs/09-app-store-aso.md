@@ -185,8 +185,8 @@ Your history and vocabulary stay on this iPhone and are never synced anywhere.
 
 - **원본은 `scripts/store/listing.json`이다.** 이 문서의 한국어·영어 문안을 옮겨 두었고, 다른 언어도 같은 파일에 있다. 문구를 바꿀 때는 listing.json을 고치고 이 문서는 한국어·영어만 맞춘다.
 - 대상 스토어(앱이 번역하는 19개 언어 기준): ko, en-US·en-GB·en-CA·en-AU, ja, zh-Hans, zh-Hant, es-ES, es-MX, fr-FR·fr-CA, de-DE, it, pt-BR, pt-PT, ru, ar-SA, hi, id, th, vi, tr, pl, nl-NL, uk.
-- 모든 언어의 설명에 "앱 화면은 영어·한국어로 표시"를 넣는다. 앱 UI는 한국어·영어뿐이다.
-- 홈 화면 이름은 앱 UI 언어만: 한국어 기기 `Zero 번역기`, 그 외 `Zero Translator`(`App/Resources/InfoPlist.xcstrings`). 다른 언어용 화면 이름을 넣으면 그 언어가 앱 지원 언어로 표시되므로 넣지 않는다.
+- 모든 언어의 설명에 "앱 화면 언어" 단락을 넣는다: UI 12개 언어 목록 + "그 밖의 언어 기기에서는 영어로 표시"(2026-12-15 반영, UI 목록: `01` §1).
+- 홈 화면 이름은 UI 12개 언어 모두 `InfoPlist.xcstrings`에 넣는다(예: 일본어 `Zero翻訳`). 그 외 언어 기기는 `Zero Translator`.
 - 스크립트(minihouse `tools/store`와 같은 방식, 같은 API 키):
   - `python3 scripts/store/lint_listing.py` — 길이 제한, 이름·부제·키워드의 가격 단어, 경쟁사 이름, 광고 약속, 키워드 형식 검사(네트워크 없음)
   - `uv run --with pyjwt --with cryptography python scripts/store/push_listing.py [빌드번호]` — 전 언어 이름·부제·설명·키워드·프로모션 텍스트, 심사 정보, 카테고리(유틸리티 / 여행), 저작권을 올린다

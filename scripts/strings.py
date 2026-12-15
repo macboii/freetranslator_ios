@@ -190,13 +190,35 @@ S = {
  "settings.otherApps": ("만든 사람의 다른 앱", "More apps from the developer"),
 }
 
-def entry(ko, en):
-    return {"extractionState": "manual", "localizations": {
-        "ko": {"stringUnit": {"state": "translated", "value": ko}},
-        "en": {"stringUnit": {"state": "translated", "value": en}}}}
+import re, sys
 
-doc = {"sourceLanguage": "ko", "version": "1.0",
-       "strings": {k: entry(*v) for k, v in sorted(S.items())}}
+# UI languages (user decision 2026-12-15). ko and en live in this file; the rest in i18n/<code>.json.
+LANGUAGES = ["en", "ko", "ja", "zh-Hans", "zh-Hant", "pt-BR", "es", "de", "fr", "vi", "th", "id"]
+I18N = pathlib.Path(__file__).resolve().parent / "i18n"
+TRANSLATIONS = {}
+for code in LANGUAGES[2:]:
+    path = I18N / f"{code}.json"
+    TRANSLATIONS[code] = json.loads(path.read_text()) if path.exists() else {"ui": {}, "infoPlist": {}}
+
+PROBLEMS = []
+SPEC = re.compile(r"%(?:lld|@|d)")
+
+def entry(ko, en, key=None, table="ui"):
+    values = {"en": en, "ko": ko}
+    for code in LANGUAGES[2:]:
+        value = TRANSLATIONS[code].get(table, {}).get(key)
+        if value is None:
+            PROBLEMS.append(f"missing {code}: {key}")
+            continue
+        if SPEC.findall(value) != SPEC.findall(en):
+            PROBLEMS.append(f"format mismatch {code}: {key}")
+            continue
+        values[code] = value
+    return {"extractionState": "manual", "localizations": {
+        code: {"stringUnit": {"state": "translated", "value": value}} for code, value in values.items()}}
+
+doc = {"sourceLanguage": "en", "version": "1.0",
+       "strings": {k: entry(*v, key=k) for k, v in sorted(S.items())}}
 root = pathlib.Path(__file__).resolve().parent.parent
 (root / "App/Resources/Localizable.xcstrings").write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n")
 print(f"{len(S)} strings")
@@ -211,7 +233,21 @@ P = {
  "NSSpeechRecognitionUsageDescription": ("말한 내용을 글자로 바꾸려고 음성 인식을 사용해요. 기기 안에서만 처리되고 밖으로 보내지 않아요.",
                                          "Speech recognition turns what you say into text. It runs on this device and nothing is sent out."),
 }
-info = {"sourceLanguage": "ko", "version": "1.0",
-        "strings": {k: {"extractionState": "manual", **entry(*v)} for k, v in sorted(P.items())}}
+info = {"sourceLanguage": "en", "version": "1.0",
+        "strings": {k: entry(*v, key=k, table="infoPlist") for k, v in sorted(P.items())}}
 (root / "App/Resources/InfoPlist.xcstrings").write_text(json.dumps(info, ensure_ascii=False, indent=2) + "\n")
 print(f"{len(P)} Info.plist strings")
+
+# Keep the translators' source in sync with this file.
+(I18N / "source.json").write_text(json.dumps(
+    {"ui": {k: {"ko": v[0], "en": v[1]} for k, v in sorted(S.items())},
+     "infoPlist": {k: {"ko": v[0], "en": v[1]} for k, v in sorted(P.items())}},
+    ensure_ascii=False, indent=1) + "\n")
+
+if PROBLEMS:
+    print(f"{len(PROBLEMS)} translation problems (first 10):")
+    for problem in PROBLEMS[:10]:
+        print("  " + problem)
+    # `--strict` is for release checks: every UI language must be complete.
+    if "--strict" in sys.argv:
+        sys.exit(1)

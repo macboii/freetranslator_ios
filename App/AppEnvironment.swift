@@ -74,10 +74,10 @@ final class AppEnvironment {
         let readiness = LanguageReadiness(registry: registry)
         self.readiness = readiness
 
-        let history = HistoryStore(context: container.mainContext,
+        let history = HistoryStore(container: container,
                                    isEnabled: { preferences.saveHistory })
         self.history = history
-        self.vocabulary = VocabularyStore(context: container.mainContext)
+        self.vocabulary = VocabularyStore(container: container)
         LaunchMetrics.trace("store+engines")
         let speech = SpeechSynthesizer()
         LaunchMetrics.trace("speech")

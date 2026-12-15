@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import FTCore
-@testable import FreeTranslator
+@testable import ZeroTranslator
 
 @MainActor
 @Suite struct DictationTests {

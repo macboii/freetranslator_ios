@@ -5,11 +5,13 @@ import FTCore
 /// Saving, reviewing and organizing vocabulary on device (F7).
 @MainActor
 final class VocabularyStore {
-    let context: ModelContext
+    /// Held strongly for the same reason as `HistoryStore.container`.
+    let container: ModelContainer
+    var context: ModelContext { container.mainContext }
     private let scheduler = LeitnerScheduler()
 
-    init(context: ModelContext) {
-        self.context = context
+    init(container: ModelContainer) {
+        self.container = container
     }
 
     /// Saves a translation. The same term and language pair is kept once (the meaning is refreshed).

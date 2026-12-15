@@ -143,14 +143,19 @@ struct ResultSection: View {
                 }
             }
             Divider()
-            HStack(spacing: Spacing.xs) {
-                EngineLabel(engine: engine)
-                    .accessibilityIdentifier("result.engine")
-                Spacer(minLength: Spacing.xs)
-                if model.canCompare {
-                    compareButton
+            // Long engine names (German, French) drop the compare button to its own line instead of truncating.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Spacing.xs) {
+                    EngineLabel(engine: engine)
+                    Spacer(minLength: Spacing.xs)
+                    if model.canCompare { compareButton }
+                }
+                VStack(alignment: .leading, spacing: Spacing.s) {
+                    EngineLabel(engine: engine)
+                    if model.canCompare { compareButton }
                 }
             }
+            .accessibilityElement(children: .contain)
         }
         .card()
     }
@@ -329,6 +334,7 @@ private struct ComparisonList: View {
                     }
                     .font(.subheadline.weight(.semibold))
                     .frame(minHeight: 44)
+                    .padding(.trailing, Spacing.s)
                     .accessibilityIdentifier("compare.use.\(item.engine.accessibilityID)")
                 }
                 .padding(.horizontal, -Spacing.s)
@@ -349,7 +355,7 @@ struct EngineLabel: View {
             Text(engine.displayName)
                 .font(.footnote)
                 .foregroundStyle(.secondary)
-                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
             if engine == .mlKit {
                 Image("GoogleTranslateBadge")
                     .resizable()
