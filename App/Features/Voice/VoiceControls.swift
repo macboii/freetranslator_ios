@@ -9,6 +9,7 @@ struct EntryButtons: View {
     @Binding var picker: LanguagePickerView.Side?
     @State private var waitingForSourceToListen = false
     @State private var conversation: ConversationModel?
+    @State private var showCamera = false
     @State private var voiceSupported = true
 
     private var dictation: Dictation { environment.dictation }
@@ -23,6 +24,12 @@ struct EntryButtons: View {
                     .sensoryFeedback(.impact(weight: .light), trigger: dictation.isActive)
                 Spacer()
             }
+            entry(title: "camera.title", systemImage: "camera.viewfinder", prominent: false, id: "entry.camera") {
+                dictation.cancel()
+                speech.stop()
+                showCamera = true
+            }
+            Spacer()
             entry(title: "conversation.title", systemImage: "bubble.left.and.bubble.right.fill",
                   prominent: false, id: "entry.conversation") {
                 dictation.cancel()
@@ -49,6 +56,9 @@ struct EntryButtons: View {
         }
         .fullScreenCover(item: $conversation) { model in
             ConversationView(model: model)
+        }
+        .fullScreenCover(isPresented: $showCamera) {
+            CameraView()
         }
         .alert(failureTitle, isPresented: failureBinding) {
             if dictation.failure == .permissionDenied {

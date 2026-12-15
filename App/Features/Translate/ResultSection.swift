@@ -5,9 +5,24 @@ import FTCore
 struct ResultSection: View {
     @Environment(TranslateModel.self) private var model
     @Environment(SpeechSynthesizer.self) private var speech
+    @Environment(AppEnvironment.self) private var environment
     @Binding var expandedText: ExpandedText?
     @State private var copiedTrigger = 0
-    @State private var showCopied = false
+    @State private var toast: Toast?
+    @State private var editing: EditDraft?
+    @State private var refining = false
+    @State private var savedTrigger = 0
+
+    enum Toast: Equatable {
+        case copied, saved
+        var key: LocalizedStringKey { self == .copied ? "translate.copied" : "vocabulary.saved" }
+        var id: String { self == .copied ? "toast.copied" : "toast.saved" }
+    }
+
+    struct EditDraft: Identifiable {
+        var text: String
+        let id = UUID()
+    }
 
     var body: some View {
         VStack(spacing: Spacing.s) {
@@ -25,7 +40,7 @@ struct ResultSection: View {
             case .failed where model.result == nil:
                 retryCard
             default:
-                if let result = model.result, let engine = model.resultEngine {
+                if let result = model.shownResult, let engine = model.resultEngine {
                     resultCard(result, engine: engine)
                     if model.isComparisonOpen {
                         ComparisonList()
@@ -35,17 +50,27 @@ struct ResultSection: View {
             }
         }
         .overlay(alignment: .top) {
-            if showCopied {
-                Label("translate.copied", systemImage: "checkmark")
+            if let toast {
+                Label(toast.key, systemImage: "checkmark")
                     .font(.subheadline.weight(.semibold))
                     .padding(.horizontal, Spacing.m)
                     .padding(.vertical, Spacing.xs)
                     .background(.regularMaterial, in: Capsule())
                     .transition(.opacity.combined(with: .scale(scale: 0.9)))
-                    .accessibilityIdentifier("toast.copied")
+                    .accessibilityIdentifier(toast.id)
             }
         }
         .sensoryFeedback(.success, trigger: copiedTrigger)
+        .sensoryFeedback(.success, trigger: savedTrigger)
+        .sheet(item: $editing) { draft in
+            EditResultSheet(text: draft.text, language: targetLanguage) { model.applyEdit($0) }
+        }
+        .sheet(isPresented: $refining) {
+            if let source = model.effectiveSource, let shown = model.shownResult {
+                RefineSheet(model: RefineModel(original: model.inputText, translation: shown,
+                                               source: source, target: targetLanguage)) { model.applyRefinement($0) }
+            }
+        }
     }
 
     private var targetLanguage: Language { model.target }
@@ -71,17 +96,10 @@ struct ResultSection: View {
                 }
                 IconButton(systemImage: "doc.on.doc", label: "action.copy") { copy(text) }
                     .accessibilityIdentifier("copy")
-                ShareLink(item: text) {
-                    Image(systemName: "square.and.arrow.up")
-                        .font(.title3)
-                        .frame(width: 44, height: 44)
+                IconButton(systemImage: isSaved(text) ? "bookmark.fill" : "bookmark", label: "vocabulary.save") {
+                    save(text)
                 }
-                .accessibilityLabel(Text("action.share"))
-                IconButton(systemImage: "arrow.up.left.and.arrow.down.right", label: "action.expand") {
-                    expandedText = ExpandedText(text: text, language: targetLanguage)
-                }
-                .accessibilityIdentifier("expand")
-                Spacer(minLength: 0)
+                .accessibilityIdentifier("saveVocabulary")
                 if model.canFavorite {
                     IconButton(systemImage: model.isFavorite ? "star.fill" : "star",
                                label: model.isFavorite ? "action.unfavorite" : "action.favorite",
@@ -91,14 +109,42 @@ struct ResultSection: View {
                     .accessibilityIdentifier("favorite")
                     .sensoryFeedback(.selection, trigger: model.isFavorite)
                 }
+                IconButton(systemImage: "arrow.up.left.and.arrow.down.right", label: "action.expand") {
+                    expandedText = ExpandedText(text: text, language: targetLanguage)
+                }
+                .accessibilityIdentifier("expand")
+                Spacer(minLength: 0)
+                if RefineModel.isAvailable(for: targetLanguage) {
+                    IconButton(systemImage: "wand.and.stars", label: "refine.title") { refining = true }
+                        .accessibilityIdentifier("refine")
+                }
+                Menu {
+                    ShareLink(item: text) { Label("action.share", systemImage: "square.and.arrow.up") }
+                    Button("result.edit", systemImage: "pencil") { editing = EditDraft(text: text) }
+                        .accessibilityIdentifier("result.edit")
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                        .font(.title3)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel(Text("action.more"))
+                .accessibilityIdentifier("result.more")
             }
             .padding(.horizontal, -Spacing.s)
+            if model.editedResult != nil {
+                HStack(spacing: Spacing.xs) {
+                    Label("result.edited", systemImage: "pencil")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                    Button("result.revert") { model.applyEdit("") }
+                        .font(.footnote.weight(.semibold))
+                        .accessibilityIdentifier("result.revert")
+                }
+            }
             Divider()
             HStack(spacing: Spacing.xs) {
-                Text(engine.displayName)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                EngineLabel(engine: engine)
                     .accessibilityIdentifier("result.engine")
                 Spacer(minLength: Spacing.xs)
                 if model.canCompare {
@@ -148,9 +194,10 @@ struct ResultSection: View {
                 Image(systemName: "arrow.down.circle")
             }
             .font(.headline)
-            Text("translate.needsDownload.detail")
+            Text(engine == .mlKit ? "translate.needsDownload.mlKit" : "translate.needsDownload.detail")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
             Button {
                 model.downloadRequiredData()
             } label: {
@@ -197,10 +244,27 @@ struct ResultSection: View {
     private func copy(_ text: String) {
         UIPasteboard.general.string = text
         copiedTrigger += 1
-        withAnimation { showCopied = true }
+        flash(.copied)
+    }
+
+    private func isSaved(_ text: String) -> Bool {
+        guard let pair = model.resultPair else { return false }
+        _ = savedTrigger // re-evaluate after saving
+        return environment.vocabulary.contains(term: model.inputText, pair: pair)
+    }
+
+    private func save(_ text: String) {
+        guard let pair = model.resultPair else { return }
+        environment.vocabulary.save(term: model.inputText, meaning: text, pair: pair)
+        savedTrigger += 1
+        flash(.saved)
+    }
+
+    private func flash(_ kind: Toast) {
+        withAnimation { toast = kind }
         Task {
             try? await Task.sleep(for: .seconds(2))
-            withAnimation { showCopied = false }
+            withAnimation { if toast == kind { toast = nil } }
         }
     }
 }
@@ -234,9 +298,7 @@ private struct ComparisonList: View {
     @ViewBuilder
     private func row(_ item: TranslateModel.Alternative) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
-            Text(item.engine.displayName)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
+            EngineLabel(engine: item.engine)
             switch item.state {
             case .loading:
                 Text("translate.placeholder.result")
@@ -274,5 +336,28 @@ private struct ComparisonList: View {
         }
         .padding(.vertical, Spacing.s)
         .sensoryFeedback(.selection, trigger: model.resultEngine)
+    }
+}
+
+/// Engine name under a result. ML Kit results carry Google's "powered by Google Translate" badge,
+/// unmodified and right next to the text (docs/spikes/S2-mlkit-compliance.md §2).
+struct EngineLabel: View {
+    let engine: Engine
+
+    var body: some View {
+        HStack(spacing: Spacing.xs) {
+            Text(engine.displayName)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+            if engine == .mlKit {
+                Image("GoogleTranslateBadge")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(height: 14)
+                    .accessibilityLabel(Text(verbatim: "powered by Google Translate"))
+                    .accessibilityIdentifier("badge.googleTranslate")
+            }
+        }
     }
 }

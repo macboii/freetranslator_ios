@@ -1,5 +1,7 @@
 import SwiftUI
+#if !targetEnvironment(simulator)
 import MLKitTranslate
+#endif
 
 // S2 spike: does ML Kit Translate build and run with Xcode 27 / Swift 6? Measures model size and latency.
 
@@ -24,6 +26,7 @@ struct SpikeView: View {
     }
 }
 
+#if !targetEnvironment(simulator)
 @MainActor
 enum Spike {
     static let options = TranslatorOptions(sourceLanguage: .korean, targetLanguage: .danish)
@@ -61,3 +64,11 @@ enum Spike {
         return "models: " + models.map(\.language.rawValue).sorted().joined(separator: ", ")
     }
 }
+#else
+@MainActor
+enum Spike {
+    static func download() async -> String { "simulator: ML Kit not linked" }
+    static func translate() async -> String { "simulator: ML Kit not linked" }
+    static func listModels() -> String { "simulator" }
+}
+#endif

@@ -20,6 +20,7 @@ final class Preferences {
         static let speechRate = "speech.rate"
         static let appearance = "display.appearance"
         static let voices = "speech.voices"
+        static let onboardingDone = "onboarding.done"
     }
 
     enum Appearance: String, CaseIterable, Sendable {
@@ -77,6 +78,11 @@ final class Preferences {
     var saveHistory: Bool {
         get { defaults.object(forKey: Key.saveHistory) as? Bool ?? true }
         set { defaults.set(newValue, forKey: Key.saveHistory) }
+    }
+
+    var onboardingDone: Bool {
+        get { defaults.bool(forKey: Key.onboardingDone) }
+        set { defaults.set(newValue, forKey: Key.onboardingDone) }
     }
 
     var speakSlowly: Bool {

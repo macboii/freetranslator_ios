@@ -7,6 +7,8 @@ LIMITS = {"name": 30, "subtitle": 30, "keywords": 100, "promotionalText": 170, "
 # Price words must not appear in name, subtitle or keywords (guideline 2.3.7).
 PRICE = re.compile(r"free|gratis|grátis|gratuit|kostenlos|darmow|бесплат|безкоштов|ücretsiz|مجان|मुफ़्त|मुफ्त|miễn phí|ฟรี|免费|免費|無料|무료", re.I)
 BRANDS = re.compile(r"google|papago|deepl|itranslate|yandex|naver|microsoft|bing|baidu|translate now", re.I)
+# ML Kit attribution requires naming Google Translate in the description, so Google is allowed there only.
+COMPETITORS = re.compile(r"papago|deepl|itranslate|yandex|naver|microsoft|bing|baidu|translate now", re.I)
 # Apple trademarks must not be used in the app name, subtitle or keywords.
 APPLE_TM = re.compile(r"iphone|ipad|apple|\bios\b|siri|airpods", re.I)
 ADS = re.compile(r"no ads|ad-free|광고 없|sin anuncios|sans pub|werbefrei|senza pubblicità|sem anúncios|без реклам|reklamsız|広告なし|无广告|無廣告", re.I)
@@ -31,10 +33,12 @@ for key, t in L["locales"].items():
     if len(set(kw.split(","))) != len(kw.split(",")):
         bad.append(f"{key}: duplicate keyword")
     for field, v in t.items():
-        if BRANDS.search(v):
+        if (COMPETITORS if field == "description" else BRANDS).search(v):
             bad.append(f"{key}: competitor/brand name in {field}")
         if ADS.search(v):
             bad.append(f"{key}: ad promise in {field}")
+    if "cloud.google.com/translate" not in t.get("description", ""):
+        bad.append(f"{key}: description lacks Google Translate attribution link")
     print(f"{key:7} name {len(t['name']):2} sub {len(t['subtitle']):2} kw {len(t['keywords']):3} promo {len(t['promotionalText']):3} desc {len(t['description']):4}  {t['name']} | {t['subtitle']}")
 
 for loc, key in L["asc_locales"].items():

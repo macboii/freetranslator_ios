@@ -20,7 +20,9 @@ struct FreeTranslatorApp: App {
 
 struct RootView: View {
     enum TabID: Hashable { case translate, history, vocabulary, settings }
+    @Environment(AppEnvironment.self) private var environment
     @State private var selection: TabID = .translate
+    @State private var showOnboarding = false
 
     var body: some View {
         TabView(selection: $selection) {
@@ -36,6 +38,10 @@ struct RootView: View {
             Tab("tab.settings", systemImage: "gearshape", value: TabID.settings) {
                 SettingsView()
             }
+        }
+        .onAppear { showOnboarding = !environment.preferences.onboardingDone }
+        .fullScreenCover(isPresented: $showOnboarding) {
+            OnboardingView { showOnboarding = false }
         }
     }
 }

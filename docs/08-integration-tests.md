@@ -12,14 +12,14 @@
 
 | ID | 시나리오 | 자동 | 자동 결과 | 실기기 |
 | --- | --- | --- | --- | --- |
-| IT-01 | 입력하면 잠시 뒤 자동으로 번역이 나온다 | UI `testTypingShowsTranslation` | ⏳ | ⏳ |
-| IT-02 | 비교를 누르면 다른 엔진 결과가 차례로 채워지고, "이걸로 쓰기"로 위 결과가 바뀐다 | UI `testCompareShowsOtherEnginesAndUseThisPromotes` | ⏳ | ⏳ |
-| IT-03 | 맞바꾸기를 누르면 언어가 바뀌고 번역문이 입력으로 올라간다 | UI `testSwapMovesResultIntoInput` | ⏳ | ⏳ |
-| IT-04 | 지우기를 누르면 결과가 사라지고 붙여넣기·최근 번역이 보인다 | UI `testClearEmptiesInputAndShowsRecent` | ⏳ | ⏳ |
-| IT-05 | 받아야 하는 언어를 고르면 받기 안내 → 받기 → 번역 | UI `testLanguageNeedingDownloadShowsDownloadThenTranslates` | ⏳ | ⏳ (Apple 시스템 시트) |
-| IT-06 | 복사하면 "복사했어요"와 햅틱 | UI `testCopyShowsConfirmation` | ⏳ | ⏳ |
-| IT-07 | 번역이 기록에 남고, 기록을 누르면 번역 화면에 다시 열린다 | UI `testHistoryKeepsTranslationAndReopensIt` | ⏳ | ⏳ |
-| IT-08 | 크게 보기 → 닫기 | UI `testExpandShowsLargeTextAndCloses` | ⏳ | ⏳ |
+| IT-01 | 입력하면 잠시 뒤 자동으로 번역이 나온다 | UI `testTypingShowsTranslation` | ✅ | ⏳ |
+| IT-02 | 비교를 누르면 다른 엔진 결과가 차례로 채워지고, "이걸로 쓰기"로 위 결과가 바뀐다 | UI `testCompareShowsOtherEnginesAndUseThisPromotes` | ✅ | ⏳ |
+| IT-03 | 맞바꾸기를 누르면 언어가 바뀌고 번역문이 입력으로 올라간다 | UI `testSwapMovesResultIntoInput` | ✅ | ⏳ |
+| IT-04 | 지우기를 누르면 결과가 사라지고 붙여넣기·최근 번역이 보인다 | UI `testClearEmptiesInputAndShowsRecent` | ✅ | ⏳ |
+| IT-05 | 받아야 하는 언어를 고르면 받기 안내 → 받기 → 번역 | UI `testLanguageNeedingDownloadShowsDownloadThenTranslates` | ✅ | ⏳ (Apple 시스템 시트) |
+| IT-06 | 복사하면 "복사했어요"와 햅틱 | UI `testCopyShowsConfirmation` | ✅ | ⏳ |
+| IT-07 | 번역이 기록에 남고, 기록을 누르면 번역 화면에 다시 열린다 | UI `testHistoryKeepsTranslationAndReopensIt` | ✅ | ⏳ |
+| IT-08 | 크게 보기 → 닫기 | UI `testExpandShowsLargeTextAndCloses` | ✅ | ⏳ |
 | IT-09 | 자동 감지: 일본어를 붙여넣으면 "일본어 (감지됨)"으로 번역 | 단위 `autoDetectFindsJapanese` | ✅ | ⏳ |
 | IT-10 | "이걸로 쓰기"로 고른 엔진이 다음 번역부터 기본이 된다 | 단위 `usingAlternativePromotesItAndRemembersPreference` | ✅ | ⏳ |
 | IT-11 | 비교는 누를 때만 다른 엔진을 실행한다(배터리·메모리) | 단위 `comparisonRunsEnginesOnlyWhenAsked` | ✅ | ⏳ |
@@ -34,17 +34,17 @@
 | IT-20 | 다크 모드가 기본이고 설정에서 라이트·시스템으로 바꿀 수 있다 | 단위 `appearanceDefaultsToDark` | ✅ | ⏳ |
 | IT-21 | 글자 크기 최대에서 잘리거나 겹치지 않는다 | 미리보기(XXL) | — | ⏳ |
 | IT-22 | 기기 언어가 한국어가 아니면 첫 실행 도착 언어가 한국어다 | 단위 `defaultTargetFollowsDeviceLanguage` | ✅ | ⏳ |
-| IT-23 | 결과 카드의 별을 누르면 즐겨찾기가 되고 기록의 즐겨찾기에 보인다 | 단위 `favoriteMarksCurrentHistoryRecord` | ⏳ | ⏳ |
-| IT-24 | 키보드가 올라와 있어도 비교 버튼이 시스템 버튼에 가리지 않는다 | 스크린샷 확인 | ⏳ | ⏳ |
+| IT-23 | 결과 카드의 별을 누르면 즐겨찾기가 되고 기록의 즐겨찾기에 보인다 | 단위 `favoriteMarksCurrentHistoryRecord` | ✅ | ⏳ |
+| IT-24 | 키보드가 올라와 있어도 비교 버튼이 시스템 버튼에 가리지 않는다 | 스크린샷 확인(완료 버튼을 입력 카드 안으로 옮김) | ✅ | ⏳ |
 
 ## 음성·대화 (Phase 2)
 
 | ID | 시나리오 | 자동 | 자동 결과 | 실기기 |
 | --- | --- | --- | --- | --- |
-| IT-25 | 자동 감지 상태에서 음성 버튼 → 말할 언어 선택 → 바로 듣기 → 말이 끝나면 번역 | UI `testVoiceInputAsksLanguageThenTranslates` | ⏳ | ⏳ |
-| IT-26 | 대화 모드: 내 쪽·상대 쪽이 번갈아 말하면 서로의 언어로 보이고, 닫을 때 저장을 묻는다 | UI `testConversationBothSidesTranslate` | ⏳ | ⏳ |
-| IT-27 | 앱 실행 → 입력 가능까지 (시뮬레이터 4초 미만, 기기 목표 1초) | UI `testLaunchToInputUnderTwoSeconds` | ⏳ | ⏳ |
-| IT-28 | 입력 → 결과 표시까지 (가짜 엔진 2.5초 미만, 기기 목표 1초) | UI `testTypingToResultUnderOneAndAHalfSeconds` | ⏳ | ⏳ |
+| IT-25 | 자동 감지 상태에서 음성 버튼 → 말할 언어 선택 → 바로 듣기 → 말이 끝나면 번역 | UI `testVoiceInputAsksLanguageThenTranslates` | ✅ | ⏳ |
+| IT-26 | 대화 모드: 내 쪽·상대 쪽이 번갈아 말하면 서로의 언어로 보이고, 닫을 때 저장을 묻는다 | UI `testConversationBothSidesTranslate` | ✅ | ⏳ |
+| IT-27 | 앱 실행 → 첫 화면 (기기 Release 목표 1초). 시뮬레이터 Release 실측 2026-12-15: 1.9~2.8초(이 중 1.1~1.6초는 시뮬레이터 프로세스 시작 비용, 앱 초기화 0.08초, 첫 그리기 0.75초) | UI `testLaunchCompletesAndReportsTime`(멈춤 감지용) + `FT_TRACE_LAUNCH=1` 추적 | ✅ | ⏳ |
+| IT-28 | 입력 → 결과 표시까지 (가짜 엔진 2.5초 미만, 기기 목표 1초) | UI `testTypingToResultUnderOneAndAHalfSeconds` | ✅ | ⏳ |
 | IT-29 | 1.5초 동안 말이 없으면 듣기가 끝나고 번역된다 | 단위 `silenceEndsListeningAndDeliversText` | ✅ | ⏳ |
 | IT-30 | 권한을 거부하면 설정 열기 안내, 다른 기능은 정상 | 단위 `permissionDeniedReportsFailure` | ✅ | ⏳ |
 | IT-31 | 기기 내 인식이 안 되는 언어는 음성 버튼이 숨겨진다 | 단위 `unsupportedLanguageReportsFailure` + 화면 | ✅ | ⏳ |
@@ -54,13 +54,48 @@
 | IT-35 | 비행기 모드에서 한국어↔영어 대화 왕복, 말이 끝난 뒤 1.5초 안에 번역 | — | — | ⏳ |
 | IT-36 | 읽어주는 소리를 마이크가 다시 받아 적지 않는다 | — | — | ⏳ |
 | IT-37 | 설정 > 목소리에서 언어별 목소리를 고르면 미리 들려주고, 이후 읽기에 쓰인다 | — | — | ⏳ |
-| IT-38 | 언어 선택 창이 열리자마자 전체 목록이 정렬된 채 보이고 다시 정렬되지 않는다 | 단위 `loadsAllLanguagesConcurrentlyAndCaches` | ⏳ | ⏳ |
+| IT-38 | 언어 선택 창이 열리자마자 전체 목록이 정렬된 채 보이고 다시 정렬되지 않는다 | 단위 `loadsAllLanguagesConcurrentlyAndCaches` | ✅ | ⏳ |
+
+## ML Kit·Google 표기 (Phase 1)
+
+| ID | 시나리오 | 자동 | 자동 결과 | 실기기 |
+| --- | --- | --- | --- | --- |
+| IT-39 | 시뮬레이터 빌드에는 ML Kit이 빠지고 실기기 빌드에는 들어간다 | 빌드 + 심볼 확인(실기기 MLKTranslator 115개, 시뮬레이터 0개) | ✅ | — |
+| IT-40 | ML Kit 언어(예: 덴마크어)를 고르면 받기 카드에 Google 사용 통계 고지가 보인다 | — | — | ⏳ |
+| IT-41 | ML Kit 언어를 받기 전에는 Google로 가는 통신이 0건이다(앱 시작·번역·언어 선택 모두) | — | — | ⏳ (프록시/네트워크 기록) |
+| IT-42 | 받은 뒤 비행기 모드에서 한국어→덴마크어 번역, 결과 옆에 "powered by Google Translate" 배지 | UI(가짜 ML Kit로 배지 표시) | ⏳ | ⏳ |
+| IT-43 | 다크 모드에서는 흰색 배지, 라이트 모드에서는 컬러 배지 | 에셋 설정 | ✅ | ⏳ |
+| IT-44 | 설정 > 번역 엔진과 Google 표기에 면책 문구 전문과 배지가 있다 | — | — | ⏳ |
+| IT-45 | 메모리에 ML Kit 번역기는 하나만 올라간다(언어 쌍을 바꿔도 최고치가 계속 늘지 않음) | — | — | ⏳ (Xcode 메모리 게이지) |
+
+## 카메라·사진 (3일차)
+
+| ID | 시나리오 | 자동 | 자동 결과 | 실기기 |
+| --- | --- | --- | --- | --- |
+| IT-46 | 번역 홈 → 카메라 열기 → 닫기. 실시간 카메라가 안 되는 기기에서는 "사진 고르기"가 주 버튼으로 보인다 | UI `testCameraOpensWithPhotoOptionAndCloses` + 스크린샷 | ⏳ | ⏳ |
+| IT-49 | 같은 글자가 0.5초 이상 보여야 목록에 오르고, 깜빡이는 글자는 오르지 않는다 | 단위 `TextStabilizerTests` 5개 | ✅ | ⏳ |
+| IT-50 | 목록은 위→아래 순서, 다시 비춘 글자는 다시 번역하지 않는다(캐시) | 단위 `reappearingLineIsNotTranslatedAgain` | ⏳ | ⏳ |
+| IT-51 | 일본어 메뉴판을 비추면 2초 안에 아래 목록에 번역 | — | — | ⏳ |
+| IT-52 | 정지 → 목록 고정, 다시 시작 → 갱신 / 1×·2× 확대 / 손전등 | 단위 `pausedModelIgnoresNewFrames` | ⏳ | ⏳ |
+| IT-53 | 셔터로 찍거나 사진첩·스크린샷을 고르면 번호 표시 + 같은 번호 목록, 고품질 모드로 번역 | — | — | ⏳ |
+| IT-54 | ML Kit 언어의 카메라·사진 결과 옆에 Google 배지 | — | — | ⏳ |
+
+## 단어장·다듬기·고치기·홍보 (4일차)
+
+| ID | 시나리오 | 자동 | 자동 결과 | 실기기 |
+| --- | --- | --- | --- | --- |
+| IT-47 | 결과의 책갈피 → "단어장에 저장했어요" → 단어장 탭에서 복습 → 알아요 → 요약 | UI `testSaveThenReview` | ⏳ | ⏳ |
+| IT-48 | 더 보기 → 직접 고치기 → 결과가 고친 문장으로 바뀌고 "되돌리기"로 원래 번역 | UI `testEditResultAndRevert` | ⏳ | ⏳ |
+| IT-55 | 같은 단어를 두 번 저장해도 하나만 남는다 / 문장은 "표현", 짧은 말은 "단어"로 나뉜다 | 단위 `VocabularyStoreTests` | ⏳ | — |
+| IT-56 | 복습 일정: 알아요 → 3·7·14·30일, 몰라요 → 다음 날 | 단위 `LeitnerSchedulerTests` | ✅ | — |
+| IT-57 | 고친 문장과 원래 번역이 기록에 함께 남는다 | 단위 `editReplacesShownResultAndIsKeptInHistory` | ⏳ | — |
+| IT-58 | Apple Intelligence 기기: 다듬기 버튼 → 더 정중하게/편하게/자연스럽게/다른 표현/문법 설명/내 문장 고치기, "이 문장으로 바꾸기" | — | — | ⏳ |
+| IT-59 | Apple Intelligence 미지원·꺼짐 기기: 다듬기 버튼과 비교 목록의 Apple Intelligence 항목이 보이지 않는다 | 시뮬레이터에서 숨김 확인 | ⏳ | ⏳ |
+| IT-60 | 다듬기에 질문·지시를 넣어도 답하지 않고 다듬기만 한다(4+ 등급) | — | — | ⏳ |
+| IT-61 | 자사 앱 홍보는 설정·기록 맨 아래·복습 완료에만, "광고" 표시와 30일 숨기기, 탭 전 네트워크 0 | — | — | ⏳ (홍보 앱 목록 필요) |
 
 ## 이후 Phase에서 추가할 항목 (자리만)
 
 - 카메라(Phase 3): 2초 내 목록 표시, 깜빡임 없음, 일시 정지
 - 키보드(Phase 4): 전체 접근 없이 동작, 50회 연속 번역 후에도 유지
-- 단어장(Phase 5): 저장·복습 일정
 - 추가 AI 모델(F12): RAM 부족 기기에서 숨김, 받지 않은 사용자 동작 불변
-- 자사 앱 홍보(F11): 번역 홈·카메라·대화·키보드에 없음, 탭 전 네트워크 0
-- ML Kit(S2 후): 결과 옆 Google 배지, 받기 전 네트워크 0

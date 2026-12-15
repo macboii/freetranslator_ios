@@ -1,0 +1,173 @@
+import SwiftUI
+import SwiftData
+import FTCore
+
+/// Saved words and phrases (F7). Phrases are "my phrasebook": tap to show large and speak.
+struct VocabularyView: View {
+    enum Kind: String, CaseIterable { case phrases, words }
+
+    @Environment(AppEnvironment.self) private var environment
+    @Environment(SpeechSynthesizer.self) private var speech
+    @Query(sort: \VocabItem.createdAt, order: .reverse) private var items: [VocabItem]
+    @Query(sort: \VocabFolder.createdAt) private var folders: [VocabFolder]
+    @State private var kind: Kind = .phrases
+    @State private var folder: VocabFolder?
+    @State private var query = ""
+    @State private var reviewing: [VocabItem]?
+    @State private var expanded: ExpandedText?
+    @State private var newFolderName = ""
+    @State private var showNewFolder = false
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if items.isEmpty {
+                    ContentUnavailableView("vocabulary.empty.title", systemImage: "bookmark",
+                                           description: Text("vocabulary.empty.detail"))
+                } else {
+                    list
+                }
+            }
+            .navigationTitle("tab.vocabulary")
+            .toolbar { toolbar }
+            .fullScreenCover(item: Binding(get: { reviewing.map(ReviewDeck.init) }, set: { if $0 == nil { reviewing = nil } })) { deck in
+                ReviewView(items: deck.items)
+            }
+            .fullScreenCover(item: $expanded) { ExpandedTextView(item: $0) }
+            .alert("vocabulary.folder.new", isPresented: $showNewFolder) {
+                TextField("vocabulary.folder.name", text: $newFolderName)
+                Button("action.cancel", role: .cancel) { newFolderName = "" }
+                Button("vocabulary.folder.create") {
+                    guard !newFolderName.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+                    folder = environment.vocabulary.makeFolder(named: newFolderName)
+                    newFolderName = ""
+                }
+            }
+        }
+    }
+
+    private var visible: [VocabItem] {
+        items.filter { item in
+            item.isPhrase == (kind == .phrases)
+                && (folder == nil || item.folder?.id == folder?.id)
+                && (query.isEmpty || item.term.localizedCaseInsensitiveContains(query)
+                    || item.meaning.localizedCaseInsensitiveContains(query))
+        }
+    }
+
+    private var dueCount: Int {
+        let now = Date.now
+        return items.filter { $0.nextReviewAt <= now && (folder == nil || $0.folder?.id == folder?.id) }.count
+    }
+
+    private var list: some View {
+        List {
+            Section {
+                reviewButton
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                Picker("vocabulary.kind", selection: $kind) {
+                    Text("vocabulary.kind.phrases").tag(Kind.phrases)
+                    Text("vocabulary.kind.words").tag(Kind.words)
+                }
+                .pickerStyle(.segmented)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+            }
+            if visible.isEmpty {
+                Text(kind == .phrases ? "vocabulary.noPhrases" : "vocabulary.noWords")
+                    .foregroundStyle(.secondary)
+            }
+            ForEach(visible) { item in
+                Button {
+                    expanded = ExpandedText(text: item.meaning, language: Language(item.targetLanguage))
+                } label: {
+                    VocabRow(item: item)
+                }
+                .buttonStyle(.plain)
+                .swipeActions {
+                    Button("action.delete", systemImage: "trash", role: .destructive) {
+                        environment.vocabulary.delete(item)
+                    }
+                }
+                .contextMenu {
+                    Button("action.speak", systemImage: "speaker.wave.2") {
+                        speech.speak(item.meaning, language: Language(item.targetLanguage))
+                    }
+                    Menu("vocabulary.folder.move") {
+                        Button("vocabulary.folder.none") { item.folder = nil }
+                        ForEach(folders) { target in
+                            Button(target.name) { item.folder = target }
+                        }
+                    }
+                }
+            }
+        }
+        .searchable(text: $query, prompt: Text("vocabulary.search"))
+    }
+
+    private var reviewButton: some View {
+        Button {
+            reviewing = environment.vocabulary.dueItems(folder: folder)
+        } label: {
+            HStack {
+                Image(systemName: "rectangle.on.rectangle.angled")
+                Text(dueCount > 0 ? "vocabulary.review.start \(dueCount)" : "vocabulary.review.none")
+                Spacer()
+                if dueCount > 0 { Image(systemName: "chevron.right") }
+            }
+            .font(.headline)
+            .padding(Spacing.m)
+            .frame(minHeight: 56)
+            .background(dueCount > 0 ? Color.accentColor : Color(.secondarySystemGroupedBackground),
+                        in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+            .foregroundStyle(dueCount > 0 ? Color.white : Color.secondary)
+        }
+        .buttonStyle(.plain)
+        .disabled(dueCount == 0)
+        .accessibilityIdentifier("vocabulary.review")
+    }
+
+    @ToolbarContentBuilder
+    private var toolbar: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            Menu {
+                Picker("vocabulary.folder", selection: $folder) {
+                    Text("vocabulary.folder.all").tag(VocabFolder?.none)
+                    ForEach(folders) { Text($0.name).tag(Optional($0)) }
+                }
+                Button("vocabulary.folder.new", systemImage: "folder.badge.plus") { showNewFolder = true }
+            } label: {
+                Label(folder?.name ?? String(localized: "vocabulary.folder.all"), systemImage: "folder")
+            }
+        }
+    }
+}
+
+private struct ReviewDeck: Identifiable {
+    let items: [VocabItem]
+    var id: String { items.map(\.id.uuidString).joined() }
+}
+
+private struct VocabRow: View {
+    let item: VocabItem
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.xxs) {
+            Text(item.term)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .lineLimit(2)
+            Text(item.meaning)
+                .font(.body)
+                .lineLimit(3)
+            if let name = item.folder?.name {
+                Label(name, systemImage: "folder")
+                    .font(.caption)
+                    .foregroundStyle(.tertiary)
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .contentShape(Rectangle())
+    }
+}

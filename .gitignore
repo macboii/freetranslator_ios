@@ -17,3 +17,6 @@ xcuserdata/
 *.p12
 *.mobileprovision
 
+
+# 심사 연락처(전화번호 등, 공개 저장소에 올리지 않음)
+scripts/store/*.local.json

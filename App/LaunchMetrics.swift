@@ -5,12 +5,13 @@ import Darwin
 enum LaunchMetrics {
     @MainActor private(set) static var firstScreenSeconds: Double?
 
-    /// Debug-only phase log, e.g. `LaunchMetrics.trace("environment")`.
+    /// Opt-in via environment variable so release builds can be measured too; read once.
+    private static let isTracing = ProcessInfo.processInfo.environment["FT_TRACE_LAUNCH"] != nil
+
+    /// Phase log, e.g. `LaunchMetrics.trace("environment")`.
     static func trace(_ label: String) {
-        #if DEBUG
-        guard ProcessInfo.processInfo.environment["FT_TRACE_LAUNCH"] != nil, let start = processStart() else { return }
+        guard isTracing, let start = processStart() else { return }
         print(String(format: "[launch] %@ %.3f", label, Date().timeIntervalSince(start)))
-        #endif
     }
 
     @MainActor static func markFirstScreen() {

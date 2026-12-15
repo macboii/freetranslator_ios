@@ -44,3 +44,18 @@ final class VoiceFlowUITests: XCTestCase {
         XCTAssertTrue(app.buttons["entry.voice"].waitForExistence(timeout: wait))
     }
 }
+
+final class CameraFlowUITests: XCTestCase {
+    // IT-46: the camera opens from the home screen, explains itself where live text is unavailable
+    // (simulator), offers photo translation, and closes.
+    func testCameraOpensWithPhotoOptionAndCloses() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing", "-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
+        app.launch()
+        app.buttons["entry.camera"].tap()
+        XCTAssertTrue(app.buttons["camera.photo"].waitForExistence(timeout: 15))
+        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "/tmp/ft_camera.png"))
+        app.buttons["camera.close"].tap()
+        XCTAssertTrue(app.buttons["entry.camera"].waitForExistence(timeout: 15))
+    }
+}

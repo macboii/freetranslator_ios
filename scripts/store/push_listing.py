@@ -9,8 +9,13 @@ if subprocess.run([sys.executable, os.path.join(HERE, "lint_listing.py")], captu
     sys.exit("listing.json fails lint_listing.py; fix it first.")
 L = json.load(open(os.path.join(HERE, "listing.json"), encoding="utf-8"))
 SITE = L["site"]
-if SITE == "TODO" or "TODO" in json.dumps(L["review"]):
-    sys.exit("Fill site (privacy/support pages) and review contact in listing.json first.")
+# Review contact (phone number) lives in a git-ignored file because this repository is public.
+CONTACT = os.path.join(HERE, "review_contact.local.json")
+if not os.path.exists(CONTACT):
+    sys.exit("Create scripts/store/review_contact.local.json with contactFirstName/LastName/Phone/Email.")
+L["review"].update(json.load(open(CONTACT, encoding="utf-8")))
+if SITE == "TODO":
+    sys.exit("Fill site (privacy/support pages) in listing.json first.")
 APP = app_id()
 
 

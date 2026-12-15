@@ -41,6 +41,8 @@ public enum TranslationContext: Sendable {
     case voice
     case conversation
     case camera
+    /// A still photo: can wait, so quality first, but one engine only.
+    case photo
     case keyboard
 
     /// Comparison (F14) is offered only where latency and memory allow it.
@@ -52,7 +54,7 @@ public enum TranslationContext: Sendable {
     /// Large models stay out of memory-constrained or real-time surfaces.
     public var allowsHeavyEngines: Bool {
         switch self {
-        case .text, .voice, .conversation: true
+        case .text, .voice, .conversation, .photo: true
         case .camera, .keyboard: false
         }
     }

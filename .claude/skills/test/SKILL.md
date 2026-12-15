@@ -11,7 +11,7 @@ description: 테스트를 빠른 것부터 실행한다(FTCore → 앱 단위 �
 2. 앱 단위 테스트:
    ```bash
    xcodebuild -workspace FreeTranslator.xcworkspace -scheme FreeTranslator \
-     -destination 'platform=iOS Simulator,name=iPhone 15 Pro' -quiet test
+     -destination 'id=F8BF072A-EF7D-4E88-8329-A41CEC54B1D9' -derivedDataPath build/dd -quiet test
    ```
 3. `ui` 인자가 있을 때만 UI 테스트 스킴 실행.
 

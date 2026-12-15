@@ -1,0 +1,74 @@
+import Foundation
+import SwiftData
+import FTCore
+
+/// Saving, reviewing and organizing vocabulary on device (F7).
+@MainActor
+final class VocabularyStore {
+    let context: ModelContext
+    private let scheduler = LeitnerScheduler()
+
+    init(context: ModelContext) {
+        self.context = context
+    }
+
+    /// Saves a translation. The same term and language pair is kept once (the meaning is refreshed).
+    @discardableResult
+    func save(term: String, meaning: String, pair: LanguagePair, folder: VocabFolder? = nil) -> VocabItem {
+        let trimmed = term.trimmingCharacters(in: .whitespacesAndNewlines)
+        let source = pair.source.code
+        let target = pair.target.code
+        var descriptor = FetchDescriptor<VocabItem>(predicate: #Predicate {
+            $0.term == trimmed && $0.sourceLanguage == source && $0.targetLanguage == target
+        })
+        descriptor.fetchLimit = 1
+        if let existing = try? context.fetch(descriptor).first {
+            existing.meaning = meaning
+            try? context.save()
+            return existing
+        }
+        let item = VocabItem(term: trimmed, meaning: meaning, sourceLanguage: source, targetLanguage: target,
+                             isPhrase: LeitnerScheduler.isPhrase(trimmed), folder: folder)
+        context.insert(item)
+        try? context.save()
+        return item
+    }
+
+    func contains(term: String, pair: LanguagePair) -> Bool {
+        let trimmed = term.trimmingCharacters(in: .whitespacesAndNewlines)
+        let source = pair.source.code
+        let target = pair.target.code
+        let descriptor = FetchDescriptor<VocabItem>(predicate: #Predicate {
+            $0.term == trimmed && $0.sourceLanguage == source && $0.targetLanguage == target
+        })
+        return ((try? context.fetchCount(descriptor)) ?? 0) > 0
+    }
+
+    func dueItems(now: Date = .now, folder: VocabFolder? = nil) -> [VocabItem] {
+        let descriptor = FetchDescriptor<VocabItem>(predicate: #Predicate { $0.nextReviewAt <= now },
+                                                    sortBy: [SortDescriptor(\.nextReviewAt)])
+        let items = (try? context.fetch(descriptor)) ?? []
+        guard let folder else { return items }
+        return items.filter { $0.folder?.id == folder.id }
+    }
+
+    func record(_ item: VocabItem, knewIt: Bool, now: Date = .now) {
+        let result = scheduler.review(box: item.box, knewIt: knewIt, now: now)
+        item.box = result.box
+        item.nextReviewAt = result.nextReview
+        try? context.save()
+    }
+
+    func delete(_ item: VocabItem) {
+        context.delete(item)
+        try? context.save()
+    }
+
+    @discardableResult
+    func makeFolder(named name: String) -> VocabFolder {
+        let folder = VocabFolder(name: name.trimmingCharacters(in: .whitespacesAndNewlines))
+        context.insert(folder)
+        try? context.save()
+        return folder
+    }
+}

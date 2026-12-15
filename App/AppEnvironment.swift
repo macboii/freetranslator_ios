@@ -16,6 +16,7 @@ final class AppEnvironment {
     let translate: TranslateModel
     let dictation: Dictation
     let readiness: LanguageReadiness
+    let vocabulary: VocabularyStore
     private let recognizer: any SpeechRecognizing
 
     var appearance: Preferences.Appearance {
@@ -45,6 +46,7 @@ final class AppEnvironment {
         let preferences = Preferences(defaults: defaults)
         if isUITesting {
             preferences.target = .english
+            preferences.onboardingDone = !ProcessInfo.processInfo.arguments.contains("-show-onboarding")
         }
         self.preferences = preferences
         self.appearance = preferences.appearance
@@ -64,7 +66,9 @@ final class AppEnvironment {
         let engines: [any TranslationEngine] = isUITesting
             ? FakeTranslationEngine.uiTestingSet()
             : [AppleTranslationEngine(highFidelity: true, bridge: bridge),
-               AppleTranslationEngine(highFidelity: false, bridge: bridge)]
+               AppleTranslationEngine(highFidelity: false, bridge: bridge),
+               MLKitTranslationEngine(defaults: defaults),
+               FoundationModelsTranslationEngine()]
         let registry = EngineRegistry(engines: engines)
         self.registry = registry
         let readiness = LanguageReadiness(registry: registry)
@@ -73,6 +77,7 @@ final class AppEnvironment {
         let history = HistoryStore(context: container.mainContext,
                                    isEnabled: { preferences.saveHistory })
         self.history = history
+        self.vocabulary = VocabularyStore(context: container.mainContext)
         LaunchMetrics.trace("store+engines")
         let speech = SpeechSynthesizer()
         LaunchMetrics.trace("speech")

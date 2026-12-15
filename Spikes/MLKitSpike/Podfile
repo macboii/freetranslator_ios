@@ -9,6 +9,24 @@ post_install do |installer|
     target.build_configurations.each do |config|
       # Pods ship deployment targets below Xcode 27's minimum (15.0).
       config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '18.0'
+      # Source pods build fine for arm64 simulators; only ML Kit's binaries lack that slice.
+      config.build_settings.delete('EXCLUDED_ARCHS[sdk=iphonesimulator*]')
+    end
+  end
+  # Simulator builds link everything except the ML Kit binaries (no arm64-simulator slice).
+  # App code compiles ML Kit out with `#if !targetEnvironment(simulator)`.
+  mlkit = ['MLKitCommon', 'MLKitNaturalLanguage', 'MLKitTranslate']
+  installer.aggregate_targets.each do |aggregate|
+    aggregate.xcconfigs.each_key do |config_name|
+      path = aggregate.xcconfig_path(config_name)
+      lines = File.read(path).lines.reject { |l| l.start_with?('EXCLUDED_ARCHS') }
+      ldflags = lines.find { |l| l.start_with?('OTHER_LDFLAGS =') }
+      if ldflags
+        sim = mlkit.reduce(ldflags) { |acc, name| acc.sub(%Q( -framework "#{name}"), '') }
+        # No $(inherited) here: in the same xcconfig it would pull the unconditional flags back in.
+        lines << sim.sub('OTHER_LDFLAGS = $(inherited)', 'OTHER_LDFLAGS[sdk=iphonesimulator*] =')
+      end
+      File.write(path, lines.join)
     end
   end
 end

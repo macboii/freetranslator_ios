@@ -14,7 +14,8 @@ settings:
     CODE_SIGN_STYLE: Automatic
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
     SWIFT_EMIT_LOC_STRINGS: YES
-    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    # CocoaPods resource and framework scripts write outside the sandbox.
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
 packages:
   FTCore:
     path: Packages/FTCore
@@ -42,6 +43,7 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIRequiredDeviceCapabilities: [arm64]
         NSMicrophoneUsageDescription: 말한 내용을 번역하려고 마이크를 사용해요. 음성은 기기 안에서만 처리돼요.
+        NSCameraUsageDescription: 비추는 글자를 번역하려고 카메라를 사용해요. 영상은 기기 안에서만 처리되고 저장하지 않아요.
         NSSpeechRecognitionUsageDescription: 말한 내용을 글자로 바꾸려고 음성 인식을 사용해요. 기기 안에서만 처리되고 밖으로 보내지 않아요.
     settings:
       base:

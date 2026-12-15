@@ -49,18 +49,19 @@ Swift 6 · SwiftUI · iOS 18.0+ · iPhone 전용 · XcodeGen(`project.yml`) · C
 ## 명령
 
 ```bash
-xcodegen generate                                # project.yml 변경 후 (ML Kit 도입 후에는 + pod install, -workspace 사용)
+xcodegen generate && pod install                 # project.yml / Podfile 변경 후 (항상 둘 다)
 python3 scripts/strings.py                       # UI 문자열(ko·en) 수정 후. 문자열의 원본은 이 스크립트
 swift test --package-path Packages/FTCore        # 빠른 테스트(먼저 이것부터)
 SIM=F8BF072A-EF7D-4E88-8329-A41CEC54B1D9         # iPhone 17 Pro, iOS 26.5
-xcodebuild -project FreeTranslator.xcodeproj -scheme FreeTranslator -destination "id=$SIM" \
+xcodebuild -workspace FreeTranslator.xcworkspace -scheme FreeTranslator -destination "id=$SIM" \
   -derivedDataPath build/dd -quiet build
-xcodebuild -project FreeTranslator.xcodeproj -scheme FreeTranslator -destination "id=$SIM" \
+xcodebuild -workspace FreeTranslator.xcworkspace -scheme FreeTranslator -destination "id=$SIM" \
   -derivedDataPath build/dd -only-testing:FreeTranslatorTests test      # 앱 단위 테스트(~30초)
 xcodebuild ... -only-testing:FreeTranslatorUITests test                # UI 흐름(수 분, 가짜 엔진)
 ```
 
 `/build`, `/test`, `/spike`, `/phase`, `/new-feature`, `/privacy-audit` 스킬이 있다.
+- ML Kit은 시뮬레이터 빌드에서 빠진다(arm64 시뮬레이터 바이너리 없음). ML Kit 코드는 `#if canImport(MLKitTranslate) && !targetEnvironment(simulator)` 안에만 둔다. 실기기 빌드에만 들어간다.
 - UI 테스트는 `-ui-testing` 실행 인자로 가짜 엔진·메모리 저장소를 쓴다(`AppEnvironment`).
 - 통합 테스트 목록은 `docs/08-integration-tests.md`. 기능을 추가하면 항목부터 적는다.
 - UI 문자열은 `Localizable.xcstrings`를 직접 고치지 말고 `scripts/strings.py`를 고친다.

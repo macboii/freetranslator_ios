@@ -43,6 +43,9 @@ final class TranslateModel {
     // Output
     private(set) var phase: Phase = .idle
     private(set) var result: String?
+    /// The user's own correction of the result (F1); shown, copied and spoken instead of `result`.
+    private(set) var editedResult: String?
+    var shownResult: String? { editedResult ?? result }
     private(set) var resultEngine: Engine?
     private(set) var plan: RoutePlan?
 
@@ -96,6 +99,21 @@ final class TranslateModel {
     var compareCount: Int { plan?.alternatives.count ?? 0 }
 
     var canFavorite: Bool { currentRecord != nil }
+
+    /// The pair of the shown result, for saving to vocabulary.
+    var resultPair: LanguagePair? { result == nil ? nil : currentPair }
+
+    func applyEdit(_ text: String) {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        editedResult = trimmed.isEmpty || trimmed == result ? nil : trimmed
+        currentRecord?.editedTranslation = editedResult
+        try? currentRecord?.modelContext?.save()
+    }
+
+    /// Replaces the result with a refined version (F2) and keeps the engine output as the original.
+    func applyRefinement(_ text: String) {
+        applyEdit(text)
+    }
 
     func toggleFavorite() {
         guard let record = currentRecord else { return }
@@ -205,6 +223,7 @@ final class TranslateModel {
               let previousEngine = resultEngine, let previousText = result else { return }
         alternatives[index] = Alternative(engine: previousEngine, state: .done(previousText))
         result = text
+        editedResult = nil
         resultEngine = engine
         preferences.setPreferredEngine(engine, for: pair)
         remember(history?.save(source: inputText, translation: text, pair: pair, engine: engine))
@@ -295,6 +314,7 @@ final class TranslateModel {
             let output = try await registry.translate(text, pair: pair, with: primary)
             guard current == generation, !Task.isCancelled else { return }
             result = output
+            editedResult = nil
             resultEngine = primary
             phase = .done
             translatedKey = key
@@ -350,6 +370,7 @@ final class TranslateModel {
         translatedKey = nil
         remember(nil)
         result = nil
+        editedResult = nil
         resultEngine = nil
         plan = nil
         detected = nil

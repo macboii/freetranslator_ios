@@ -14,6 +14,7 @@ final class ConversationModel {
         let side: Side
         let original: String
         var translation: String?
+        var engine: Engine?
         var failed = false
     }
 
@@ -76,6 +77,12 @@ final class ConversationModel {
     }
 
     /// The live transcript while this side is speaking.
+    /// True when the line shown on this side is an ML Kit translation (needs Google attribution).
+    func showsGoogleAttribution(for side: Side) -> Bool {
+        guard let turn = turns.last, turn.side != side else { return false }
+        return turn.engine == .mlKit
+    }
+
     func liveText(for side: Side) -> String? {
         guard activeSide == side, dictation.isActive else { return nil }
         return dictation.text
@@ -120,7 +127,7 @@ final class ConversationModel {
             let pair = LanguagePair(source: language(of: turn.side), target: language(of: other(turn.side)))
             history?.breakMerge()
             history?.save(source: turn.original, translation: translation, pair: pair,
-                          engine: .appleStandard, inputMode: "conversation")
+                          engine: turn.engine ?? .appleStandard, inputMode: "conversation")
         }
     }
 
@@ -140,6 +147,7 @@ final class ConversationModel {
             let output = try await registry.translate(turn.original, pair: pair, with: engine)
             guard index < turns.count, turns[index].id == turn.id else { return }
             turns[index].translation = output
+            turns[index].engine = engine
             if autoSpeak {
                 speech?.speak(output, language: pair.target)
             }

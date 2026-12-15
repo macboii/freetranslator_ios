@@ -14,6 +14,9 @@ struct SettingsView: View {
         NavigationStack {
             @Bindable var environment = environment
             Form {
+                Section {
+                    NavigationLink("languages.manage.title") { LanguageManagementView() }
+                }
                 Section("settings.display") {
                     Picker("settings.appearance", selection: $environment.appearance) {
                         Text("settings.appearance.dark").tag(Preferences.Appearance.dark)
@@ -39,11 +42,19 @@ struct SettingsView: View {
                     Text("settings.resetEngines.footer")
                 }
 
+                if HouseAds.ad(for: .settings) != nil {
+                    Section("settings.otherApps") {
+                        HouseAdCard(placement: .settings)
+                            .listRowInsets(EdgeInsets())
+                            .listRowBackground(Color.clear)
+                    }
+                }
                 Section("settings.about") {
                     LabeledContent("settings.version", value: Self.version)
                     Label("settings.privacy", systemImage: "lock.shield")
                         .foregroundStyle(.secondary)
                         .font(.footnote)
+                    NavigationLink("settings.engines") { EngineNoticeView() }
                 }
             }
             .navigationTitle("tab.settings")
@@ -65,6 +76,33 @@ struct SettingsView: View {
         let short = info?["CFBundleShortVersionString"] as? String ?? "–"
         let build = info?["CFBundleVersion"] as? String ?? "–"
         return "\(short) (\(build))"
+    }
+}
+
+/// Which engines translate, what leaves the device, and Google's required disclaimer.
+struct EngineNoticeView: View {
+    var body: some View {
+        Form {
+            Section {
+                Text("settings.engines.apple")
+            }
+            Section {
+                Text("settings.engines.mlKit")
+                Image("GoogleTranslateBadge")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(height: 16)
+                    .accessibilityLabel(Text(verbatim: "powered by Google Translate"))
+                // Required verbatim by Google's attribution requirements; intentionally not localized.
+                Text(verbatim: "THIS SERVICE MAY CONTAIN TRANSLATIONS POWERED BY GOOGLE. GOOGLE DISCLAIMS ALL WARRANTIES RELATED TO THE TRANSLATIONS, EXPRESS OR IMPLIED, INCLUDING ANY WARRANTIES OF ACCURACY, RELIABILITY, AND ANY IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                if let url = URL(string: "https://cloud.google.com/translate") {
+                    Link("settings.engines.googleLink", destination: url)
+                }
+            }
+        }
+        .navigationTitle("settings.engines")
     }
 }
 
@@ -108,17 +146,6 @@ struct VoiceSettingsView: View {
                 _ = voice
                 environment.speech.speak(PartnerPrompt.text(for: language), language: language)
             }
-        }
-    }
-}
-
-/// Vocabulary arrives in Phase 5; until then the tab explains what it will hold.
-struct VocabularyView: View {
-    var body: some View {
-        NavigationStack {
-            ContentUnavailableView("vocabulary.empty.title", systemImage: "text.book.closed",
-                                   description: Text("vocabulary.empty.detail"))
-                .navigationTitle("tab.vocabulary")
         }
     }
 }

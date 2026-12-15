@@ -87,8 +87,17 @@ private struct ConversationHalf: View {
                     Text(live.isEmpty ? listeningLabel : live)
                         .foregroundStyle(.secondary)
                 } else if let latest = model.latestText(for: side) {
-                    Text(latest)
-                        .accessibilityIdentifier("conversation.text.\(isPartner ? "partner" : "me")")
+                    VStack(spacing: Spacing.xs) {
+                        Text(latest)
+                            .accessibilityIdentifier("conversation.text.\(isPartner ? "partner" : "me")")
+                        if model.showsGoogleAttribution(for: side) {
+                            Image("GoogleTranslateBadge")
+                                .resizable()
+                                .scaledToFit()
+                                .frame(height: 14)
+                                .accessibilityLabel(Text(verbatim: "powered by Google Translate"))
+                        }
+                    }
                 } else {
                     Text(prompt)
                         .foregroundStyle(.secondary)

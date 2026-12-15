@@ -91,6 +91,13 @@ struct HistoryView: View {
                     .tint(.yellow)
                 }
             }
+            if query.isEmpty, HouseAds.ad(for: .historyFooter) != nil {
+                Section {
+                    HouseAdCard(placement: .historyFooter)
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
+                }
+            }
         }
         .searchable(text: $query, prompt: Text("history.search"))
     }
@@ -109,9 +116,19 @@ private struct HistoryRow: View {
                 Text(record.translatedText)
                     .font(.body)
                     .lineLimit(3)
-                Text(verbatim: "\(Language(record.sourceLanguage).displayName) → \(Language(record.targetLanguage).displayName)")
-                    .font(.caption)
-                    .foregroundStyle(.tertiary)
+                HStack(spacing: Spacing.xs) {
+                    Text(verbatim: "\(Language(record.sourceLanguage).displayName) → \(Language(record.targetLanguage).displayName)")
+                        .font(.caption)
+                        .foregroundStyle(.tertiary)
+                    // ML Kit translations carry Google's badge wherever they are shown.
+                    if record.engine == Engine.mlKit.description {
+                        Image("GoogleTranslateBadge")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(height: 11)
+                            .accessibilityLabel(Text(verbatim: "powered by Google Translate"))
+                    }
+                }
             }
             Spacer(minLength: 0)
             if record.isFavorite {
