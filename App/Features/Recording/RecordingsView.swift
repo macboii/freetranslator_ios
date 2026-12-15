@@ -21,15 +21,27 @@ struct RecordingsView: View {
         NavigationStack {
             List {
                 Section {
-                    HStack {
-                        Button { picker = .source } label: {
-                            Label(sourceLanguage.displayName, systemImage: "waveform")
+                    // Same chips as the translate screen; remembered for recordings only.
+                    HStack(spacing: Spacing.xs) {
+                        languageChip(recordingSource?.displayName ?? String(localized: "language.auto"), id: "recording.source") {
+                            picker = .source
                         }
-                        if translateWhileRecording {
-                            Image(systemName: "arrow.right").foregroundStyle(.secondary).accessibilityHidden(true)
-                            Button(translate.target.displayName) { picker = .target }
+                        Button {
+                            if let spoken = recordingSource {
+                                setRecording(source: recordingTarget, target: spoken)
+                            }
+                        } label: {
+                            Image(systemName: "arrow.left.arrow.right").frame(width: 36, height: 44)
                         }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(recordingSource == nil || !translateWhileRecording ? Color.secondary : Color.accentColor)
+                        .disabled(recordingSource == nil || !translateWhileRecording)
+                        .accessibilityLabel(Text("action.swap"))
+                        languageChip(recordingTarget.displayName, id: "recording.target") { picker = .target }
+                            .opacity(translateWhileRecording ? 1 : 0.4)
+                            .disabled(!translateWhileRecording)
                     }
+                    .listRowInsets(EdgeInsets(top: Spacing.xs, leading: Spacing.s, bottom: Spacing.xs, trailing: Spacing.s))
                     Toggle("recording.translate", isOn: $translateWhileRecording)
                     Button {
                         if !RecordingStore.hasRoomForLongRecording {
@@ -75,7 +87,18 @@ struct RecordingsView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("action.close") { dismiss() } }
             }
-            .sheet(item: $picker) { LanguagePickerView(side: $0) }
+            .onAppear {
+                recordingSource = environment.preferences.recordingSource
+                recordingTarget = environment.preferences.recordingTarget ?? Preferences.userLanguage()
+            }
+            .sheet(item: $picker) { side in
+                LanguagePickerView(side: side, custom: .init(source: recordingSource, target: recordingTarget) { chosen in
+                    switch side {
+                    case .source: setRecording(source: chosen, target: recordingTarget)
+                    case .target: if let chosen { setRecording(source: recordingSource, target: chosen) }
+                    }
+                })
+            }
             .fullScreenCover(item: $session) { model in
                 RecordingSessionView(model: model) { _ in }
             }
@@ -98,21 +121,53 @@ struct RecordingsView: View {
         }
     }
 
-    /// Recording needs a known spoken language; auto detect falls back to the device language.
-    private var sourceLanguage: Language {
-        if let source = translate.effectiveSource, !translate.isAutoDetect { return source }
-        let device = Locale.current.language.languageCode?.identifier ?? "en"
-        return LanguageCatalog.planned.languages.first { $0.code == device || $0.code.hasPrefix(device + "-") } ?? .english
+    /// Recording languages live apart from the translate screen (user request 2026-12-15).
+    @State private var recordingSource: Language?
+    @State private var recordingTarget: Language = Preferences.userLanguage()
+
+    /// Auto detect starts in the user's language and switches when the speech is another one.
+    private var sourceLanguage: Language { recordingSource ?? Preferences.userLanguage() }
+
+    /// Same rules as the translate screen: picking the other side's language swaps when the spoken
+    /// language was chosen; in auto detect the target stays as picked.
+    private func setRecording(source: Language?, target: Language?) {
+        var source = source
+        var target = target ?? recordingTarget
+        if let spoken = source, spoken == target {
+            if picker == .target || recordingSource == nil {
+                source = recordingTarget == spoken ? nil : recordingTarget
+            } else {
+                target = recordingSource ?? Preferences.partner(of: spoken)
+            }
+        }
+        recordingSource = source
+        recordingTarget = target
+        environment.preferences.recordingSource = source
+        environment.preferences.recordingTarget = target
+    }
+
+    private func languageChip(_ title: String, id: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: Spacing.xxs) {
+                Text(title).lineLimit(1).minimumScaleFactor(0.8)
+                Image(systemName: "chevron.down").font(.caption.weight(.semibold))
+            }
+            .font(.body.weight(.medium))
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(Color(.tertiarySystemFill), in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(id)
     }
 
     private func begin() {
         let source = sourceLanguage
-        let detects = translate.isAutoDetect
-        // Auto detect: translate into the user's language (or its partner when that is spoken);
-        // never "Korean → Korean".
+        let detects = recordingSource == nil
+        // Translate into the chosen target; when that is the language being spoken, its partner
+        // (never "Korean → Korean").
         let target: Language? = !translateWhileRecording ? nil
-            : detects ? RecordingSessionModel.translationTarget(for: source, user: Preferences.userLanguage())
-            : (translate.target != source ? translate.target : nil)
+            : recordingTarget != source ? recordingTarget
+            : (detects ? Preferences.partner(of: source) : nil)
         let dictation = environment.makeDictation(ending: .manual)
         if detects { dictation.autoLanguageCandidates = Self.candidates(source: source, translate: translate) }
         let model = RecordingSessionModel(source: source, target: target, dictation: dictation,
@@ -258,6 +313,13 @@ struct RecordingDetailView: View {
             }
         } message: {
             Text("recording.deleteAudio.detail")
+        }
+        .task {
+            // Sentences left untranslated when recording stopped are finished here too.
+            if !item.inProgress {
+                await RecordingTranslator.translateRemaining(item, registry: environment.registry,
+                                                             context: environment.recordings.context)
+            }
         }
         .task {
             // Summaries are made in the foreground after recording ends, including recordings that

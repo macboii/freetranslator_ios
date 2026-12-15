@@ -332,9 +332,9 @@
   "player.position": "ตำแหน่งการเล่น",
   "player.noAudio": "การบันทึกนี้ไม่มีเสียง",
   "action.less": "ย่อ",
-  "language.autoTarget %@": "%@ (อัตโนมัติ)",
   "recording.noTranslation": "ไม่แปล",
-  "recording.auto %@": "อัตโนมัติ · %@"
+  "recording.auto %@": "อัตโนมัติ · %@",
+  "translate.alreadyInTarget %@": "ข้อความนี้เป็น%1$@อยู่แล้ว พิมพ์ภาษาอื่นเพื่อแปลเป็น%1$@"
  },
  "infoPlist": {
   "CFBundleDisplayName": "Zero Translator",

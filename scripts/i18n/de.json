@@ -332,9 +332,9 @@
   "player.position": "Wiedergabeposition",
   "player.noAudio": "Keine Audiodatei für diese Aufnahme",
   "action.less": "Weniger",
-  "language.autoTarget %@": "%@ (auto)",
   "recording.noTranslation": "Keine Übersetzung",
-  "recording.auto %@": "Auto · %@"
+  "recording.auto %@": "Auto · %@",
+  "translate.alreadyInTarget %@": "Das ist bereits %1$@. Schreib in einer anderen Sprache, um es ins %1$@ zu übersetzen."
  },
  "infoPlist": {
   "CFBundleDisplayName": "Zero Translator",

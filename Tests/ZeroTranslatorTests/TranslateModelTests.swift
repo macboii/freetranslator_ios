@@ -314,24 +314,40 @@ private struct Harness {
 }
 
 @MainActor
+@Suite struct ShortInputDetectionTests {
+    let detector = LanguageDetector(candidates: LanguageCatalog.planned.languages)
+
+    /// One or two words are decided by their writing (device bug 2026-12-15: "hi" was not detected).
+    @Test func shortInputIsDetectedByItsWriting() {
+        #expect(TranslateModel.detectLanguage("hi", detector: detector, user: .korean) == .english)
+        #expect(TranslateModel.detectLanguage("안녕", detector: detector, user: .korean) == .korean)
+        #expect(TranslateModel.detectLanguage("ありがとう", detector: detector, user: .korean) == Language("ja"))
+        #expect(TranslateModel.detectLanguage("Hi, how are you", detector: detector, user: .korean) == .english)
+    }
+}
+
+@MainActor
 @Suite struct OwnLanguageDirectionTests {
-    /// A Korean user on auto detect → Korean: Korean input goes to English for that translation only.
-    @Test func inputAlreadyInTheTargetGoesToThePartnerLanguage() async throws {
+    /// Auto detect + Korean input + target Korean: the target stays Korean, nothing is translated
+    /// or saved, and the result area says why; English input then goes en → ko (device bug 2026-12-15).
+    @Test func inputAlreadyInTheTargetIsExplainedNotSwitched() async throws {
         let preferences = Preferences(defaults: try #require(UserDefaults(suiteName: "test-\(UUID().uuidString)")))
-        preferences.target = .korean
+        preferences.target = .english
         let model = TranslateModel(registry: EngineRegistry(engines: [FakeTranslationEngine(.appleStandard, delay: .milliseconds(1))]),
                                    preferences: preferences, history: nil, debounce: .milliseconds(1))
-        model.userLanguage = .korean
-        model.inputText = "가까운 지하철역이 어디예요"
+        model.inputText = "안녕하세요 반갑습니다"
         model.translateNow()
         await model.waitForTranslation()
-        #expect(model.resultTarget == .english)
+        model.setTarget(.korean)
+        await model.waitForTranslation()
         #expect(model.target == .korean)
-        #expect(model.result?.hasPrefix("[STD] en:") == true)
+        #expect(model.result == nil)
+        #expect(model.alreadyInTarget)
         model.inputText = "Where is the station"
         model.translateNow()
         await model.waitForTranslation()
-        #expect(model.resultTarget == .korean)
+        #expect(!model.alreadyInTarget)
+        #expect(model.result?.hasPrefix("[STD] ko:") == true)
     }
 
     /// Older installs stored the default target without a "chosen" mark; it no longer sticks.

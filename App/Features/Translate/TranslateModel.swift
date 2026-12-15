@@ -149,7 +149,9 @@ final class TranslateModel {
     }
 
     func setTarget(_ language: Language) {
-        if language == effectiveSource {
+        // Swapping only makes sense against a source the user picked; in auto detect the target
+        // stays exactly as chosen (device bug 2026-12-15: picking Korean left English).
+        if !isAutoDetect, language == source {
             swap()
             return
         }
@@ -260,12 +262,12 @@ final class TranslateModel {
 
     private var currentPair: LanguagePair? {
         guard let source = effectiveSource else { return nil }
-        if isAutoDetect, source == target {
-            let other = target == userLanguage ? Preferences.partner(of: userLanguage) : userLanguage
-            return LanguagePair(source: source, target: other)
-        }
         return LanguagePair(source: source, target: target)
     }
+
+    /// Auto detect found the input already in the target language: nothing is translated or saved,
+    /// and the result area says so (never a silent switch to another target).
+    private(set) var alreadyInTarget = false
 
     private func languageChanged() {
         history?.breakMerge()
@@ -293,13 +295,15 @@ final class TranslateModel {
         }
 
         if source == nil {
-            detected = detector.detect(text) ?? detected ?? fallbackSource()
+            detected = Self.detectLanguage(text, detector: detector, user: userLanguage) ?? detected ?? fallbackSource()
         }
         guard let pair = currentPair, !pair.isIdentity else {
+            alreadyInTarget = currentPair?.isIdentity == true
             result = nil
             phase = .idle
             return
         }
+        alreadyInTarget = false
 
         // Same text and pair as what is on screen: keep it, and keep an open comparison open.
         let key = "\(pair)|\(text)"
@@ -406,6 +410,7 @@ final class TranslateModel {
     }
 
     private func reset() {
+        alreadyInTarget = false
         closeComparison()
         translatedKey = nil
         remember(nil)
@@ -415,6 +420,34 @@ final class TranslateModel {
         plan = nil
         detected = nil
         phase = .idle
+    }
+
+    /// Short input ("hi", "안녕") is too little for statistical detection (device bug 2026-12-15:
+    /// it fell back to the last language). The writing decides first; Latin text from a user whose
+    /// language is not Latin-script is taken as English.
+    static func detectLanguage(_ text: String, detector: LanguageDetector, user: Language) -> Language? {
+        let letters = text.unicodeScalars.filter { CharacterSet.letters.contains($0) }.count
+        if letters < 12, let byScript = byScript(text, user: user) { return byScript }
+        return detector.detect(text) ?? byScript(text, user: user)
+    }
+
+    private static func byScript(_ text: String, user: Language) -> Language? {
+        var counts: [SpeechLanguageGuess.Script: Int] = [:]
+        for scalar in text.unicodeScalars where CharacterSet.letters.contains(scalar) {
+            counts[SpeechLanguageGuess.script(ofScalar: scalar), default: 0] += 1
+        }
+        guard let script = counts.max(by: { $0.value < $1.value })?.key else { return nil }
+        switch script {
+        case .hangul: return .korean
+        case .kana: return Language("ja")
+        case .han: return user.code.hasPrefix("zh") ? user : (counts[.kana] != nil ? Language("ja") : Language("zh-Hans"))
+        case .thai: return Language("th")
+        case .cyrillic: return user.code == "uk" ? user : Language("ru")
+        case .arabic: return Language("ar")
+        case .devanagari: return Language("hi")
+        case .latin: return SpeechLanguageGuess.script(of: user) == .latin ? user : .english
+        case .other: return nil
+        }
     }
 
     private func fallbackSource() -> Language {

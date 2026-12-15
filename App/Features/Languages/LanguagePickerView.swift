@@ -9,6 +9,16 @@ struct LanguagePickerView: View {
     }
 
     let side: Side
+    /// Picking for another screen (recording) instead of the translate screen: its current pair and
+    /// what to do with the choice. Nil: the translate screen's languages.
+    var custom: Custom?
+
+    struct Custom {
+        var source: Language?
+        var target: Language
+        var choose: (Language?) -> Void
+    }
+
     @Environment(TranslateModel.self) private var model
     @Environment(AppEnvironment.self) private var environment
     @Environment(\.dismiss) private var dismiss
@@ -54,7 +64,8 @@ struct LanguagePickerView: View {
     }
 
     private var anchor: Language {
-        side == .source ? model.target : (model.effectiveSource ?? .korean)
+        if let custom { return side == .source ? custom.target : (custom.source ?? .korean) }
+        return side == .source ? model.target : (model.effectiveSource ?? .korean)
     }
 
     private var readiness: [Language: PairStatus]? {
@@ -62,7 +73,8 @@ struct LanguagePickerView: View {
     }
 
     private var selected: Language? {
-        side == .source ? (model.isAutoDetect ? nil : model.effectiveSource) : model.target
+        if let custom { return side == .source ? custom.source : custom.target }
+        return side == .source ? (model.isAutoDetect ? nil : model.effectiveSource) : model.target
     }
 
     private var recent: [Language] {
@@ -120,6 +132,11 @@ struct LanguagePickerView: View {
     }
 
     private func choose(_ language: Language?) {
+        if let custom {
+            custom.choose(language)
+            dismiss()
+            return
+        }
         switch side {
         case .source: model.setSource(language)
         case .target: if let language { model.setTarget(language) }

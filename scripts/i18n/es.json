@@ -332,9 +332,9 @@
   "player.position": "Posición de reproducción",
   "player.noAudio": "Esta grabación no tiene audio",
   "action.less": "Menos",
-  "language.autoTarget %@": "%@ (auto)",
   "recording.noTranslation": "Sin traducción",
-  "recording.auto %@": "Auto · %@"
+  "recording.auto %@": "Auto · %@",
+  "translate.alreadyInTarget %@": "Esto ya está en %1$@. Escribe en otro idioma para traducirlo al %1$@."
  },
  "infoPlist": {
   "CFBundleDisplayName": "Zero Translator",

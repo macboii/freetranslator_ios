@@ -26,7 +26,7 @@ struct RootView: View {
 
     var body: some View {
         TabView(selection: $selection) {
-            Tab("tab.translate", systemImage: "character.bubble", value: TabID.translate) {
+            Tab("tab.translate", systemImage: "translate", value: TabID.translate) {
                 TranslateView()
             }
             Tab("tab.history", systemImage: "clock", value: TabID.history) {

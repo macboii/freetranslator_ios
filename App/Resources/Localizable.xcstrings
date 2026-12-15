@@ -6855,83 +6855,6 @@
         }
       }
     },
-    "language.autoTarget %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ (auto)"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ (자동)"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@（自動）"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@（自动）"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@（自動）"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ (auto)"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ (auto)"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ (auto)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ (auto)"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ (tự động)"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ (อัตโนมัติ)"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ (otomatis)"
-          }
-        }
-      }
-    },
     "language.detected %@": {
       "extractionState": "manual",
       "localizations": {
@@ -21250,6 +21173,83 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ketuk kata apa pun"
+          }
+        }
+      }
+    },
+    "translate.alreadyInTarget %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is already in %1$@. Type in another language to translate it into %1$@."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "입력한 글이 이미 %1$@예요. 다른 언어로 입력하면 %1$@로 번역돼요."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "入力した文はすでに%1$@です。別の言語で入力すると%1$@に翻訳されます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入的文字已经是%1$@。用其他语言输入就会翻译成%1$@。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "輸入的文字已經是%1$@。用其他語言輸入就會翻譯成%1$@。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isto já está em %1$@. Digite em outro idioma para traduzir para %1$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esto ya está en %1$@. Escribe en otro idioma para traducirlo al %1$@."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist bereits %1$@. Schreib in einer anderen Sprache, um es ins %1$@ zu übersetzen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C’est déjà en %1$@. Saisissez dans une autre langue pour traduire en %1$@."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nội dung đã là %1$@. Nhập bằng ngôn ngữ khác để dịch sang %1$@."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ข้อความนี้เป็น%1$@อยู่แล้ว พิมพ์ภาษาอื่นเพื่อแปลเป็น%1$@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teks ini sudah dalam %1$@. Ketik dalam bahasa lain untuk menerjemahkannya ke %1$@."
           }
         }
       }

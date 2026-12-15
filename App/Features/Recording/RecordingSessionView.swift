@@ -63,7 +63,7 @@ struct RecordingSessionView: View {
                 TextField("recording.name", text: $title)
                 Button("action.cancel", role: .cancel) {}
                 Button("conversation.save") {
-                    if let item = model.finish(title: title.isEmpty ? defaultTitle : title) {
+                    if let item = model.finish(title: Self.usableTitle(title) ?? defaultTitle) {
                         onSaved(item)
                     }
                     dismiss()
@@ -71,6 +71,14 @@ struct RecordingSessionView: View {
             }
         }
         .interactiveDismissDisabled()
+    }
+
+    /// A typed title, or nil for the default (date and time). A lone Hangul consonant or vowel is
+    /// what is left when saving interrupts composition (device bug 2026-12-15: a recording named "ㄴ").
+    static func usableTitle(_ typed: String) -> String? {
+        let trimmed = typed.trimmingCharacters(in: .whitespacesAndNewlines)
+        let onlyJamo = trimmed.unicodeScalars.allSatisfy { (0x3131...0x318E).contains($0.value) || (0x1100...0x11FF).contains($0.value) }
+        return trimmed.isEmpty || onlyJamo ? nil : trimmed
     }
 
     private var languageLine: String {

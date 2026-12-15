@@ -60,6 +60,23 @@ import FTCore
         #expect(item.duration == 42)
     }
 
+    @Test func sentencesLeftUntranslatedAreFinishedAfterSaving() async throws {
+        let container = try Persistence.makeContainer(inMemory: true)
+        let store = RecordingStore(container: container)
+        let item = RecordingItem(title: "회의", duration: 9, sourceLanguage: "en", targetLanguage: "ko",
+                                 audioFileName: nil,
+                                 segments: [RecordingSegment(start: 0, original: "One", translation: "하나"),
+                                            RecordingSegment(start: 3, original: "Two"),
+                                            RecordingSegment(start: 6, original: "Three")])
+        store.save(item)
+        let registry = EngineRegistry(engines: [FakeTranslationEngine(.appleStandard, delay: .milliseconds(1))])
+        await RecordingTranslator.translateRemaining(item, registry: registry, context: store.context)
+        let translations = item.segments.map(\.translation)
+        #expect(translations[0] == "하나")
+        #expect(translations[1]?.hasSuffix("ko: Two") == true)
+        #expect(translations[2]?.hasSuffix("ko: Three") == true)
+    }
+
     @Test func storageCheckReportsRoom() {
         // The simulator always has room; this guards against the check throwing or crashing.
         #expect(RecordingStore.hasRoomForLongRecording)
@@ -79,6 +96,27 @@ import FTCore
                                                      usedWords: 0, paused: 2.5) == "Hows the wither")
         // A revision of already-used words keeps the word count, so the next sentence starts cleanly.
         #expect(RecordingSessionModel.words("How's the weather is it sunny", after: 3) == "is it sunny")
+    }
+
+    @Test func titlesLeftMidCompositionFallBackToTheDefault() {
+        #expect(RecordingSessionView.usableTitle("ㄴ") == nil)
+        #expect(RecordingSessionView.usableTitle("  ") == nil)
+        #expect(RecordingSessionView.usableTitle(" 주간 회의 ") == "주간 회의")
+    }
+
+    /// Spoken language → translation: the user's own language, or its partner when that is spoken.
+    @Test func detectedSpeechTranslatesIntoTheUsersLanguage() {
+        #expect(RecordingSessionModel.translationTarget(for: .english, user: .korean) == .korean)
+        #expect(RecordingSessionModel.translationTarget(for: .korean, user: .korean) == .english)
+    }
+
+    /// A Korean recognizer hearing English writes Latin letters: switch to English. Korean text
+    /// from a Korean recognizer stays.
+    @Test func wrongLanguageIsNoticedFromTheWriting() {
+        let candidates: [Language] = [.korean, .english, Language("ja")]
+        #expect(SpeechLanguageGuess.better(than: .korean, transcript: "Hows the wister is it funy", candidates: candidates) == .english)
+        #expect(SpeechLanguageGuess.better(than: .korean, transcript: "오늘 날씨가 어때요 맑아요", candidates: candidates) == nil)
+        #expect(SpeechLanguageGuess.better(than: .english, transcript: "오늘 날씨가 어때요 맑아요", candidates: candidates) == .korean)
     }
 
     /// Pauses in a recording do not make the app give up on the newer recognizer.

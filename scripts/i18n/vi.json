@@ -332,9 +332,9 @@
   "player.position": "Vị trí phát",
   "player.noAudio": "Bản ghi này không có âm thanh",
   "action.less": "Thu gọn",
-  "language.autoTarget %@": "%@ (tự động)",
   "recording.noTranslation": "Không dịch",
-  "recording.auto %@": "Tự động · %@"
+  "recording.auto %@": "Tự động · %@",
+  "translate.alreadyInTarget %@": "Nội dung đã là %1$@. Nhập bằng ngôn ngữ khác để dịch sang %1$@."
  },
  "infoPlist": {
   "CFBundleDisplayName": "Zero Translator",

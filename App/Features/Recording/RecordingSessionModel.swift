@@ -142,8 +142,14 @@ final class RecordingSessionModel {
         elapsed = max(duration, elapsed)
         draft.title = title
         draft.inProgress = false
+        // The spoken language may have switched during recording; remaining sentences use the final one.
+        draft.sourceLanguage = source.code
+        draft.targetLanguage = (target ?? source).code
         persist(force: true)
-        catchUpTranslations()
+        // Sentences still untranslated (stopped mid-translation) are finished on the saved item,
+        // so they complete and are saved even after this screen closes.
+        let registry = registry
+        Task { await RecordingTranslator.translateRemaining(draft, registry: registry, context: store.context) }
         let store = store
         Task { await store.finalizeAudio(of: draft) }
         return draft
@@ -165,7 +171,8 @@ final class RecordingSessionModel {
     func catchUpTranslations() {
         guard let target else { return }
         for segment in segments where segment.translation == nil {
-            Task { await translate(segment.id, text: segment.original, target: target) }
+            let spoken = source
+            Task { await translate(segment.id, text: segment.original, from: spoken, to: target) }
         }
     }
 
@@ -264,8 +271,9 @@ final class RecordingSessionModel {
         source = heard
         usedWords = 0
         lastHeard = ""
-        guard wantsTranslation else { return }
-        target = Self.translationTarget(for: heard, user: Preferences.userLanguage())
+        guard wantsTranslation, let current = target, current == heard else { return }
+        // The chosen translation language is now what is spoken: translate into its partner instead.
+        target = Preferences.partner(of: heard)
     }
 
     /// Spoken language → translation language: the user's own, or its partner if that is what is spoken.
@@ -292,6 +300,26 @@ final class RecordingSessionModel {
     /// The words of `text` after the first `count`, joined by spaces.
     static func words(_ text: String, after count: Int) -> String {
         text.split(whereSeparator: \.isWhitespace).dropFirst(count).joined(separator: " ")
+    }
+
+    private func append(_ text: String) {
+        let segment = RecordingSegment(start: segmentStart, original: text)
+        segments.append(segment)
+        persist(force: true)
+        guard let target, budget().translateRecordingLive else { return }
+        let spoken = source
+        Task { await translate(segment.id, text: text, from: spoken, to: target) }
+    }
+
+    private func translate(_ id: UUID, text: String, from spoken: Language, to target: Language) async {
+        let pair = LanguagePair(source: spoken, target: target)
+        let plan = router.route(pair, statuses: await registry.statuses(for: pair), context: .conversation)
+        guard let engine = plan.primary,
+              let output = try? await registry.translate(text, pair: pair, with: engine),
+              let index = segments.firstIndex(where: { $0.id == id }) else { return }
+        segments[index].translation = output
+        segments[index].engine = engine.description
+        persist(force: false)
     }
 
     // MARK: Interruptions

@@ -13,11 +13,9 @@ final class VoiceFlowUITests: XCTestCase {
     }
 
     // IT-25
+    // Auto detect listens at once (no language sheet), in the user's language here (Korean).
     func testVoiceInputAsksLanguageThenTranslates() {
         app.buttons["entry.voice"].tap()
-        let korean = app.buttons["language.ko"]
-        XCTAssertTrue(korean.waitForExistence(timeout: wait))
-        korean.tap()
         let result = app.staticTexts["result.primary"]
         XCTAssertTrue(result.waitForExistence(timeout: wait))
         let translated = NSPredicate(format: "label CONTAINS %@", "역이 어디에 있나요")
@@ -67,7 +65,8 @@ final class CameraFlowUITests: XCTestCase {
         sleep(2)  // let the tip popover appear, as it does for a new user
         try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "/tmp/ft_voicetip.png"))
         app.buttons["entry.voice"].tap()
-        XCTAssertTrue(app.buttons["language.ko"].waitForExistence(timeout: 15))
+        // The first tap starts listening (the tip never swallows it): the button turns into Stop.
+        XCTAssertTrue(app.buttons["멈추기"].waitForExistence(timeout: 15))
     }
 }
 
@@ -80,9 +79,6 @@ final class SpeechFailureUITests: XCTestCase {
         app.launchArguments = ["-ui-testing", "-speech-silent", "-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
         app.launch()
         app.buttons["entry.voice"].tap()
-        let korean = app.buttons["language.ko"]
-        XCTAssertTrue(korean.waitForExistence(timeout: 15))
-        korean.tap()
         XCTAssertTrue(app.staticTexts["아무 말도 듣지 못했어요. 다시 눌러 말해 주세요."].waitForExistence(timeout: 15))
         XCTAssertTrue(app.buttons["다시 말하기"].exists)
         app.buttons["준비 상태 보기"].tap()

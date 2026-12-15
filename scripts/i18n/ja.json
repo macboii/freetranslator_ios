@@ -332,9 +332,9 @@
   "player.position": "再生位置",
   "player.noAudio": "この録音には音声がありません",
   "action.less": "閉じる",
-  "language.autoTarget %@": "%@（自動）",
   "recording.noTranslation": "翻訳なし",
-  "recording.auto %@": "自動・%@"
+  "recording.auto %@": "自動・%@",
+  "translate.alreadyInTarget %@": "入力した文はすでに%1$@です。別の言語で入力すると%1$@に翻訳されます。"
  },
  "infoPlist": {
   "CFBundleDisplayName": "Zero翻訳",

@@ -112,6 +112,17 @@ final class Preferences {
         set { defaults.set(newValue, forKey: Key.recognizer) }
     }
 
+    /// Recording languages, separate from the translate screen. Nil source: auto detect (default).
+    var recordingSource: Language? {
+        get { defaults.string(forKey: "recording.source").map(Language.init) }
+        set { defaults.set(newValue?.code, forKey: "recording.source") }
+    }
+
+    var recordingTarget: Language? {
+        get { defaults.string(forKey: "recording.target").map(Language.init) }
+        set { defaults.set(newValue?.code, forKey: "recording.target") }
+    }
+
     var autoSpeak: Bool {
         get { defaults.bool(forKey: Key.autoSpeak) }
         set { defaults.set(newValue, forKey: Key.autoSpeak) }

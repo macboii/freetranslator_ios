@@ -35,9 +35,14 @@ final class AnalyzerSpeechRecognizer: SpeechRecognizing, DiagnosticReporting {
     }
 
     func start(language: Language) async throws -> AsyncThrowingStream<Transcript, Error> {
+        try await start(languages: [language])
+    }
+
+    /// One analyzer, one transcriber per language, fed the same microphone buffers.
+    func start(languages: [Language]) async throws -> AsyncThrowingStream<Transcript, Error> {
         stop()
-        let identifier = SpeechLocale.identifier(for: language)
-        guard let format = await Self.audioFormat(identifier: identifier) else {
+        let identifiers = languages.map(SpeechLocale.identifier(for:))
+        guard !identifiers.isEmpty, let format = await Self.audioFormat(identifiers: identifiers) else {
             throw SpeechRecognitionError.unsupported
         }
 
@@ -63,8 +68,8 @@ final class AnalyzerSpeechRecognizer: SpeechRecognizing, DiagnosticReporting {
         let (output, outputContinuation) = AsyncThrowingStream.makeStream(of: Transcript.self, throwing: Error.self)
         let diagnostics = diagnostics
         session = Task {
-            await Self.transcribe(identifier: identifier, inputs: inputs, output: outputContinuation,
-                                  diagnostics: diagnostics)
+            await Self.transcribe(languages: languages, identifiers: identifiers, inputs: inputs,
+                                  output: outputContinuation, diagnostics: diagnostics)
             Self.log.info("analyzer session ended: \(diagnostics.summary, privacy: .public)")
         }
         return output
@@ -103,35 +108,49 @@ final class AnalyzerSpeechRecognizer: SpeechRecognizing, DiagnosticReporting {
     }
 
     @concurrent
-    private nonisolated static func audioFormat(identifier: String) async -> AVAudioFormat? {
-        guard let locale = await SpeechTranscriber.supportedLocale(equivalentTo: Locale(identifier: identifier)) else {
-            return nil
+    private nonisolated static func audioFormat(identifiers: [String]) async -> AVAudioFormat? {
+        var transcribers: [SpeechTranscriber] = []
+        for identifier in identifiers {
+            guard let locale = await SpeechTranscriber.supportedLocale(equivalentTo: Locale(identifier: identifier)) else {
+                return nil
+            }
+            transcribers.append(makeTranscriber(locale: locale))
         }
-        return await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [makeTranscriber(locale: locale)])
+        return await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: transcribers)
     }
 
     @concurrent
-    private nonisolated static func transcribe(identifier: String,
+    private nonisolated static func transcribe(languages: [Language], identifiers: [String],
                                                inputs: AsyncStream<AnalyzerInput>,
                                                output: AsyncThrowingStream<Transcript, Error>.Continuation,
                                                diagnostics: SpeechDiagnostics) async {
-        guard let locale = await SpeechTranscriber.supportedLocale(equivalentTo: Locale(identifier: identifier)) else {
-            output.finish(throwing: SpeechRecognitionError.unsupported)
-            return
+        var transcribers: [SpeechTranscriber] = []
+        for identifier in identifiers {
+            guard let locale = await SpeechTranscriber.supportedLocale(equivalentTo: Locale(identifier: identifier)) else {
+                output.finish(throwing: SpeechRecognitionError.unsupported)
+                return
+            }
+            transcribers.append(makeTranscriber(locale: locale))
+            _ = try? await AssetInventory.reserve(locale: locale)
         }
-        let transcriber = makeTranscriber(locale: locale)
-        _ = try? await AssetInventory.reserve(locale: locale)
-        let analyzer = SpeechAnalyzer(modules: [transcriber])
-        let reader = Task {
-            var finalized = ""
-            for try await result in transcriber.results {
-                diagnostics.result()
-                let text = String(result.text.characters)
-                if result.isFinal {
-                    finalized += finalized.isEmpty ? text : " " + text
-                    output.yield(Transcript(finalized: finalized, volatile: ""))
-                } else {
-                    output.yield(Transcript(finalized: finalized, volatile: text))
+        let analyzer = SpeechAnalyzer(modules: transcribers)
+        let chooser = LanguageChooser(languages: languages)
+        let readers = transcribers.enumerated().map { index, transcriber in
+            Task {
+                for try await result in transcriber.results {
+                    diagnostics.result()
+                    let text = String(result.text.characters)
+                    var sum = 0.0, count = 0
+                    for run in result.text.runs {
+                        if let confidence = run.transcriptionConfidence {
+                            sum += confidence
+                            count += 1
+                        }
+                    }
+                    if let best = chooser.update(index, text: text, isFinal: result.isFinal,
+                                                 confidence: count > 0 ? sum / Double(count) : nil) {
+                        output.yield(best)
+                    }
                 }
             }
         }
@@ -142,17 +161,17 @@ final class AnalyzerSpeechRecognizer: SpeechRecognizing, DiagnosticReporting {
             } else {
                 await analyzer.cancelAndFinishNow()
             }
-            try await reader.value
+            for reader in readers { try await reader.value }
             output.finish()
         } catch {
-            reader.cancel()
+            readers.forEach { $0.cancel() }
             output.finish(throwing: error)
         }
     }
 
     private nonisolated static func makeTranscriber(locale: Locale) -> SpeechTranscriber {
         SpeechTranscriber(locale: locale, transcriptionOptions: [],
-                          reportingOptions: [.volatileResults], attributeOptions: [])
+                          reportingOptions: [.volatileResults], attributeOptions: [.transcriptionConfidence])
     }
 
     /// Converts microphone buffers to the analyzer's format on the audio thread.

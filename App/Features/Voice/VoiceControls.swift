@@ -162,6 +162,17 @@ struct MicButton: View {
 
     private func startListening() {
         let source = model.effectiveSource ?? Preferences.userLanguage()
+        // Auto detect: switch on its own if the speech turns out to be another language.
+        dictation.autoLanguageCandidates = model.isAutoDetect ? RecordingsView.candidates(source: source, translate: model) : []
+        // Auto detect hears the user's language and its partner at once (e.g. Korean + English), so
+        // English is not written down as Hangul. 4 GB devices listen in one language.
+        let user = Preferences.userLanguage()
+        let roomy = ProcessInfo.processInfo.physicalMemory >= 5 * 1_073_741_824
+        var pair: [Language] = []
+        for language in [source, user, Preferences.partner(of: user)] where !pair.contains(language) && pair.count < 2 {
+            pair.append(language)
+        }
+        dictation.simultaneousLanguages = model.isAutoDetect && roomy ? pair : []
         speech.stop()
         model.clear()
         dictation.start(language: source) { text in

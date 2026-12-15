@@ -356,10 +356,6 @@
    "ko": "자동 감지",
    "en": "Detect language"
   },
-  "language.autoTarget %@": {
-   "ko": "%@ (자동)",
-   "en": "%@ (auto)"
-  },
   "language.detected %@": {
    "ko": "%@ (감지됨)",
    "en": "%@ (detected)"
@@ -1103,6 +1099,10 @@
   "tip.wordTap.title": {
    "ko": "단어를 눌러 보세요",
    "en": "Tap any word"
+  },
+  "translate.alreadyInTarget %@": {
+   "ko": "입력한 글이 이미 %1$@예요. 다른 언어로 입력하면 %1$@로 번역돼요.",
+   "en": "This is already in %1$@. Type in another language to translate it into %1$@."
   },
   "translate.copied": {
    "ko": "복사했어요",

@@ -20,6 +20,8 @@ enum SpeechRecognitionError: Error, Equatable {
 struct Transcript: Sendable, Equatable {
     var finalized: String = ""
     var volatile: String = ""
+    /// With several languages listened to at once: the one this transcript is in.
+    var language: Language?
 
     var text: String {
         [finalized, volatile].filter { !$0.isEmpty }.joined(separator: " ")
@@ -27,9 +29,10 @@ struct Transcript: Sendable, Equatable {
 
     /// Everything still open to revision (recognizers without mid-session finalization).
     init(volatile: String) { self.volatile = volatile }
-    init(finalized: String, volatile: String) {
+    init(finalized: String, volatile: String, language: Language? = nil) {
         self.finalized = finalized
         self.volatile = volatile
+        self.language = language
     }
 }
 
@@ -40,7 +43,17 @@ protocol SpeechRecognizing: AnyObject {
     func prepare(_ language: Language) async throws
     /// Streams the cumulative transcript (finalized + in-progress text) until `stop()` or an error.
     func start(language: Language) async throws -> AsyncThrowingStream<Transcript, Error>
+    /// Listens in several languages at once and streams the one that fits the speech best
+    /// (`Transcript.language`). Recognizers that cannot do this listen in the first language.
+    func start(languages: [Language]) async throws -> AsyncThrowingStream<Transcript, Error>
     func stop()
+}
+
+extension SpeechRecognizing {
+    func start(languages: [Language]) async throws -> AsyncThrowingStream<Transcript, Error> {
+        guard let first = languages.first else { throw SpeechRecognitionError.unsupported }
+        return try await start(language: first)
+    }
 }
 
 enum SpeechLocale {
@@ -182,6 +195,26 @@ final class FakeSpeechRecognizer: SpeechRecognizing {
             }
         }
         return stream
+    }
+
+    /// Tests and UI tests: every language "hears" its script; the first non-empty one wins.
+    func start(languages: [Language]) async throws -> AsyncThrowingStream<Transcript, Error> {
+        let spoken = languages.first { !(script[$0.code] ?? "").isEmpty } ?? languages.first ?? .english
+        let inner = try await start(language: spoken)
+        return AsyncThrowingStream { continuation in
+            let task = Task {
+                do {
+                    for try await transcript in inner {
+                        continuation.yield(Transcript(finalized: transcript.finalized, volatile: transcript.volatile,
+                                                      language: spoken))
+                    }
+                    continuation.finish()
+                } catch {
+                    continuation.finish(throwing: error)
+                }
+            }
+            continuation.onTermination = { _ in task.cancel() }
+        }
     }
 
     func stop() {

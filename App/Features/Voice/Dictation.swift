@@ -46,6 +46,9 @@ final class Dictation {
     /// Languages the speaker may switch to (device language, recent ones, English). When set and the
     /// speech is clearly in one of them, listening restarts in that language (`switchedFrom` is set).
     var autoLanguageCandidates: [Language] = []
+    /// Listen in these languages at once and keep the one that fits (auto detect on the translate
+    /// screen and word lookup). Empty: one language.
+    var simultaneousLanguages: [Language] = []
     /// The language listening started in, if it was switched automatically; for "switched · undo".
     private(set) var switchedFrom: Language?
     @ObservationIgnored private var requestedLanguage: Language?
@@ -201,7 +204,9 @@ final class Dictation {
             var restarts = 0
             var current = language
             while true {
-                let stream = try await recognizer.start(language: current)
+                let together = simultaneousLanguages.count > 1 && requestedLanguage == nil && committed.isEmpty
+                let stream = together ? try await recognizer.start(languages: simultaneousLanguages)
+                                      : try await recognizer.start(language: current)
                 guard !Task.isCancelled else { return }
                 if state != .listening {
                     state = .listening
@@ -218,7 +223,13 @@ final class Dictation {
                         // On silence: a short pause ends it. Manual: no timer once words arrive.
                         if ending == .onSilence { armSilenceTimer(silenceTimeout) } else { silenceTask?.cancel() }
                     }
-                    checkLanguage(listening: current, transcript: transcript.text)
+                    if let heard = transcript.language, heard != current {
+                        // Listening in several languages: follow the one that fits the speech.
+                        current = heard
+                        self.language = heard
+                    } else if !together {
+                        checkLanguage(listening: current, transcript: transcript.text)
+                    }
                 }
                 // Listening in the wrong language: drop what it misheard and continue in the right one.
                 if let next = requestedLanguage, !stopRequested, !Task.isCancelled {

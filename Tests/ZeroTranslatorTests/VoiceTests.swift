@@ -134,6 +134,41 @@ import FTCore
         #expect(last == "기존 인식기")
     }
 
+    /// Listening in Korean while English is spoken restarts in English and drops the misheard words.
+    @Test func switchesToTheLanguageActuallySpoken() async throws {
+        let recognizer = FakeSpeechRecognizer()
+        recognizer.script = ["ko": "Hows the wister is it funy today", "en": "How is the weather"]
+        recognizer.wordDelay = .milliseconds(5)
+        let dictation = Dictation(recognizer: recognizer, ending: .manual, startTimeout: .seconds(2),
+                                  requestPermission: { true })
+        dictation.autoLanguageCandidates = [.korean, .english]
+        var delivered: String?
+        dictation.start(language: .korean) { delivered = $0 }
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(dictation.language == .english)
+        #expect(dictation.switchedFrom == .korean)
+        dictation.stop()
+        await waitUntilIdle(dictation)
+        #expect(delivered == "How is the weather")
+    }
+
+    /// Auto detect listens in two languages at once and follows the one that fits.
+    @Test func simultaneousListeningFollowsTheLanguageSpoken() async throws {
+        let recognizer = FakeSpeechRecognizer()
+        recognizer.script = ["ko": "", "en": "Hi how are you"]
+        recognizer.wordDelay = .milliseconds(5)
+        let dictation = Dictation(recognizer: recognizer, ending: .manual, startTimeout: .seconds(2),
+                                  requestPermission: { true })
+        dictation.simultaneousLanguages = [.korean, .english]
+        var delivered: String?
+        dictation.start(language: .korean) { delivered = $0 }
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(dictation.language == .english)
+        dictation.stop()
+        await waitUntilIdle(dictation)
+        #expect(delivered == "Hi how are you")
+    }
+
     @Test func permissionDeniedReportsFailure() async {
         let (dictation, _) = makeDictation(granted: false)
         var delivered: String?
@@ -328,5 +363,28 @@ final class EndingRecognizer: SpeechRecognizing {
         }
     }
     func stop() {}
+}
+
+/// Device case 2026-12-15: "Hi, how are you" heard by Korean and English transcribers at once.
+@Suite struct LanguageChooserTests {
+    @Test func englishWinsForEnglishSpeech() {
+        let korean = LanguageChooser.score(text: "하이 하와유", confidence: 0.45, language: .korean)
+        let english = LanguageChooser.score(text: "Hi, how are you", confidence: 0.9, language: .english)
+        #expect(english > korean)
+    }
+
+    @Test func koreanWinsForKoreanSpeech() {
+        let korean = LanguageChooser.score(text: "안녕하세요 반갑습니다", confidence: 0.9, language: .korean)
+        let english = LanguageChooser.score(text: "On your house say oh", confidence: 0.35, language: .english)
+        #expect(korean > english)
+    }
+
+    @Test func chooserReportsTheBetterTrack() {
+        let chooser = LanguageChooser(languages: [.korean, .english])
+        _ = chooser.update(0, text: "하이 하와유", isFinal: true, confidence: 0.4)
+        let best = chooser.update(1, text: "Hi, how are you", isFinal: true, confidence: 0.92)
+        #expect(best?.language == .english)
+        #expect(best?.finalized == "Hi, how are you")
+    }
 }
 

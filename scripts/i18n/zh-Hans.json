@@ -332,9 +332,9 @@
   "player.position": "播放位置",
   "player.noAudio": "此录音没有音频",
   "action.less": "收起",
-  "language.autoTarget %@": "%@（自动）",
   "recording.noTranslation": "不翻译",
-  "recording.auto %@": "自动・%@"
+  "recording.auto %@": "自动・%@",
+  "translate.alreadyInTarget %@": "输入的文字已经是%1$@。用其他语言输入就会翻译成%1$@。"
  },
  "infoPlist": {
   "CFBundleDisplayName": "Zero翻译",

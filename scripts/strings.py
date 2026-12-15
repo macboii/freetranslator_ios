@@ -25,7 +25,7 @@ S = {
  "action.less": ("접기", "Less"),
  "language.auto": ("자동 감지", "Detect language"),
  "language.detected %@": ("%@ (감지됨)", "%@ (detected)"),
- "language.autoTarget %@": ("%@ (자동)", "%@ (auto)"),
+ "translate.alreadyInTarget %@": ("입력한 글이 이미 %1$@예요. 다른 언어로 입력하면 %1$@로 번역돼요.", "This is already in %1$@. Type in another language to translate it into %1$@."),
  "translate.input.placeholder": ("번역할 내용을 입력하세요", "Enter text"),
  "translate.copied": ("복사했어요", "Copied"),
  "translate.downloading": ("언어를 받고 있어요…", "Downloading language…"),

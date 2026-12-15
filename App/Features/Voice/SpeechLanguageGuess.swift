@@ -25,7 +25,7 @@ enum SpeechLanguageGuess {
     static func dominantScript(_ text: String) -> Script? {
         var counts: [Script: Int] = [:]
         for scalar in text.unicodeScalars where CharacterSet.letters.contains(scalar) {
-            counts[script(of: scalar), default: 0] += 1
+            counts[script(ofScalar: scalar), default: 0] += 1
         }
         let total = counts.values.reduce(0, +)
         guard total >= 6, let (top, count) = counts.max(by: { $0.value < $1.value }),
@@ -33,7 +33,7 @@ enum SpeechLanguageGuess {
         return top
     }
 
-    private static func script(of scalar: Unicode.Scalar) -> Script {
+    static func script(ofScalar scalar: Unicode.Scalar) -> Script {
         switch scalar.value {
         case 0x41...0x24F: .latin
         case 0xAC00...0xD7AF, 0x1100...0x11FF, 0x3130...0x318F: .hangul

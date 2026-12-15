@@ -29,7 +29,14 @@ struct ResultSection: View {
         VStack(spacing: Spacing.s) {
             switch model.phase {
             case .idle:
-                EmptyView()
+                if model.alreadyInTarget {
+                    Label("translate.alreadyInTarget \(model.target.displayName)", systemImage: "info.circle")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .card()
+                        .accessibilityIdentifier("result.alreadyInTarget")
+                }
             case .translating where model.result == nil:
                 placeholderCard
             case .needsDownload(let engine):

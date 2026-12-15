@@ -78,6 +78,21 @@ final class FallbackSpeechRecognizer: SpeechRecognizing {
         }
     }
 
+    /// Several languages at once only on the newer recognizer, and only when all are installed;
+    /// otherwise the usual single-language choice for the first one.
+    func start(languages: [Language]) async throws -> AsyncThrowingStream<Transcript, Error> {
+        guard let first = languages.first else { throw SpeechRecognitionError.unsupported }
+        guard languages.count > 1, choice != .legacy, !demoted.contains(first.code) else {
+            return try await start(language: first)
+        }
+        for language in languages where await primary.availability(for: language) != .ready {
+            return try await start(language: first)
+        }
+        active = primary
+        lastUsed = String(describing: type(of: primary))
+        return try await primary.start(languages: languages)
+    }
+
     func stop() {
         active?.stop()
     }
