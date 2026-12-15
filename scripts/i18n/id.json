@@ -342,6 +342,7 @@
   "recording.pass.transcribing": "Merapikan transkrip dari seluruh rekaman",
   "recording.pass.correcting": "AI sedang memperbaiki kesalahan transkrip",
   "recording.pass.translating": "Menerjemahkan",
+  "recording.pass.reviewing": "AI sedang menyempurnakan terjemahan",
   "recording.pass.failed": "Transkrip tidak bisa dirapikan. Yang terlihat adalah transkrip langsung. Coba ••• > Transkripsi ulang.",
   "recording.pass.live": "Transkrip langsung (perkiraan)",
   "recording.retranscribe": "Transkripsi ulang",

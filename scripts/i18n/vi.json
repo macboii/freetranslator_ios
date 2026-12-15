@@ -342,6 +342,7 @@
   "recording.pass.transcribing": "Đang tinh chỉnh bản ghi từ toàn bộ bản ghi âm",
   "recording.pass.correcting": "AI đang sửa lỗi nhận dạng",
   "recording.pass.translating": "Đang dịch",
+  "recording.pass.reviewing": "AI đang trau chuốt bản dịch",
   "recording.pass.failed": "Không tinh chỉnh được bản ghi. Bạn đang xem bản ghi trực tiếp. Thử ••• > Chép lại.",
   "recording.pass.live": "Bản ghi trực tiếp (gần đúng)",
   "recording.retranscribe": "Chép lại",

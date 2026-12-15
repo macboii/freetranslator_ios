@@ -173,6 +173,13 @@ struct RecordingsView: View {
             : (detects ? Preferences.partner(of: source) : nil)
         let dictation = environment.makeDictation(ending: .manual)
         if detects { dictation.autoLanguageCandidates = Self.candidates(source: source, translate: translate) }
+        // Auto detect hears the spoken language and the translation language at once, so speech mixing
+        // them (Korean with English) is written in each language. Same limits as voice input.
+        let roomy = ProcessInfo.processInfo.physicalMemory >= 5 * 1_073_741_824
+        if detects, roomy, !environment.budget.isThrottled {
+            let other = target.flatMap { $0 != source ? $0 : nil } ?? Preferences.partner(of: source)
+            dictation.simultaneousLanguages = [source, other]
+        }
         let model = RecordingSessionModel(source: source, target: target, dictation: dictation,
                                           registry: environment.registry, store: environment.recordings,
                                           detectsLanguage: detects)
@@ -210,6 +217,7 @@ struct RecordingDetailView: View {
     @State private var addingLanguage = false
     @State private var shownLanguage: String?
     @State private var download: RecordingTranslator.NeedsDownload?
+    @State private var popup: WordLookupModel?
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -339,6 +347,8 @@ struct RecordingDetailView: View {
             Label("recording.pass.correcting", systemImage: "sparkles").foregroundStyle(.secondary)
         case .translating?:
             Label("recording.pass.translating", systemImage: "character.bubble").foregroundStyle(.secondary)
+        case .reviewing?:
+            Label("recording.pass.reviewing", systemImage: "sparkles").foregroundStyle(.secondary)
         case .failed?:
             Label("recording.pass.failed", systemImage: "exclamationmark.triangle").foregroundStyle(.secondary)
         case nil:
@@ -377,11 +387,18 @@ struct RecordingDetailView: View {
             }
             Section("recording.transcript") {
                 ForEach(item.segments) { segment in
-                    Button { play(from: segment) } label: {
-                        SegmentRow(segment: segment, showsTranslation: currentLanguage != nil,
-                                   translation: currentLanguage.map { segment.translation(in: $0, primary: item.targetLanguage) })
-                    }
-                    .buttonStyle(.plain)
+                    // A tap on a word opens the dictionary; anywhere else plays from this sentence.
+                    SegmentRow(segment: segment, showsTranslation: currentLanguage != nil,
+                               translation: currentLanguage.map { segment.translation(in: $0, primary: item.targetLanguage) },
+                               wordLinks: true)
+                        .contentShape(Rectangle())
+                        .onTapGesture { play(from: segment) }
+                        .accessibilityAddTraits(.isButton)
+                        .environment(\.openURL, OpenURLAction { url in
+                            guard let word = DocumentWordLinks.word(from: url) else { return .systemAction }
+                            openDictionary(word, in: segment)
+                            return .handled
+                        })
                     .id(segment.id)
                     .listRowBackground(player?.currentSegmentID == segment.id && (player?.currentTime ?? 0) > 0
                                        ? Color.accentColor.opacity(0.15) : nil)
@@ -456,6 +473,7 @@ struct RecordingDetailView: View {
                 }
             }
         }
+        .sheet(item: $popup) { WordPopupSheet(model: $0) }
         .sheet(isPresented: $addingLanguage) {
             LanguagePickerView(side: .target, custom: .init(source: Language(item.sourceLanguage),
                                                              target: Language(currentLanguage ?? item.targetLanguage)) { chosen in
@@ -547,6 +565,13 @@ struct RecordingDetailView: View {
                 if summaryFailed { Text("refine.failed").font(.footnote).foregroundStyle(.secondary) }
             }
         }
+    }
+
+    /// The word's language is the sentence's own (mixed recordings); meanings follow the usual rules.
+    private func openDictionary(_ word: String, in segment: RecordingSegment) {
+        let languages = (source: Optional(Language(segment.language ?? item.sourceLanguage)),
+                         target: Language(currentLanguage ?? item.targetLanguage))
+        popup = WordLookupModel(term: word, registry: environment.registry, vocabulary: environment.vocabulary) { languages }
     }
 
     private func play(from segment: RecordingSegment) {

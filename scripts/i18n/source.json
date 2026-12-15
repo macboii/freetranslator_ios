@@ -844,6 +844,10 @@
    "ko": "실시간 받아쓰기(대략)",
    "en": "Live transcript (approximate)"
   },
+  "recording.pass.reviewing": {
+   "ko": "AI가 번역을 다듬고 있어요",
+   "en": "AI is polishing the translation"
+  },
   "recording.pass.transcribing": {
    "ko": "녹음 전체로 받아쓰기를 정리하고 있어요",
    "en": "Refining the transcript from the whole recording"

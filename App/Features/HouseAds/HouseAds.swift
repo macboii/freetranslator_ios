@@ -15,7 +15,10 @@ struct HouseAd: Decodable, Identifiable, Equatable {
 
     func localized(_ table: [String: String]) -> String {
         let code = Locale.current.language.languageCode?.identifier ?? "en"
-        return table[code] ?? table["en"] ?? table.values.first ?? ""
+        // "zh-Hant" / "zh-Hans" before plain "zh".
+        let script = Locale.current.language.script?.identifier
+        let full = script.map { "\(code)-\($0)" }
+        return full.flatMap { table[$0] } ?? table[code] ?? table["en"] ?? table.values.first ?? ""
     }
 }
 

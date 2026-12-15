@@ -299,6 +299,7 @@ S = {
  "recording.pass.transcribing": ("녹음 전체로 받아쓰기를 정리하고 있어요", "Refining the transcript from the whole recording"),
  "recording.pass.correcting": ("AI가 받아쓰기 오류를 고치고 있어요", "AI is fixing transcription errors"),
  "recording.pass.translating": ("번역하고 있어요", "Translating"),
+ "recording.pass.reviewing": ("AI가 번역을 다듬고 있어요", "AI is polishing the translation"),
  "recording.pass.failed": ("받아쓰기 정리를 못 했어요. 지금 보이는 자막은 실시간 받아쓰기예요. ••• > 다시 받아쓰기로 다시 할 수 있어요.", "Couldn’t refine the transcript. What you see is the live transcript. Try ••• > Transcribe Again."),
  "recording.pass.live": ("실시간 받아쓰기(대략)", "Live transcript (approximate)"),
  "recording.retranscribe": ("다시 받아쓰기", "Transcribe Again"),

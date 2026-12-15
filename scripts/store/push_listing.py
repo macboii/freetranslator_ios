@@ -68,8 +68,8 @@ else:
 print("review details")
 
 call("PATCH", f"/v1/appInfos/{info['id']}", {"data": {"type": "appInfos", "id": info["id"], "relationships": {
-    "primaryCategory": {"data": {"type": "appCategories", "id": "UTILITIES"}},
-    "secondaryCategory": {"data": {"type": "appCategories", "id": "TRAVEL"}}}}})
+    "primaryCategory": {"data": {"type": "appCategories", "id": "PRODUCTIVITY"}},
+    "secondaryCategory": {"data": {"type": "appCategories", "id": "REFERENCE"}}}}})
 print("categories")
 
 call("PATCH", f"/v1/apps/{APP}", {"data": {"type": "apps", "id": APP, "attributes": {"contentRightsDeclaration": "DOES_NOT_USE_THIRD_PARTY_CONTENT"}}})

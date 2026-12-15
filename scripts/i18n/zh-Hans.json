@@ -342,6 +342,7 @@
   "recording.pass.transcribing": "正在用整段录音整理文字稿",
   "recording.pass.correcting": "AI 正在修正识别错误",
   "recording.pass.translating": "正在翻译",
+  "recording.pass.reviewing": "AI 正在润色译文",
   "recording.pass.failed": "无法整理文字稿。当前显示的是实时文字稿，可用 ••• > 重新转写 再试一次。",
   "recording.pass.live": "实时文字稿（大致）",
   "recording.retranscribe": "重新转写",

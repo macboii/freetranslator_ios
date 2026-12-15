@@ -180,6 +180,14 @@ import FTCore
         #expect(!TranscriptCorrector.isPlausible(original: "the budget is tight", corrected: "we will hire two people"))
     }
 
+    /// AI-reviewed translations keep the writing system and roughly the length of the machine one.
+    @Test func implausibleTranslationReviewsAreDropped() {
+        #expect(TranslationReviewer.isPlausible(translation: "회의 시작합니다", revised: "회의를 시작하겠습니다."))
+        #expect(!TranslationReviewer.isPlausible(translation: "회의를 시작합니다", revised: "We start the meeting."))
+        #expect(!TranslationReviewer.isPlausible(translation: "예산", revised: "예산과 일정, 인력 계획을 모두 논의했습니다."))
+        #expect(!TranslationReviewer.isPlausible(translation: "예산", revised: ""))
+    }
+
     @Test func titlesLeftMidCompositionFallBackToTheDefault() {
         #expect(RecordingSessionView.usableTitle("ㄴ") == nil)
         #expect(RecordingSessionView.usableTitle("  ") == nil)

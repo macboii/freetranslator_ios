@@ -342,6 +342,7 @@
   "recording.pass.transcribing": "正在用整段錄音整理逐字稿",
   "recording.pass.correcting": "AI 正在修正辨識錯誤",
   "recording.pass.translating": "正在翻譯",
+  "recording.pass.reviewing": "AI 正在潤飾譯文",
   "recording.pass.failed": "無法整理逐字稿。目前顯示的是即時逐字稿，可用 ••• > 重新聽寫 再試一次。",
   "recording.pass.live": "即時逐字稿（概略）",
   "recording.retranscribe": "重新聽寫",

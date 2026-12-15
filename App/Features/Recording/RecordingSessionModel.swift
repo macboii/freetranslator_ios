@@ -187,6 +187,8 @@ final class RecordingSessionModel {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .milliseconds(250))
                 if let recorder { elapsed = recorder.currentTime }
+                // A hot device goes back to one language; it takes effect when listening restarts.
+                if isMixed, budget().isThrottled { dictation.simultaneousLanguages = [] }
                 followLanguageSwitch()
                 splitOnPause()
                 persist(force: false)
@@ -261,7 +263,8 @@ final class RecordingSessionModel {
     /// The recognizer switched to the language actually spoken: new sentences use it, and the
     /// translation goes to the user's language (or its partner when that is what is spoken).
     private func followLanguageSwitch() {
-        guard let heard = dictation.language, heard != source else { return }
+        // Listening in two languages at once: sentences carry their own language, the recording keeps its pair.
+        guard !isMixed, let heard = dictation.language, heard != source else { return }
         source = heard
         usedWords = 0
         lastHeard = ""
@@ -310,19 +313,33 @@ final class RecordingSessionModel {
         text.split(whereSeparator: \.isWhitespace).dropFirst(count).joined(separator: " ")
     }
 
+    /// True while two languages are heard at once (mixed-language speech).
+    private var isMixed: Bool { dictation.simultaneousLanguages.count > 1 }
+
+    /// The language a sentence was spoken in: with two languages heard at once, the one whose
+    /// script it is written in (Korean in Hangul, English in Latin letters).
+    private func language(of text: String) -> Language {
+        guard isMixed, let written = SpeechLanguageGuess.dominantScript(text) ?? SpeechLanguageGuess.script(ofText: text),
+              let match = dictation.simultaneousLanguages.first(where: { SpeechLanguageGuess.script(of: $0) == written })
+        else { return source }
+        return match
+    }
+
     private func append(_ text: String) {
-        let segment = RecordingSegment(start: segmentStart, original: text)
+        let spoken = language(of: text)
+        let segment = RecordingSegment(start: segmentStart, original: text, language: isMixed ? spoken.code : nil)
         segments.append(segment)
         persist(force: true)
         // Live translation under each sentence (user request 2026-12-15). It is a draft: the second
-        // pass replaces the sentences and translates the corrected text again.
-        guard let target else { return }
-        let spoken = source
-        Task { await translate(segment.id, text: text, from: spoken, to: target) }
+        // pass replaces the sentences and translates the corrected text again. A hot device skips it.
+        guard let target, budget().translateRecordingLive else { return }
+        // A sentence already in the translation language goes into the recording's main language.
+        let to = spoken == target ? (spoken == source ? Preferences.partner(of: spoken) : source) : target
+        Task { await translate(segment.id, text: text, from: spoken, to: to) }
     }
 
     private func translate(_ id: UUID, text: String, from spoken: Language, to target: Language) async {
-        let pair = LanguagePair(source: spoken, target: spoken == target ? Preferences.partner(of: target) : target)
+        let pair = LanguagePair(source: spoken, target: target)
         guard !pair.isIdentity else { return }
         // Installed engines only: a download prompt must never interrupt a recording.
         let plan = router.route(pair, statuses: await registry.statuses(for: pair), context: .conversation)

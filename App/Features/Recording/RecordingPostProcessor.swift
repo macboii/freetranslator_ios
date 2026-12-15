@@ -4,7 +4,7 @@ import UIKit
 import FTCore
 
 /// After a recording ends: transcribe the whole file again → AI-correct (where available) →
-/// translate → (summary on the detail screen). Live captions stay if any step cannot run, and
+/// translate → AI-review the translations (where available) → (summary on the detail screen). Live captions stay if any step cannot run, and
 /// "Transcribe again" can redo it, also in another language (user decision 2026-12-15).
 @MainActor
 @Observable
@@ -14,6 +14,7 @@ final class RecordingPostProcessor {
         case transcribing(Double)
         case correcting
         case translating
+        case reviewing
         case failed
     }
 
@@ -131,7 +132,45 @@ final class RecordingPostProcessor {
         phases[id] = .translating
         // Every language version, not only the main one.
         await RecordingTranslator.translateRemaining(item, registry: environment.registry, context: store.context)
+        guard !Task.isCancelled else { return }
+        if environment.preferences.recordingAICorrection, !environment.budget.isThrottled {
+            phases[id] = .reviewing
+            await reviewTranslations(of: item, main: Language(main))
+            try? store.context.save()
+        }
         phases[id] = nil
+    }
+
+    /// Polishes every language version, one spoken language at a time so each model call sees a
+    /// single source language. Sentences edited meanwhile (translation gone or changed) are skipped.
+    private func reviewTranslations(of item: RecordingItem, main: Language) async {
+        let primary = item.targetLanguage
+        for code in item.translationLanguages {
+            let target = Language(code)
+            let bySource = Dictionary(grouping: item.segments.indices) { index in
+                item.segments[index].language.map(Language.init) ?? main
+            }
+            for (source, indices) in bySource where source != target {
+                guard TranslationReviewer.canReview(from: source, to: target) else { continue }
+                let rows = indices.compactMap { index -> (id: UUID, pair: TranslationReviewer.Pair)? in
+                    let segment = item.segments[index]
+                    guard let translation = segment.translation(in: code, primary: primary) else { return nil }
+                    return (segment.id, .init(source: segment.original, translation: translation))
+                }
+                let revisions = await TranslationReviewer.review(rows.map(\.pair), from: source, to: target)
+                guard !Task.isCancelled else { return }
+                guard !revisions.isEmpty else { continue }
+                var segments = item.segments
+                for (position, text) in revisions where rows.indices.contains(position) {
+                    let row = rows[position]
+                    guard let index = segments.firstIndex(where: { $0.id == row.id }),
+                          segments[index].original == row.pair.source,
+                          segments[index].translation(in: code, primary: primary) == row.pair.translation else { continue }
+                    segments[index].setTranslation(text, in: code, primary: primary)
+                }
+                item.segments = segments
+            }
+        }
     }
 
     private static let log = Logger(subsystem: "com.appscape.translator", category: "recording")

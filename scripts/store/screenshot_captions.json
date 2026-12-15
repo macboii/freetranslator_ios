@@ -1,0 +1,912 @@
+{
+ "ko": [
+  {
+   "title": "100% 무료 오프라인 AI 번역",
+   "sub": "로그인 없이, 기기 안에서 바로 번역"
+  },
+  {
+   "title": "녹음하면 받아쓰고 번역까지",
+   "sub": "강의·회의를 문장마다 실시간 번역"
+  },
+  {
+   "title": "단어를 누르면 바로 사전",
+   "sub": "녹음 속 단어 뜻을 그 자리에서"
+  },
+  {
+   "title": "메뉴판도 비추면 번역",
+   "sub": "카메라로 비추고 원하는 곳을 탭하세요"
+  },
+  {
+   "title": "나만의 단어장으로 복습",
+   "sub": "저장한 단어를 카드로 익혀요"
+  },
+  {
+   "title": "인터넷 없이도 매끄럽게",
+   "sub": "번역 기록은 이 기기에만 저장돼요"
+  }
+ ],
+ "en": [
+  {
+   "title": "100% free offline AI translator",
+   "sub": "No sign-up. Runs right on your iPhone."
+  },
+  {
+   "title": "Record, transcribe, translate",
+   "sub": "Lectures and meetings, line by line"
+  },
+  {
+   "title": "Tap any word for its meaning",
+   "sub": "Look up words right inside your recordings"
+  },
+  {
+   "title": "Point. Tap. Translated.",
+   "sub": "Menus and signs through your camera"
+  },
+  {
+   "title": "Build your own vocabulary",
+   "sub": "Review saved words with flashcards"
+  },
+  {
+   "title": "Smooth, even offline",
+   "sub": "Your history stays on this device"
+  }
+ ],
+ "ar": [
+  {
+   "title": "مترجم AI مجاني 100%",
+   "sub": "بلا إنترنت ولا تسجيل، مباشرة على iPhone"
+  },
+  {
+   "title": "سجّل، دوّن، ترجم",
+   "sub": "محاضرات واجتماعات، جملة بجملة"
+  },
+  {
+   "title": "المس أي كلمة لترى معناها",
+   "sub": "ابحث عن الكلمات داخل تسجيلاتك مباشرة"
+  },
+  {
+   "title": "وجّه الكاميرا، المس، تُرجم",
+   "sub": "القوائم واللافتات عبر الكاميرا"
+  },
+  {
+   "title": "قاموسك الخاص للمراجعة",
+   "sub": "راجع كلماتك المحفوظة بالبطاقات"
+  },
+  {
+   "title": "سلاسة حتى بدون إنترنت",
+   "sub": "سجلّك يبقى على هذا الجهاز فقط"
+  }
+ ],
+ "de": [
+  {
+   "title": "100 % kostenlose Offline-KI",
+   "sub": "Ohne Konto. Läuft direkt auf deinem iPhone."
+  },
+  {
+   "title": "Aufnehmen & übersetzen",
+   "sub": "Vorlesungen und Meetings, Satz für Satz"
+  },
+  {
+   "title": "Wörter antippen & verstehen",
+   "sub": "Wörter direkt in deinen Aufnahmen nachschlagen"
+  },
+  {
+   "title": "Zeigen. Tippen. Übersetzt.",
+   "sub": "Speisekarten und Schilder per Kamera"
+  },
+  {
+   "title": "Dein eigener Wortschatz",
+   "sub": "Gespeicherte Wörter mit Karteikarten lernen"
+  },
+  {
+   "title": "Flüssig, auch offline",
+   "sub": "Dein Verlauf bleibt auf diesem Gerät"
+  }
+ ],
+ "es-MX": [
+  {
+   "title": "Traductor IA 100 % gratis",
+   "sub": "Sin registro. Funciona en tu iPhone."
+  },
+  {
+   "title": "Graba, transcribe y traduce",
+   "sub": "Clases y juntas, frase por frase"
+  },
+  {
+   "title": "Significados con un toque",
+   "sub": "Busca palabras dentro de tus grabaciones"
+  },
+  {
+   "title": "Apunta. Toca. Traducido.",
+   "sub": "Menús y letreros con tu cámara"
+  },
+  {
+   "title": "Tu propio vocabulario",
+   "sub": "Repasa tus palabras con tarjetas"
+  },
+  {
+   "title": "Fluido, incluso sin conexión",
+   "sub": "Tu historial se queda en este dispositivo"
+  }
+ ],
+ "es": [
+  {
+   "title": "Traductor IA 100 % gratis",
+   "sub": "Sin registro. Funciona en tu iPhone."
+  },
+  {
+   "title": "Graba, transcribe y traduce",
+   "sub": "Clases y reuniones, frase a frase"
+  },
+  {
+   "title": "Significados con un toque",
+   "sub": "Busca palabras dentro de tus grabaciones"
+  },
+  {
+   "title": "Apunta. Toca. Traducido.",
+   "sub": "Menús y carteles con tu cámara"
+  },
+  {
+   "title": "Tu propio vocabulario",
+   "sub": "Repasa tus palabras con tarjetas"
+  },
+  {
+   "title": "Fluido, incluso sin conexión",
+   "sub": "Tu historial se queda en este dispositivo"
+  }
+ ],
+ "fr": [
+  {
+   "title": "Traducteur IA 100 % gratuit",
+   "sub": "Sans compte. Directement sur votre iPhone."
+  },
+  {
+   "title": "Enregistrez et traduisez",
+   "sub": "Cours et réunions, phrase par phrase"
+  },
+  {
+   "title": "Touchez un mot, comprenez-le",
+   "sub": "Le sens des mots, dans vos enregistrements"
+  },
+  {
+   "title": "Visez. Touchez. Traduit.",
+   "sub": "Menus et panneaux via l'appareil photo"
+  },
+  {
+   "title": "Votre propre vocabulaire",
+   "sub": "Révisez vos mots avec des cartes mémoire"
+  },
+  {
+   "title": "Fluide, même hors ligne",
+   "sub": "Votre historique reste sur cet appareil"
+  }
+ ],
+ "hi": [
+  {
+   "title": "100% मुफ़्त ऑफ़लाइन AI अनुवाद",
+   "sub": "साइन-अप नहीं, सीधे आपके iPhone पर"
+  },
+  {
+   "title": "रिकॉर्ड, लिखें और अनुवाद",
+   "sub": "लेक्चर और मीटिंग, हर वाक्य का अनुवाद"
+  },
+  {
+   "title": "शब्द टैप करें, अर्थ पाएं",
+   "sub": "रिकॉर्डिंग में ही शब्दों का अर्थ देखें"
+  },
+  {
+   "title": "कैमरा दिखाएं, टैप करें",
+   "sub": "मेन्यू और साइनबोर्ड कैमरे से पढ़ें"
+  },
+  {
+   "title": "अपनी शब्दावली बनाएं",
+   "sub": "सेव किए शब्द फ़्लैशकार्ड से दोहराएं"
+  },
+  {
+   "title": "इंटरनेट के बिना भी सहज",
+   "sub": "आपकी हिस्ट्री सिर्फ़ इसी डिवाइस पर रहती है"
+  }
+ ],
+ "id": [
+  {
+   "title": "Penerjemah AI 100% gratis",
+   "sub": "Tanpa daftar. Langsung di iPhone Anda."
+  },
+  {
+   "title": "Rekam, tulis, terjemahkan",
+   "sub": "Kuliah dan rapat, kalimat demi kalimat"
+  },
+  {
+   "title": "Ketuk kata, lihat artinya",
+   "sub": "Cari arti kata langsung di rekaman Anda"
+  },
+  {
+   "title": "Arahkan, ketuk, terjemahkan",
+   "sub": "Menu dan papan tanda lewat kamera"
+  },
+  {
+   "title": "Kosakata milik Anda sendiri",
+   "sub": "Ulangi kata tersimpan dengan kartu hafalan"
+  },
+  {
+   "title": "Lancar, bahkan offline",
+   "sub": "Riwayat Anda hanya tersimpan di perangkat ini"
+  }
+ ],
+ "it": [
+  {
+   "title": "Traduttore IA 100% gratis",
+   "sub": "Senza account. Direttamente sul tuo iPhone."
+  },
+  {
+   "title": "Registra, trascrivi, traduci",
+   "sub": "Lezioni e riunioni, frase per frase"
+  },
+  {
+   "title": "Tocca una parola e capisci",
+   "sub": "Cerca le parole dentro le tue registrazioni"
+  },
+  {
+   "title": "Inquadra. Tocca. Tradotto.",
+   "sub": "Menu e cartelli con la fotocamera"
+  },
+  {
+   "title": "Il tuo vocabolario personale",
+   "sub": "Ripassa le parole salvate con le flashcard"
+  },
+  {
+   "title": "Fluido, anche offline",
+   "sub": "La cronologia resta su questo dispositivo"
+  }
+ ],
+ "ja": [
+  {
+   "title": "100%無料のオフラインAI翻訳",
+   "sub": "ログイン不要。iPhoneの中ですぐ翻訳"
+  },
+  {
+   "title": "録音して、文字起こしから翻訳まで",
+   "sub": "講義や会議を一文ずつリアルタイム翻訳"
+  },
+  {
+   "title": "単語をタップしてすぐ辞書",
+   "sub": "録音の中の単語をその場で調べられる"
+  },
+  {
+   "title": "メニューもかざして翻訳",
+   "sub": "カメラをかざして、訳したい所をタップ"
+  },
+  {
+   "title": "自分だけの単語帳で復習",
+   "sub": "保存した単語をカードで覚えよう"
+  },
+  {
+   "title": "ネットなしでもサクサク",
+   "sub": "翻訳履歴はこの端末だけに保存"
+  }
+ ],
+ "nl": [
+  {
+   "title": "100% gratis AI-vertaler",
+   "sub": "Geen account. Werkt direct op je iPhone."
+  },
+  {
+   "title": "Opnemen en meteen vertalen",
+   "sub": "Colleges en vergaderingen, zin voor zin"
+  },
+  {
+   "title": "Tik op een woord voor uitleg",
+   "sub": "Zoek woorden op in je eigen opnames"
+  },
+  {
+   "title": "Richten. Tikken. Vertaald.",
+   "sub": "Menukaarten en borden via je camera"
+  },
+  {
+   "title": "Je eigen woordenlijst",
+   "sub": "Herhaal opgeslagen woorden met flashcards"
+  },
+  {
+   "title": "Soepel, ook offline",
+   "sub": "Je geschiedenis blijft op dit apparaat"
+  }
+ ],
+ "pl": [
+  {
+   "title": "W 100% darmowy tłumacz AI",
+   "sub": "Bez rejestracji. Prosto na iPhone."
+  },
+  {
+   "title": "Nagraj, zapisz, przetłumacz",
+   "sub": "Wykłady i spotkania, zdanie po zdaniu"
+  },
+  {
+   "title": "Znaczenie jednym dotknięciem",
+   "sub": "Sprawdzaj słowa w swoich nagraniach"
+  },
+  {
+   "title": "Celuj. Dotknij. Gotowe.",
+   "sub": "Menu i szyldy przez aparat"
+  },
+  {
+   "title": "Twój własny słowniczek",
+   "sub": "Powtarzaj zapisane słowa na fiszkach"
+  },
+  {
+   "title": "Płynnie, nawet offline",
+   "sub": "Historia zostaje tylko na tym urządzeniu"
+  }
+ ],
+ "pt-BR": [
+  {
+   "title": "Tradutor IA 100% grátis",
+   "sub": "Sem cadastro. Direto no seu iPhone."
+  },
+  {
+   "title": "Grave, transcreva e traduza",
+   "sub": "Aulas e reuniões, frase por frase"
+  },
+  {
+   "title": "Toque na palavra e entenda",
+   "sub": "Consulte palavras dentro das suas gravações"
+  },
+  {
+   "title": "Aponte. Toque. Traduzido.",
+   "sub": "Cardápios e placas pela câmera"
+  },
+  {
+   "title": "Seu próprio vocabulário",
+   "sub": "Revise palavras salvas com flashcards"
+  },
+  {
+   "title": "Fluido, mesmo offline",
+   "sub": "Seu histórico fica só neste aparelho"
+  }
+ ],
+ "pt-PT": [
+  {
+   "title": "Tradutor IA 100% gratuito",
+   "sub": "Sem registo. Diretamente no seu iPhone."
+  },
+  {
+   "title": "Grave, transcreva e traduza",
+   "sub": "Aulas e reuniões, frase a frase"
+  },
+  {
+   "title": "Toque na palavra e perceba",
+   "sub": "Consulte palavras nas suas gravações"
+  },
+  {
+   "title": "Aponte. Toque. Traduzido.",
+   "sub": "Ementas e placas através da câmara"
+  },
+  {
+   "title": "O seu próprio vocabulário",
+   "sub": "Reveja as palavras guardadas com cartões"
+  },
+  {
+   "title": "Fluido, mesmo offline",
+   "sub": "O histórico fica apenas neste aparelho"
+  }
+ ],
+ "ru": [
+  {
+   "title": "100% бесплатный ИИ-переводчик",
+   "sub": "Без регистрации. Прямо на вашем iPhone."
+  },
+  {
+   "title": "Запись, текст и перевод",
+   "sub": "Лекции и встречи — фраза за фразой"
+  },
+  {
+   "title": "Словарь в одно касание",
+   "sub": "Смотрите значения слов прямо в записях"
+  },
+  {
+   "title": "Наведите. Нажмите. Готово.",
+   "sub": "Меню и вывески через камеру"
+  },
+  {
+   "title": "Свой личный словарик",
+   "sub": "Повторяйте сохранённые слова по карточкам"
+  },
+  {
+   "title": "Плавно даже без интернета",
+   "sub": "История хранится только на этом устройстве"
+  }
+ ],
+ "th": [
+  {
+   "title": "แปลภาษา AI ออฟไลน์ ฟรี 100%",
+   "sub": "ไม่ต้องล็อกอิน แปลได้ใน iPhone ทันที"
+  },
+  {
+   "title": "อัดเสียง ถอดความ แล้วแปล",
+   "sub": "แปลเลกเชอร์และประชุมทีละประโยคแบบเรียลไทม์"
+  },
+  {
+   "title": "แตะคำไหนก็เปิดพจนานุกรม",
+   "sub": "ดูความหมายคำในไฟล์เสียงได้ทันที"
+  },
+  {
+   "title": "ส่องเมนูก็แปลได้",
+   "sub": "ส่องกล้องแล้วแตะตรงที่อยากแปล"
+  },
+  {
+   "title": "ทบทวนด้วยสมุดคำศัพท์ของคุณ",
+   "sub": "ฝึกจำคำที่บันทึกไว้ด้วยแฟลชการ์ด"
+  },
+  {
+   "title": "ลื่นไหลแม้ไม่มีเน็ต",
+   "sub": "ประวัติการแปลเก็บไว้ในเครื่องนี้เท่านั้น"
+  }
+ ],
+ "tr": [
+  {
+   "title": "%100 ücretsiz çevrimdışı AI",
+   "sub": "Üyelik yok. Doğrudan iPhone'unuzda çalışır."
+  },
+  {
+   "title": "Kaydet, yazıya dök, çevir",
+   "sub": "Dersler ve toplantılar, cümle cümle"
+  },
+  {
+   "title": "Dokunun, anlamını görün",
+   "sub": "Kayıtlarınızdaki kelimelere anında bakın"
+  },
+  {
+   "title": "Tutun. Dokunun. Çevrildi.",
+   "sub": "Menüler ve tabelalar kamerayla"
+  },
+  {
+   "title": "Kendi kelime defteriniz",
+   "sub": "Kaydettiğiniz kelimeleri kartlarla tekrarlayın"
+  },
+  {
+   "title": "Çevrimdışı bile akıcı",
+   "sub": "Geçmişiniz yalnızca bu cihazda kalır"
+  }
+ ],
+ "uk": [
+  {
+   "title": "100% безкоштовний ШІ офлайн",
+   "sub": "Без реєстрації. Просто на вашому iPhone."
+  },
+  {
+   "title": "Запис, текст і переклад",
+   "sub": "Лекції та зустрічі — фраза за фразою"
+  },
+  {
+   "title": "Словник в один дотик",
+   "sub": "Значення слів просто у ваших записах"
+  },
+  {
+   "title": "Наведіть. Торкніться. Готово.",
+   "sub": "Меню та вивіски через камеру"
+  },
+  {
+   "title": "Власний список слів",
+   "sub": "Повторюйте збережені слова з картками"
+  },
+  {
+   "title": "Плавно навіть без інтернету",
+   "sub": "Історія зберігається лише на цьому пристрої"
+  }
+ ],
+ "vi": [
+  {
+   "title": "Dịch AI miễn phí 100%",
+   "sub": "Không cần đăng nhập. Dịch ngay trên iPhone."
+  },
+  {
+   "title": "Ghi âm, chép lời và dịch",
+   "sub": "Bài giảng, cuộc họp dịch từng câu"
+  },
+  {
+   "title": "Chạm vào từ để tra nghĩa",
+   "sub": "Tra từ ngay trong bản ghi âm của bạn"
+  },
+  {
+   "title": "Soi thực đơn là dịch ngay",
+   "sub": "Hướng camera rồi chạm vào chỗ cần dịch"
+  },
+  {
+   "title": "Ôn tập với sổ từ vựng riêng",
+   "sub": "Ghi nhớ từ đã lưu bằng thẻ học"
+  },
+  {
+   "title": "Mượt mà cả khi không có mạng",
+   "sub": "Lịch sử dịch chỉ lưu trên thiết bị này"
+  }
+ ],
+ "zh-Hans": [
+  {
+   "title": "100% 免费离线 AI 翻译",
+   "sub": "无需登录，在 iPhone 上直接翻译"
+  },
+  {
+   "title": "录音即转写，还能翻译",
+   "sub": "讲座、会议逐句实时翻译"
+  },
+  {
+   "title": "点一下单词，立即查词典",
+   "sub": "录音里的生词，当场就能查"
+  },
+  {
+   "title": "菜单一照就能翻译",
+   "sub": "用相机对准，点按想翻译的地方"
+  },
+  {
+   "title": "专属单词本，随时复习",
+   "sub": "用卡片记住收藏的单词"
+  },
+  {
+   "title": "没有网络也流畅",
+   "sub": "翻译记录只保存在这台设备上"
+  }
+ ],
+ "zh-Hant": [
+  {
+   "title": "100% 免費離線 AI 翻譯",
+   "sub": "無需登入，在 iPhone 上直接翻譯"
+  },
+  {
+   "title": "錄音即轉寫，還能翻譯",
+   "sub": "講座、會議逐句即時翻譯"
+  },
+  {
+   "title": "點一下單字，立即查字典",
+   "sub": "錄音裡的生字，當場就能查"
+  },
+  {
+   "title": "菜單一照就能翻譯",
+   "sub": "用相機對準，點按想翻譯的地方"
+  },
+  {
+   "title": "專屬單字本，隨時複習",
+   "sub": "用卡片記住收藏的單字"
+  },
+  {
+   "title": "沒有網路也流暢",
+   "sub": "翻譯記錄只儲存在這台裝置上"
+  }
+ ],
+ "da": [
+  {
+   "title": "100 % gratis offline-AI",
+   "sub": "Intet login. Kører direkte på din iPhone."
+  },
+  {
+   "title": "Optag, skriv ned, oversæt",
+   "sub": "Forelæsninger og møder, sætning for sætning"
+  },
+  {
+   "title": "Tryk på et ord, se betydning",
+   "sub": "Slå ord op direkte i dine optagelser"
+  },
+  {
+   "title": "Peg. Tryk. Oversat.",
+   "sub": "Menukort og skilte gennem kameraet"
+  },
+  {
+   "title": "Dit eget ordforråd",
+   "sub": "Repetér gemte ord med flashcards"
+  },
+  {
+   "title": "Glat, selv uden internet",
+   "sub": "Din historik bliver på denne enhed"
+  }
+ ],
+ "sv": [
+  {
+   "title": "100 % gratis offline-AI",
+   "sub": "Ingen inloggning. Körs direkt på din iPhone."
+  },
+  {
+   "title": "Spela in, skriv ut, översätt",
+   "sub": "Föreläsningar och möten, mening för mening"
+  },
+  {
+   "title": "Tryck på ord för betydelsen",
+   "sub": "Slå upp ord direkt i dina inspelningar"
+  },
+  {
+   "title": "Rikta. Tryck. Översatt.",
+   "sub": "Menyer och skyltar genom kameran"
+  },
+  {
+   "title": "Ditt eget ordförråd",
+   "sub": "Repetera sparade ord med flashcards"
+  },
+  {
+   "title": "Smidigt, även offline",
+   "sub": "Din historik stannar på den här enheten"
+  }
+ ],
+ "no": [
+  {
+   "title": "100 % gratis offline-AI",
+   "sub": "Ingen innlogging. Kjører rett på iPhone."
+  },
+  {
+   "title": "Ta opp, skriv ned, oversett",
+   "sub": "Forelesninger og møter, setning for setning"
+  },
+  {
+   "title": "Trykk på ord, se betydning",
+   "sub": "Slå opp ord rett i opptakene dine"
+  },
+  {
+   "title": "Pek. Trykk. Oversatt.",
+   "sub": "Menyer og skilt gjennom kameraet"
+  },
+  {
+   "title": "Ditt eget ordforråd",
+   "sub": "Repeter lagrede ord med flashkort"
+  },
+  {
+   "title": "Smidig, selv offline",
+   "sub": "Historikken blir på denne enheten"
+  }
+ ],
+ "fi": [
+  {
+   "title": "100 % ilmainen offline-AI",
+   "sub": "Ei kirjautumista. Toimii suoraan iPhonessa."
+  },
+  {
+   "title": "Nauhoita, litteroi, käännä",
+   "sub": "Luennot ja kokoukset lause kerrallaan"
+  },
+  {
+   "title": "Napauta sanaa, näe merkitys",
+   "sub": "Katso sanojen merkitys suoraan tallenteista"
+  },
+  {
+   "title": "Osoita. Napauta. Käännetty.",
+   "sub": "Ruokalistat ja kyltit kameralla"
+  },
+  {
+   "title": "Oma sanastosi",
+   "sub": "Kertaa tallennetut sanat korteilla"
+  },
+  {
+   "title": "Sujuvaa myös offline",
+   "sub": "Historiasi pysyy tällä laitteella"
+  }
+ ],
+ "cs": [
+  {
+   "title": "AI překladač 100% zdarma",
+   "sub": "Bez registrace. Přímo ve vašem iPhonu."
+  },
+  {
+   "title": "Nahrajte, přepište, přeložte",
+   "sub": "Přednášky a schůzky větu po větě"
+  },
+  {
+   "title": "Slovník na jedno klepnutí",
+   "sub": "Hledejte slova přímo ve svých nahrávkách"
+  },
+  {
+   "title": "Namiřte. Klepněte. Hotovo.",
+   "sub": "Jídelní lístky a cedule přes fotoaparát"
+  },
+  {
+   "title": "Vlastní slovníček",
+   "sub": "Opakujte uložená slova pomocí kartiček"
+  },
+  {
+   "title": "Plynule i bez internetu",
+   "sub": "Historie zůstává jen v tomto zařízení"
+  }
+ ],
+ "sk": [
+  {
+   "title": "AI prekladač 100 % zadarmo",
+   "sub": "Bez registrácie. Priamo vo vašom iPhone."
+  },
+  {
+   "title": "Nahrajte, prepíšte, preložte",
+   "sub": "Prednášky a stretnutia vetu po vete"
+  },
+  {
+   "title": "Slovník na jedno ťuknutie",
+   "sub": "Hľadajte slová priamo vo svojich nahrávkach"
+  },
+  {
+   "title": "Namierte. Ťuknite. Hotovo.",
+   "sub": "Jedálne lístky a nápisy cez fotoaparát"
+  },
+  {
+   "title": "Vlastný slovníček",
+   "sub": "Opakujte uložené slová pomocou kartičiek"
+  },
+  {
+   "title": "Plynulo aj bez internetu",
+   "sub": "História zostáva len v tomto zariadení"
+  }
+ ],
+ "hr": [
+  {
+   "title": "100 % besplatan offline AI",
+   "sub": "Bez prijave. Radi izravno na iPhoneu."
+  },
+  {
+   "title": "Snimite, zapišite, prevedite",
+   "sub": "Predavanja i sastanci, rečenicu po rečenicu"
+  },
+  {
+   "title": "Dodirnite riječ za značenje",
+   "sub": "Tražite riječi izravno u svojim snimkama"
+  },
+  {
+   "title": "Usmjerite. Dodirnite. Gotovo.",
+   "sub": "Jelovnici i natpisi putem kamere"
+  },
+  {
+   "title": "Vaš vlastiti rječnik",
+   "sub": "Ponavljajte spremljene riječi karticama"
+  },
+  {
+   "title": "Glatko i bez interneta",
+   "sub": "Povijest ostaje samo na ovom uređaju"
+  }
+ ],
+ "hu": [
+  {
+   "title": "100%-ban ingyenes offline AI",
+   "sub": "Fiók nélkül. Közvetlenül az iPhone-odon."
+  },
+  {
+   "title": "Rögzíts, írasd le, fordítsd",
+   "sub": "Előadások és megbeszélések mondatonként"
+  },
+  {
+   "title": "Szótár egy koppintással",
+   "sub": "Nézd meg a szavakat a felvételeidben"
+  },
+  {
+   "title": "Mutasd. Koppints. Kész.",
+   "sub": "Étlapok és táblák a kamerán át"
+  },
+  {
+   "title": "Saját szószedeted",
+   "sub": "Ismételd a mentett szavakat kártyákkal"
+  },
+  {
+   "title": "Gördülékeny offline is",
+   "sub": "Az előzmények ezen az eszközön maradnak"
+  }
+ ],
+ "ro": [
+  {
+   "title": "Traducător AI 100% gratuit",
+   "sub": "Fără cont. Direct pe iPhone-ul tău."
+  },
+  {
+   "title": "Înregistrare și traducere",
+   "sub": "Cursuri și ședințe, frază cu frază"
+  },
+  {
+   "title": "Dicționar dintr-o atingere",
+   "sub": "Caută cuvinte direct în înregistrări"
+  },
+  {
+   "title": "Țintește. Atinge. Tradus.",
+   "sub": "Meniuri și indicatoare prin cameră"
+  },
+  {
+   "title": "Vocabularul tău personal",
+   "sub": "Repetă cuvintele salvate cu cartonașe"
+  },
+  {
+   "title": "Fluid, chiar și offline",
+   "sub": "Istoricul rămâne pe acest dispozitiv"
+  }
+ ],
+ "el": [
+  {
+   "title": "100% δωρεάν offline AI",
+   "sub": "Χωρίς εγγραφή. Απευθείας στο iPhone σας."
+  },
+  {
+   "title": "Ηχογραφήστε και μεταφράστε",
+   "sub": "Διαλέξεις και συσκέψεις, φράση φράση"
+  },
+  {
+   "title": "Λεξικό με ένα άγγιγμα",
+   "sub": "Δείτε τη σημασία λέξεων στις ηχογραφήσεις"
+  },
+  {
+   "title": "Στοχεύστε. Πατήστε. Έτοιμο.",
+   "sub": "Μενού και πινακίδες μέσω της κάμερας"
+  },
+  {
+   "title": "Το δικό σας λεξιλόγιο",
+   "sub": "Επαναλάβετε τις λέξεις σας με κάρτες"
+  },
+  {
+   "title": "Ομαλά, ακόμα και offline",
+   "sub": "Το ιστορικό μένει σε αυτήν τη συσκευή"
+  }
+ ],
+ "he": [
+  {
+   "title": "מתרגם AI אופליין, 100% חינם",
+   "sub": "בלי הרשמה. פועל ישירות ב-iPhone."
+  },
+  {
+   "title": "מקליטים, מתמללים ומתרגמים",
+   "sub": "הרצאות ופגישות, משפט אחר משפט"
+  },
+  {
+   "title": "נוגעים במילה ומבינים",
+   "sub": "בודקים מילים ישר בתוך ההקלטות"
+  },
+  {
+   "title": "מכוונים. נוגעים. מתורגם.",
+   "sub": "תפריטים ושלטים דרך המצלמה"
+  },
+  {
+   "title": "אוצר מילים משלכם",
+   "sub": "חוזרים על מילים שמורות עם כרטיסיות"
+  },
+  {
+   "title": "חלק, גם בלי אינטרנט",
+   "sub": "ההיסטוריה נשמרת רק במכשיר הזה"
+  }
+ ],
+ "ms": [
+  {
+   "title": "Penterjemah AI 100% percuma",
+   "sub": "Tanpa daftar. Terus pada iPhone anda."
+  },
+  {
+   "title": "Rakam, transkrip, terjemah",
+   "sub": "Kuliah dan mesyuarat, ayat demi ayat"
+  },
+  {
+   "title": "Sentuh kata, lihat maksudnya",
+   "sub": "Semak perkataan terus dalam rakaman anda"
+  },
+  {
+   "title": "Halakan. Ketik. Siap.",
+   "sub": "Menu dan papan tanda melalui kamera"
+  },
+  {
+   "title": "Kosa kata anda sendiri",
+   "sub": "Ulang kaji perkataan dengan kad imbasan"
+  },
+  {
+   "title": "Lancar, walaupun luar talian",
+   "sub": "Sejarah anda kekal pada peranti ini"
+  }
+ ],
+ "ca": [
+  {
+   "title": "Traductor IA 100% gratuït",
+   "sub": "Sense registre. Directament a l'iPhone."
+  },
+  {
+   "title": "Grava, transcriu i tradueix",
+   "sub": "Classes i reunions, frase a frase"
+  },
+  {
+   "title": "Toca una paraula i entén-la",
+   "sub": "Consulta paraules dins de les gravacions"
+  },
+  {
+   "title": "Apunta. Toca. Traduït.",
+   "sub": "Menús i cartells amb la càmera"
+  },
+  {
+   "title": "El teu propi vocabulari",
+   "sub": "Repassa les paraules desades amb targetes"
+  },
+  {
+   "title": "Fluid, també sense connexió",
+   "sub": "L'historial es queda en aquest dispositiu"
+  }
+ ]
+}

@@ -156,7 +156,8 @@ final class AnalyzerSpeechRecognizer: SpeechRecognizing, DiagnosticReporting {
                         }
                     }
                     if let best = chooser.update(index, text: text, isFinal: result.isFinal,
-                                                 confidence: count > 0 ? sum / Double(count) : nil) {
+                                                 confidence: count > 0 ? sum / Double(count) : nil,
+                                                 start: result.range.start.seconds, end: result.range.end.seconds) {
                         output.yield(best)
                     }
                 }
@@ -170,6 +171,7 @@ final class AnalyzerSpeechRecognizer: SpeechRecognizing, DiagnosticReporting {
                 await analyzer.cancelAndFinishNow()
             }
             for reader in readers { try await reader.value }
+            if languages.count > 1 { output.yield(chooser.flush()) }
             output.finish()
         } catch {
             readers.forEach { $0.cancel() }
@@ -226,6 +228,8 @@ private struct MicBuffer: @unchecked Sendable {
 private final class MicConverter: @unchecked Sendable {
     private let converter: AVAudioConverter
     private let target: AVAudioFormat
+    /// Quiet speech (across the room, from another device) is brought up before recognition.
+    private let level = AudioLevel.AutoGain()
 
     init(converter: AVAudioConverter, target: AVAudioFormat) {
         self.converter = converter
@@ -233,6 +237,7 @@ private final class MicConverter: @unchecked Sendable {
     }
 
     func convert(_ buffer: AVAudioPCMBuffer) -> AVAudioPCMBuffer? {
+        level.process(buffer)
         let ratio = target.sampleRate / buffer.format.sampleRate
         let capacity = AVAudioFrameCount((Double(buffer.frameLength) * ratio).rounded(.up))
         guard let converted = AVAudioPCMBuffer(pcmFormat: target, frameCapacity: capacity) else { return nil }

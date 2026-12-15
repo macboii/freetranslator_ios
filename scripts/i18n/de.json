@@ -342,6 +342,7 @@
   "recording.pass.transcribing": "Transkript wird aus der ganzen Aufnahme verbessert",
   "recording.pass.correcting": "KI korrigiert Erkennungsfehler",
   "recording.pass.translating": "Wird übersetzt",
+  "recording.pass.reviewing": "KI überarbeitet die Übersetzung",
   "recording.pass.failed": "Transkript konnte nicht verbessert werden. Du siehst das Live-Transkript. Versuch ••• > Erneut transkribieren.",
   "recording.pass.live": "Live-Transkript (ungefähr)",
   "recording.retranscribe": "Erneut transkribieren",

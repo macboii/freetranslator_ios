@@ -22,76 +22,85 @@
 - "오프라인": **언어를 받은 뒤에는** 인터넷 없이 동작. 처음 언어를 받을 때는 인터넷이 필요하다고 함께 쓴다.
 - **광고에 대해서는 아무것도 약속하지 않는다**("광고 없음", "방해 광고 없음" 모두 금지). 이후 버전에 광고가 들어갈 수 있다(2026-12-15 사용자 결정).
 - "어떤 데이터도 나가지 않는다"고 단정하지 않는다(`privacy-offline` 규칙). "번역 내용·음성·사진은 기기 밖으로 보내지 않아요"로 쓴다.
-- 1.0에 없는 기능(키보드, 이어폰 통역, 사전, 녹음·회의록)을 쓰지 않는다. 1.0은 59개 언어(Apple 19 + Google ML Kit 40). ML Kit 언어는 Google 번역 사용과 Google 사용 통계를 반드시 함께 적는다.
+- 1.0에 없는 기능(키보드, 이어폰 통역)을 쓰지 않는다. 녹음·회의록, 단어 사전, 문서 번역은 1.0에 들어갔다(2026-12-16 대조). 1.0은 59개 언어(Apple 19 + Google ML Kit 40). ML Kit 언어는 Google 번역 사용과 Google 사용 통계를 반드시 함께 적는다.
 - AI 다듬기·고품질 번역은 **Apple Intelligence 지원 기기에서만**이라고 적는다.
 - 다른 회사·앱 이름을 비교 대상으로 쓰지 않는다.
 
 ## 2. 한국어 (대한민국 스토어)
 
-**앱 이름** (19자)
+**앱 이름** (18자)
 ```
-Zero 번역기 - 온디바이스 AI
+Zero 번역기: 온디바이스 AI
 ```
-영어 스토어 이름 `Zero Translator - On-Device AI`와 같은 뜻. 한국 사용자가 가장 많이 검색하는 "번역기"를 이름에 넣는다 **[제안, 영어 이름 그대로 쓸 수도 있음]**.
+영어 스토어 이름 `Zero Translator: On-Device AI`와 같은 뜻. 한국 사용자가 가장 많이 검색하는 "번역기"를 이름에 넣는다 **[제안, 영어 이름 그대로 쓸 수도 있음]**.
 
-**부제** (14자)
+**부제** (20자)
 ```
-로그인·인터넷 없이 번역
+오프라인 AI 번역, 가입 없이 술술
 ```
 
 **키워드** (100자 이내, 쉼표 뒤 공백 없음, 이름·부제에 있는 단어는 뺌)
 ```
-오프라인,통역,통역기,카메라번역,음성번역,사진번역,대화,해외여행,일본어,영어,중국어,회화,단어장,메뉴판,스페인어,프랑스어,독일어,베트남어,태국어,러시아어
+녹음,받아쓰기,통역기,카메라번역,음성번역,사진번역,대화,해외여행,일본어,영어,중국어,회화,단어장,메뉴판,스페인어,프랑스어,독일어,베트남어,태국어,러시아어
 ```
 
 **프로모션 텍스트** (170자 이내)
 ```
-모든 기능이 완전 무료예요. 언어를 한 번 받아 두면 인터넷 없이 번역하고, 번역 내용은 기기 밖으로 나가지 않아요. 해외여행, 공부, 업무 어디서든 가볍고 빠르게.
+모든 기능이 완전 무료예요. 언어를 한 번 받아 두면 인터넷 없이 번역하고, 녹음은 실시간으로 받아쓰며 줄마다 번역해요. 카메라·대화·사진까지 모두 iPhone 안에서 부드럽게.
 ```
 
 **설명**
 ```
 평생 무료. 로그인 없이. 인터넷 없이.
 
-Zero Translator는 iPhone 안에서 바로 번역하는 무료 번역기예요.
-언어를 한 번 받아 두면 비행기 안, 해외 로밍이 없는 곳, 와이파이가 없는 곳에서도 번역할 수 있어요.
+Zero Translator는 iPhone 안에서 바로 번역하는 번역기예요.
+언어를 한 번 받아 두면 비행기 안, 로밍이 없는 해외, 와이파이가 없는 곳에서도 번역할 수 있어요.
 
 ■ 100% 무료
 · 모든 기능 무료, 횟수 제한 없음
 · 구독·인앱 결제 없음
 
 ■ 기기 안에서 처리(온디바이스)
-· 번역·음성 인식·카메라 인식을 iPhone 안에서 처리해요
-· 번역할 글, 음성, 사진을 우리 서버로 보내지 않아요(서버 자체가 없어요)
+· 번역, 음성 인식, 카메라 글자 인식, 녹음 받아쓰기를 모두 iPhone 안에서 처리해요
+· 번역할 글, 음성, 사진, 녹음을 우리 서버로 보내지 않아요(서버 자체가 없어요)
 · 로그인·계정이 필요 없어요
 
 ■ 빠르고 부드럽게
-· 입력하면 바로 번역
+· 입력하면 바로 번역, 대화에서는 말을 멈추면 바로 번역해 읽어 줘요
 · 앱이 가볍고, 오래된 iPhone에서도 매끄럽게
 
 ■ 주요 기능
-· 텍스트 번역: 붙여넣기, 언어 자동 감지, 크게 보기
-· 여러 번역 결과 비교: 같은 문장을 이 기기의 여러 번역 방식으로 비교하고 마음에 드는 결과를 골라요
+· 텍스트 번역: 언어 자동 감지, 철자 틀린 단어 바로잡기, 크게 보기
+· 번역 비교: 같은 문장을 기기 안의 여러 번역 방식으로 비교하고 마음에 드는 결과 선택
 · 음성 번역과 읽어주기: 목소리와 읽기 속도 선택
-· 마주보기 대화: iPhone을 사이에 두고 두 사람이 각자 자기 언어로 대화
-· 카메라 번역: 메뉴판·간판·안내문을 비추면 아래에 번역이 바로 떠요. 화면 정지·확대 지원
-· 사진·스크린샷 번역: 사진첩 이미지 속 글자 번역
+· 마주보기 대화: iPhone을 사이에 두고 각자 자기 언어로 말하면 번역해 바로 읽어 줘요
+· 카메라 번역: 메뉴판·간판을 비추면 바로 번역. 글자 영역을 탭하면 그 부분의 번역과 단어 뜻
+· 사진·스크린샷·문서 번역
+· 녹음·회의록
+  – 녹음하는 동안 실시간 받아쓰기와 줄마다 번역
+  – 한국어와 영어처럼 섞어 말해도 문장마다 언어를 알아서 받아써요
+  – 저장하면 녹음 파일 전체로 다시 받아쓰고, AI가 받아쓰기와 번역을 검토해 다듬어요(iOS 26 이상, AI 교정은 Apple Intelligence 지원 기기)
+  – 문장을 누르면 그 부분부터 재생, 단어를 누르면 사전
+  – 요약·할 일 정리(Apple Intelligence 지원 기기), 문서로 공유
+· 단어 사전과 단어장: 뜻 찾기, 복습 카드, 나만의 표현 모음
 · 다듬기(Apple Intelligence 지원 기기): 존댓말·반말, 다른 표현, 내 문장 고치기, 문법 설명
-· 단어장과 복습 카드, 나만의 표현 모음
-· 번역 기록과 즐겨찾기
-
-■ 이런 분께
-· 해외여행: 메뉴판, 길 묻기, 가게에서 대화
-· 학생: 원서 읽기, 단어 공부, 영작 점검
-· 업무: 외국어 메일·자료를 기기 밖으로 보내지 않고 번역
+· 번역 기록, 별표 하나로 저장
 
 ■ 지원 언어
 한국어, 영어, 일본어, 중국어(간체·번체), 스페인어, 프랑스어, 독일어, 이탈리아어, 포르투갈어, 러시아어, 아랍어, 힌디어, 인도네시아어, 태국어, 베트남어, 터키어, 폴란드어, 네덜란드어, 우크라이나어
 · 처음 언어를 받을 때만 인터넷이 필요해요
 · 음성·카메라 기능은 언어에 따라 지원 범위가 달라요
 
+■ 앱 화면 언어
+영어, 한국어, 일본어, 중국어(간체), 중국어(번체), 포르투갈어(브라질), 스페인어, 독일어, 프랑스어, 베트남어, 태국어, 인도네시아어
+다른 언어로 설정된 기기에서는 영어로 표시돼요.
+
 ■ 개인정보
 번역 기록과 단어장은 이 iPhone에만 저장되고, 어디로도 동기화하지 않아요.
+
+■ Google 번역으로 40개 언어 추가
+덴마크어, 스웨덴어, 그리스어, 히브리어 등 40개 언어는 Google 번역(Google Translate)으로 번역해요. 앱 안에서 언어별로 받아 두면(약 30MB) 인터넷 없이 iPhone 안에서 번역돼요. 이 언어를 처음 받을 때부터 Google이 기기 정보와 사용 통계를 받아요(번역하는 글은 받지 않아요). 위 19개 언어만 쓰면 Google과 통신하지 않아요.
+Google 번역: https://cloud.google.com/translate
 ```
 
 **새로운 기능** (1.0)
@@ -101,24 +110,24 @@ Zero Translator 첫 버전이에요. 인터넷 없이, 무료로 번역해 보�
 
 ## 3. English (U.S. 등 영어 스토어)
 
-**Name** (30 — 최대 길이)
+**Name** (29)
 ```
-Zero Translator - On-Device AI
+Zero Translator: On-Device AI
 ```
 
-**Subtitle** (24)
+**Subtitle** (28)
 ```
-No login. Works offline.
+Smooth offline AI translator
 ```
 
 **Keywords** (≤100, 이름에 있는 translator·on-device·ai는 뺌)
 ```
-offline,translate,voice,camera,photo,conversation,interpreter,japanese,korean,spanish,travel
+transcribe,translate,camera,conversation,interpreter,japanese,korean,chinese,spanish,french,travel
 ```
 
 **Promotional text**
 ```
-Every feature is completely free. Download a language once and translate without internet. Your text, voice and photos stay on your iPhone.
+Every feature is completely free. Download a language once and translate without internet. Record with a live transcript and line-by-line translation, all on your iPhone.
 ```
 
 **Description**
@@ -132,31 +141,44 @@ Zero Translator translates right on your iPhone. Download a language once, then 
 • No subscriptions, no in-app purchases
 
 ON-DEVICE
-• Translation, speech recognition and camera text recognition run on your iPhone
-• Your text, voice and photos are not sent to our servers (we don't have any)
+• Translation, speech recognition, camera text recognition and recording transcripts all run on your iPhone
+• Your text, voice, photos and recordings are not sent to our servers (we don't have any)
 • No account needed
 
 FAST AND SMOOTH
-• Results as you type
+• Results as you type; in conversations, the translation is spoken the moment you stop talking
 • Lightweight and smooth, even on older iPhones
 
 FEATURES
-• Text translation with paste, auto-detect and full-screen view
+• Text translation with auto-detect, spelling fixes and full-screen view
 • Compare translations from the different on-device translation options and pick the one you like
 • Voice translation and read-aloud with voice and speed choices
-• Face-to-face conversation: place your iPhone between you and talk in your own languages
-• Live camera translation for menus and signs, with freeze and zoom
-• Photo and screenshot translation
+• Face-to-face conversation: place your iPhone between you, speak your own languages and hear the translation right away
+• Camera translation for menus and signs; tap an area of text to translate it and look up its words
+• Photo, screenshot and document translation
+• Recordings and meeting notes
+  – Live transcript while you record, with a translation under every line
+  – Mixed languages, like Korean and English, are transcribed sentence by sentence in the right language
+  – After saving, the whole recording is transcribed again and AI reviews and polishes the transcript and translation (iOS 26 or later; AI review on Apple Intelligence devices)
+  – Tap a sentence to play from there, tap a word to see it in the dictionary
+  – Summary and to-dos (Apple Intelligence devices), share as a document
+• Dictionary and vocabulary: look up words, review cards, your own phrase collection
 • Refine (Apple Intelligence devices): formal or casual tone, alternative wording, fix my sentence, grammar notes
-• Vocabulary list with review cards and your own phrase collections
-• History and favorites
+• History, and one star to save anything
 
 LANGUAGES
 Korean, English, Japanese, Chinese (Simplified and Traditional), Spanish, French, German, Italian, Portuguese, Russian, Arabic, Hindi, Indonesian, Thai, Vietnamese, Turkish, Polish, Dutch, Ukrainian.
 An internet connection is needed only to download a language the first time. Voice and camera support varies by language.
 
+APP LANGUAGE
+The app is displayed in English, Korean, Japanese, Simplified Chinese, Traditional Chinese, Portuguese (Brazil), Spanish, German, French, Vietnamese, Thai and Indonesian. On devices set to another language, it appears in English.
+
 PRIVACY
 Your history and vocabulary stay on this iPhone and are never synced anywhere.
+
+40 MORE LANGUAGES WITH GOOGLE TRANSLATE
+40 more languages, including Danish, Swedish, Greek and Hebrew, are translated with Google Translate. Download each language in the app (about 30 MB) and it translates on your iPhone without internet. From the first download of one of these languages, Google receives device information and usage statistics (not the text you translate). If you use only the 19 languages above, the app does not communicate with Google.
+Google Translate: https://cloud.google.com/translate
 ```
 
 ## 4. 스크린샷 문구 (6장, 한국어 / 영어)

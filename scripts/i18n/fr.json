@@ -342,6 +342,7 @@
   "recording.pass.transcribing": "Amélioration de la transcription à partir de tout l’enregistrement",
   "recording.pass.correcting": "L’IA corrige les erreurs de transcription",
   "recording.pass.translating": "Traduction",
+  "recording.pass.reviewing": "L'IA peaufine la traduction",
   "recording.pass.failed": "Impossible d’améliorer la transcription. Vous voyez la transcription en direct. Essayez ••• > Retranscrire.",
   "recording.pass.live": "Transcription en direct (approximative)",
   "recording.retranscribe": "Retranscrire",

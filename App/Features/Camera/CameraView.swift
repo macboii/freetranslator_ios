@@ -68,7 +68,12 @@ struct CameraView: View {
         }
         .preferredColorScheme(.dark)
         .statusBarHidden()
-        .onAppear(perform: makeModel)
+        .onAppear {
+            // App Store screenshots: a menu photo translated, without the live camera.
+            if environment.isDemo { scannerParked = true }
+            makeModel()
+            if environment.isDemo { openPhoto(DemoContent.menuImage()) }
+        }
         .onChange(of: environment.budget) { _, budget in model?.apply(budget) }
         .onChange(of: translate.target) { _, _ in model?.languagesChanged() }
         .onChange(of: translate.effectiveSource) { _, _ in model?.languagesChanged() }

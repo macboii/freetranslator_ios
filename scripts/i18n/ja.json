@@ -342,6 +342,7 @@
   "recording.pass.transcribing": "録音全体から文字起こしを整えています",
   "recording.pass.correcting": "AIが文字起こしの誤りを直しています",
   "recording.pass.translating": "翻訳しています",
+  "recording.pass.reviewing": "AIが翻訳を整えています",
   "recording.pass.failed": "文字起こしを整えられませんでした。表示中はリアルタイムの文字起こしです。••• > もう一度文字起こしでやり直せます。",
   "recording.pass.live": "リアルタイム文字起こし（概略）",
   "recording.retranscribe": "もう一度文字起こし",

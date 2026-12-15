@@ -5,6 +5,10 @@ project 'ZeroTranslator.xcodeproj'
 target 'ZeroTranslator' do
   use_frameworks! :linkage => :static
   pod 'GoogleMLKit/Translate', '~> 9.0'
+  # Unit tests run inside the app; on a device they must see the ML Kit modules the app imports.
+  target 'ZeroTranslatorTests' do
+    inherit! :search_paths
+  end
 end
 
 post_install do |installer|

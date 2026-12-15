@@ -159,6 +159,8 @@ struct SegmentRow: View {
     let showsTranslation: Bool
     /// The language version to show; nil shows the main translation.
     var translation: String?? = nil
+    /// Every word of the original is a dictionary link (saved recordings); the host handles `openURL`.
+    var wordLinks = false
 
     var body: some View {
         HStack(alignment: .top, spacing: Spacing.s) {
@@ -167,7 +169,14 @@ struct SegmentRow: View {
                 .foregroundStyle(.secondary)
                 .frame(minWidth: 44, alignment: .leading)
             VStack(alignment: .leading, spacing: Spacing.xxs) {
-                Text(segment.original).font(.body)
+                if wordLinks {
+                    Text(DocumentWordLinks.linked(segment.original, language: segment.language.map(Language.init)))
+                        .font(.body)
+                        .tint(.primary)
+                        .accessibilityHint(Text("translate.words.hint"))
+                } else {
+                    Text(segment.original).font(.body)
+                }
                 if segment.isAICorrected {
                     Label("recording.aiCorrected", systemImage: "sparkles")
                         .font(.caption2)

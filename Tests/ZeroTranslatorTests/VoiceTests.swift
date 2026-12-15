@@ -386,5 +386,27 @@ final class EndingRecognizer: SpeechRecognizing {
         #expect(best?.language == .english)
         #expect(best?.finalized == "Hi, how are you")
     }
+
+    @Test func mixedSpeechKeepsEachPhraseInItsOwnLanguage() {
+        let chooser = LanguageChooser(languages: [.korean, .english])
+        // 0–2 s Korean, 2–4 s English: each transcriber wrote both stretches in its own language.
+        _ = chooser.update(0, text: "오늘 회의를 시작하겠습니다", isFinal: true, confidence: 0.9, start: 0, end: 2)
+        _ = chooser.update(1, text: "Oh no he we see a cat", isFinal: true, confidence: 0.3, start: 0, end: 2)
+        _ = chooser.update(0, text: "렛츠 톡 어바웃 더 버짓", isFinal: true, confidence: 0.35, start: 2.1, end: 4)
+        let best = chooser.update(1, text: "Let's talk about the budget", isFinal: true, confidence: 0.92, start: 2.1, end: 4)
+        #expect(best?.finalized == "오늘 회의를 시작하겠습니다 Let's talk about the budget")
+        #expect(best?.language == .english)
+    }
+
+    @Test func phrasesWaitUntilEveryTranscriberSettledThem() {
+        let chooser = LanguageChooser(languages: [.korean, .english])
+        let early = chooser.update(0, text: "오늘 회의를 시작하겠습니다", isFinal: true, confidence: 0.9, start: 0, end: 2)
+        #expect(early?.finalized == "")
+        #expect(early?.volatile == "오늘 회의를 시작하겠습니다")
+        // The other transcriber heard nothing there and moved on: the phrase is not held back forever.
+        let later = chooser.update(1, text: "Next item", isFinal: true, confidence: 0.9, start: 6, end: 7)
+        #expect(later?.finalized == "오늘 회의를 시작하겠습니다")
+        #expect(chooser.flush().finalized == "오늘 회의를 시작하겠습니다 Next item")
+    }
 }
 

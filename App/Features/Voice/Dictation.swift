@@ -281,6 +281,7 @@ final class Dictation {
     func pin(_ language: Language) {
         guard isActive, language != self.language else { return }
         autoLanguageCandidates = []
+        simultaneousLanguages = []
         switchedFrom = nil
         requestedLanguage = language
         recognizer.stop()

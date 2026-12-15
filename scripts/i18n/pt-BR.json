@@ -342,6 +342,7 @@
   "recording.pass.transcribing": "Refinando a transcrição com a gravação inteira",
   "recording.pass.correcting": "A IA está corrigindo erros de transcrição",
   "recording.pass.translating": "Traduzindo",
+  "recording.pass.reviewing": "A IA está refinando a tradução",
   "recording.pass.failed": "Não foi possível refinar a transcrição. Você vê a transcrição ao vivo. Tente ••• > Transcrever de novo.",
   "recording.pass.live": "Transcrição ao vivo (aproximada)",
   "recording.retranscribe": "Transcrever de novo",

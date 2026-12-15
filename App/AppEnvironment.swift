@@ -7,6 +7,9 @@ import FTCore
 @Observable
 final class AppEnvironment {
     let isUITesting: Bool
+    /// App Store screenshots (`-demo`): a clean app with example content and the real engines,
+    /// so every translation shown is a real one.
+    let isDemo: Bool
     let modelContainer: ModelContainer
     let appleBridge: AppleTranslationBridge
     let registry: EngineRegistry
@@ -56,14 +59,15 @@ final class AppEnvironment {
         }
     }
 
-    init(isUITesting: Bool) {
+    init(isUITesting: Bool, isDemo: Bool = false) {
         LaunchMetrics.trace("environment.begin")
         defer { LaunchMetrics.trace("environment.end") }
         self.isUITesting = isUITesting
+        self.isDemo = isDemo
         self.budget = Self.currentBudget()
 
         let defaults: UserDefaults
-        if isUITesting, let suite = UserDefaults(suiteName: "ui-testing") {
+        if isUITesting || isDemo, let suite = UserDefaults(suiteName: "ui-testing") {
             suite.removePersistentDomain(forName: "ui-testing")
             defaults = suite
         } else {
@@ -74,13 +78,18 @@ final class AppEnvironment {
             preferences.target = .english
             preferences.onboardingDone = !ProcessInfo.processInfo.arguments.contains("-show-onboarding")
         }
+        if isDemo {
+            preferences.onboardingDone = true
+            preferences.target = DemoContent.target
+            preferences.appearance = .light
+        }
         self.preferences = preferences
         self.appearance = preferences.appearance
 
 
         let container: ModelContainer
         do {
-            container = try Persistence.makeContainer(inMemory: isUITesting)
+            container = try Persistence.makeContainer(inMemory: isUITesting || isDemo)
         } catch {
             // A broken store must not block translation; fall back to memory for this session.
             container = (try? Persistence.makeContainer(inMemory: true))
@@ -134,6 +143,7 @@ final class AppEnvironment {
         let initialBudget = budget
         translate.budget = { [weak self] in self?.budget ?? initialBudget }
         RefineModel.budgetAllowsAI = initialBudget.allowsOnDeviceAI
+        if isDemo { Task { await DemoContent.seed(self) } }
     }
 
     /// A listening session for screens other than the translate home (word lookup, recordings).
@@ -210,8 +220,9 @@ final class AppEnvironment {
 
     static func live() -> AppEnvironment {
         let isUITesting = ProcessInfo.processInfo.arguments.contains("-ui-testing")
-        AppTips.configure(isUITesting: isUITesting)
-        return AppEnvironment(isUITesting: isUITesting)
+        let isDemo = ProcessInfo.processInfo.arguments.contains("-demo")
+        AppTips.configure(isUITesting: isUITesting || isDemo)
+        return AppEnvironment(isUITesting: isUITesting, isDemo: isDemo)
     }
 
     private static func unrecoverableContainer() -> ModelContainer {

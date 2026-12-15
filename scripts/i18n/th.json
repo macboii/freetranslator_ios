@@ -342,6 +342,7 @@
   "recording.pass.transcribing": "กำลังเกลาข้อความจากการบันทึกทั้งหมด",
   "recording.pass.correcting": "AI กำลังแก้ข้อผิดพลาดในการถอดเสียง",
   "recording.pass.translating": "กำลังแปล",
+  "recording.pass.reviewing": "AI กำลังขัดเกลาคำแปล",
   "recording.pass.failed": "เกลาข้อความไม่สำเร็จ ข้อความที่เห็นคือการถอดเสียงแบบสด ลอง ••• > ถอดเสียงอีกครั้ง",
   "recording.pass.live": "ถอดเสียงสด (โดยประมาณ)",
   "recording.retranscribe": "ถอดเสียงอีกครั้ง",

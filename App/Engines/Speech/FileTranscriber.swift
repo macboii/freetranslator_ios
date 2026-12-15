@@ -89,6 +89,10 @@ enum FileTranscriber {
     static func transcribe(url: URL, languages: [Language],
                            progress: @escaping @Sendable (Double) -> Void) async throws -> [Sentence] {
         guard #available(iOS 26, *) else { throw Failure.unavailable }
+        // Quiet recordings are made louder first; that alone turns a garbled transcript into a right one.
+        let louder = try? AudioLevel.normalizedCopy(of: url)
+        defer { if let louder { try? FileManager.default.removeItem(at: louder) } }
+        let url = louder ?? url
         var phrases: [Phrase] = []
         var transcribed = 0
         for (index, language) in languages.enumerated() {
