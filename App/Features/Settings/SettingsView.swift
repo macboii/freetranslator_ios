@@ -58,6 +58,8 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("tab.settings")
+            .navigationBarTitleDisplayMode(.inline)
+            .contentMargins(.top, Spacing.xs, for: .scrollContent)
             .onAppear {
                 saveHistory = environment.preferences.saveHistory
                 autoSpeak = environment.preferences.autoSpeak
@@ -103,6 +105,8 @@ struct EngineNoticeView: View {
             }
         }
         .navigationTitle("settings.engines")
+        .navigationBarTitleDisplayMode(.inline)
+        .contentMargins(.top, Spacing.xs, for: .scrollContent)
     }
 }
 
@@ -133,6 +137,8 @@ struct VoiceSettingsView: View {
             }
         }
         .navigationTitle("settings.voices")
+        .navigationBarTitleDisplayMode(.inline)
+        .contentMargins(.top, Spacing.xs, for: .scrollContent)
         .onAppear { voices = environment.preferences.voices }
     }
 

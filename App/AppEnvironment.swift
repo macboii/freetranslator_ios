@@ -17,6 +17,7 @@ final class AppEnvironment {
     let dictation: Dictation
     let readiness: LanguageReadiness
     let vocabulary: VocabularyStore
+    let recordings: RecordingStore
     private let recognizer: any SpeechRecognizing
 
     var appearance: Preferences.Appearance {
@@ -78,6 +79,7 @@ final class AppEnvironment {
                                    isEnabled: { preferences.saveHistory })
         self.history = history
         self.vocabulary = VocabularyStore(container: container)
+        self.recordings = RecordingStore(container: container)
         LaunchMetrics.trace("store+engines")
         let speech = SpeechSynthesizer()
         LaunchMetrics.trace("speech")
@@ -93,6 +95,13 @@ final class AppEnvironment {
         self.dictation = isUITesting
             ? Dictation(recognizer: recognizer, silenceTimeout: .milliseconds(800), requestPermission: { true })
             : Dictation(recognizer: recognizer)
+    }
+
+    /// A listening session for screens other than the translate home (word lookup, recordings).
+    func makeDictation(silenceTimeout: Duration = .milliseconds(1500)) -> Dictation {
+        isUITesting
+            ? Dictation(recognizer: recognizer, silenceTimeout: .milliseconds(800), requestPermission: { true })
+            : Dictation(recognizer: recognizer, silenceTimeout: silenceTimeout)
     }
 
     /// A fresh conversation between the translate screen's two languages.

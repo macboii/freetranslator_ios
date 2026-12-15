@@ -43,6 +43,8 @@ targets:
           UIApplicationSupportsMultipleScenes: false
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIRequiredDeviceCapabilities: [arm64]
+        # Recordings keep capturing audio when the screen locks (F27).
+        UIBackgroundModes: [audio]
         NSMicrophoneUsageDescription: 말한 내용을 번역하려고 마이크를 사용해요. 음성은 기기 안에서만 처리돼요.
         NSCameraUsageDescription: 비추는 글자를 번역하려고 카메라를 사용해요. 영상은 기기 안에서만 처리되고 저장하지 않아요.
         NSSpeechRecognitionUsageDescription: 말한 내용을 글자로 바꾸려고 음성 인식을 사용해요. 기기 안에서만 처리되고 밖으로 보내지 않아요.

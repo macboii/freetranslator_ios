@@ -62,6 +62,10 @@ struct ResultSection: View {
         }
         .sensoryFeedback(.success, trigger: copiedTrigger)
         .sensoryFeedback(.success, trigger: savedTrigger)
+        .onChange(of: model.result) { _, result in
+            guard let result, model.phase == .done else { return }
+            AccessibilityNotification.Announcement(result).post()
+        }
         .sheet(item: $editing) { draft in
             EditResultSheet(text: draft.text, language: targetLanguage) { model.applyEdit($0) }
         }

@@ -12,6 +12,7 @@ iPhone 전용 무료 오프라인 번역기. 앱 이름은 **Zero Translator**�
 - `docs/03-ui-spec.md` — 디자인 토큰, 화면 정의, 문구 원칙
 - `docs/04-dev-plan.md` — Phase별 할 일과 완료 조건(체크박스가 진행 상태)
 - `docs/05-device-test-checklist.md` — 실기기 시험 순서
+- `docs/10-device-tier-testing.md` — 기기별 시험 방법(iPhone 12 Pro 미지원 / iPhone 17 Apple Intelligence 지원)
 - `docs/06-language-matrix.md` — 언어·기능 지원표
 - `docs/07-feature-backlog.md` — 경쟁 앱 10개 기능 조사, 후보 분류(채택·보류·제외)
 - `docs/09-app-store-aso.md` — App Store 이름·부제·키워드·설명·스크린샷 문구

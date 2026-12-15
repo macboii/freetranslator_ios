@@ -2,6 +2,8 @@
 
 작성일 2026-12-15 · 시뮬레이터로 확인할 수 없는 항목만 모았다. 각 Phase가 끝날 때 해당 구역을 돌린다.
 
+기기별(iPhone 12 Pro: Apple Intelligence 미지원 / iPhone 17: 지원) 기준과 순서는 `10-device-tier-testing.md`를 먼저 본다.
+
 ## 기기
 
 | 이름 | 조건 | 내 기기 (모델 / iOS) |

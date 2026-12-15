@@ -108,6 +108,8 @@ final class FakeSpeechRecognizer: SpeechRecognizing {
     var supported: Set<String> = ["ko", "en", "ja"]
     var script: [String: String] = ["ko": "역이 어디에 있나요", "en": "It is five minutes away", "ja": "駅はどこですか"]
     var wordDelay: Duration = .milliseconds(120)
+    /// Silence before the first word, to simulate someone who takes a moment to start talking.
+    var initialDelay: Duration = .zero
     private var continuation: AsyncThrowingStream<String, Error>.Continuation?
     private var feeder: Task<Void, Never>?
 
@@ -123,7 +125,9 @@ final class FakeSpeechRecognizer: SpeechRecognizing {
         let (stream, continuation) = AsyncThrowingStream.makeStream(of: String.self, throwing: Error.self)
         self.continuation = continuation
         let delay = wordDelay
+        let initial = initialDelay
         feeder = Task {
+            try? await Task.sleep(for: initial)
             var text = ""
             for word in words {
                 try? await Task.sleep(for: delay)

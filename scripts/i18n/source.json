@@ -248,6 +248,14 @@
    "ko": "즐겨찾기",
    "en": "Favorites"
   },
+  "history.noFavorites": {
+   "ko": "즐겨찾기한 번역이 없어요",
+   "en": "No favorites yet"
+  },
+  "history.noFavorites.detail": {
+   "ko": "기록을 오른쪽으로 밀거나 결과의 별을 누르면 즐겨찾기가 돼요.",
+   "en": "Swipe a translation right or tap the star on a result."
+  },
   "history.search": {
    "ko": "기록 검색",
    "en": "Search history"
@@ -344,6 +352,50 @@
    "ko": "도착 언어",
    "en": "Translate to"
   },
+  "lookup.ai.failed": {
+   "ko": "지금은 설명을 만들 수 없어요",
+   "en": "Couldn't create an explanation right now"
+  },
+  "lookup.ai.source": {
+   "ko": "기기 안 AI 설명 · 사전 정보가 아니에요",
+   "en": "On-device AI explanation · not dictionary content"
+  },
+  "lookup.ai.title": {
+   "ko": "뜻풀이와 예문",
+   "en": "Meaning and examples"
+  },
+  "lookup.appleDictionary": {
+   "ko": "Apple 사전에서 보기",
+   "en": "Open in Apple Dictionary"
+  },
+  "lookup.appleDictionary.detail": {
+   "ko": "iPhone 내장 사전",
+   "en": "Built-in iPhone dictionary"
+  },
+  "lookup.candidates": {
+   "ko": "뜻 후보",
+   "en": "Possible meanings"
+  },
+  "lookup.meaning": {
+   "ko": "저장할 뜻",
+   "en": "Meaning to save"
+  },
+  "lookup.meaning.placeholder": {
+   "ko": "뜻을 고르거나 직접 적어 주세요",
+   "en": "Pick a meaning or type your own"
+  },
+  "lookup.placeholder": {
+   "ko": "찾을 단어나 표현",
+   "en": "Word or phrase"
+  },
+  "lookup.save": {
+   "ko": "단어장에 저장",
+   "en": "Save to Words"
+  },
+  "lookup.title": {
+   "ko": "단어 찾기",
+   "en": "Look up a word"
+  },
   "onboarding.languages.detail": {
    "ko": "지금 받아 두면 비행기 안에서도 바로 번역할 수 있어요.",
    "en": "Download now and translate right away, even on a plane."
@@ -395,6 +447,118 @@
   "onboarding.start": {
    "ko": "시작하기",
    "en": "Get started"
+  },
+  "recording.actionItems": {
+   "ko": "할 일",
+   "en": "Action items"
+  },
+  "recording.audioSize": {
+   "ko": "녹음 파일 크기",
+   "en": "Audio size"
+  },
+  "recording.bookmark": {
+   "ko": "중요 표시",
+   "en": "Mark as important"
+  },
+  "recording.bookmarks": {
+   "ko": "중요 표시한 문장",
+   "en": "Important"
+  },
+  "recording.defaultTitle %@": {
+   "ko": "녹음 %@",
+   "en": "Recording %@"
+  },
+  "recording.deleteAudio": {
+   "ko": "녹음 파일만 지우기",
+   "en": "Delete audio only"
+  },
+  "recording.deleteAudio.detail": {
+   "ko": "받아쓰기와 번역은 남아요.",
+   "en": "The transcript and translations are kept."
+  },
+  "recording.export": {
+   "ko": "PDF·텍스트·녹음 공유",
+   "en": "Share PDF, text and audio"
+  },
+  "recording.footer": {
+   "ko": "녹음과 받아쓰기는 이 기기 안에만 저장돼요. 말이 잠깐 멈추면 문장이 나뉘어요.",
+   "en": "Audio and transcripts stay on this device. A short pause starts a new sentence."
+  },
+  "recording.keyPoints": {
+   "ko": "핵심 내용",
+   "en": "Key points"
+  },
+  "recording.languages": {
+   "ko": "언어",
+   "en": "Languages"
+  },
+  "recording.length": {
+   "ko": "길이",
+   "en": "Length"
+  },
+  "recording.list": {
+   "ko": "녹음·회의록",
+   "en": "Recordings"
+  },
+  "recording.name": {
+   "ko": "제목",
+   "en": "Title"
+  },
+  "recording.notice.detail": {
+   "ko": "주변 사람에게 녹음한다는 사실을 알려 주세요.",
+   "en": "Let the people around you know you're recording."
+  },
+  "recording.notice.title": {
+   "ko": "녹음하기 전에",
+   "en": "Before you record"
+  },
+  "recording.paused": {
+   "ko": "일시 정지됨",
+   "en": "Paused"
+  },
+  "recording.recording": {
+   "ko": "녹음 중",
+   "en": "Recording"
+  },
+  "recording.saved": {
+   "ko": "저장한 녹음",
+   "en": "Saved recordings"
+  },
+  "recording.start": {
+   "ko": "녹음 시작",
+   "en": "Start recording"
+  },
+  "recording.stop": {
+   "ko": "녹음 끝내기",
+   "en": "Stop recording"
+  },
+  "recording.stop.title": {
+   "ko": "녹음을 끝낼까요?",
+   "en": "Stop recording?"
+  },
+  "recording.summarize": {
+   "ko": "요약·핵심·할 일 만들기",
+   "en": "Create summary, key points and to-dos"
+  },
+  "recording.summary": {
+   "ko": "요약",
+   "en": "Summary"
+  },
+  "recording.summary.source": {
+   "ko": "기기 안 AI 요약",
+   "en": "On-device AI summary"
+  },
+  "recording.title": {
+   "ko": "녹음",
+   "en": "Record"
+  },
+  "recording.transcript": {
+   "ko": "받아쓰기",
+   "en": "Transcript"
+  },
+  "recording.translate": {
+   "ko": "녹음하면서 번역하기",
+   "en": "Translate while recording"
   },
   "refine.alternatives": {
    "ko": "다른 표현",
@@ -716,17 +880,33 @@
    "ko": "마이크를 사용할 수 없어요",
    "en": "The microphone isn't available"
   },
+  "voice.error.code %@": {
+   "ko": "다시 해 보고, 계속되면 이 코드를 알려 주세요: %@",
+   "en": "Try again. If it keeps happening, report this code: %@"
+  },
   "voice.error.network": {
    "ko": "음성 인식 언어를 처음 받을 때 인터넷 연결이 한 번 필요해요",
    "en": "Connect to the internet once to download speech recognition"
+  },
+  "voice.error.noSpeech": {
+   "ko": "아무 말도 듣지 못했어요. 다시 눌러 말해 주세요.",
+   "en": "Didn't hear anything. Tap and speak again."
   },
   "voice.error.permission": {
    "ko": "설정에서 마이크와 음성 인식을 허용해 주세요",
    "en": "Allow microphone and speech recognition in Settings"
   },
+  "voice.error.recognizer": {
+   "ko": "음성 인식을 시작하지 못했어요",
+   "en": "Couldn't start speech recognition"
+  },
   "voice.error.unsupported": {
    "ko": "이 언어는 이 기기에서 음성 인식을 할 수 없어요",
    "en": "Speech recognition isn't available for this language on this device"
+  },
+  "voice.listening": {
+   "ko": "말씀하세요…",
+   "en": "Speak now…"
   },
   "voice.stop": {
    "ko": "멈추기",

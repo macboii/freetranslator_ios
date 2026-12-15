@@ -18,13 +18,15 @@ struct HistoryView: View {
                 if records.isEmpty {
                     ContentUnavailableView("history.empty.title", systemImage: "clock",
                                            description: Text("history.empty.detail"))
-                } else if visible.isEmpty {
-                    ContentUnavailableView.search(text: query)
                 } else {
+                    // The filter and the search field stay on screen even when nothing matches,
+                    // so the user can always get back.
                     list
                 }
             }
             .navigationTitle("tab.history")
+            .navigationBarTitleDisplayMode(.inline)
+            .contentMargins(.top, Spacing.xs, for: .scrollContent)
             .toolbar {
                 if !records.isEmpty {
                     ToolbarItem(placement: .topBarTrailing) {
@@ -54,7 +56,7 @@ struct HistoryView: View {
             (!favoritesOnly || record.isFavorite)
                 && (query.isEmpty
                     || record.sourceText.localizedCaseInsensitiveContains(query)
-                    || record.translatedText.localizedCaseInsensitiveContains(query))
+                    || record.shownTranslation.localizedCaseInsensitiveContains(query))
         }
     }
 
@@ -68,6 +70,21 @@ struct HistoryView: View {
                 .pickerStyle(.segmented)
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
+                .accessibilityIdentifier("history.filter")
+            }
+            if visible.isEmpty {
+                Section {
+                    Group {
+                        if !query.isEmpty {
+                            ContentUnavailableView.search(text: query)
+                        } else {
+                            ContentUnavailableView("history.noFavorites", systemImage: "star",
+                                                   description: Text("history.noFavorites.detail"))
+                        }
+                    }
+                    .listRowBackground(Color.clear)
+                    .accessibilityIdentifier("history.noResults")
+                }
             }
             ForEach(visible) { record in
                 Button {

@@ -35,3 +35,20 @@ final class LocalizationScreenshotUITests: XCTestCase {
                       "expected English UI for an unsupported device language")
     }
 }
+
+/// Largest accessibility text size: the busiest screen must not clip or overlap (IT-21).
+final class LargeTextScreenshotUITests: XCTestCase {
+    func testLargestTextSize() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing", "-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR",
+                               "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        let input = app.textViews["input"].exists ? app.textViews["input"] : app.textFields["input"]
+        XCTAssertTrue(input.waitForExistence(timeout: 15))
+        input.tap()
+        input.typeText("가까운 지하철역이 어디인가요?")
+        app.buttons["keyboard.done"].tap()
+        XCTAssertTrue(app.staticTexts["result.primary"].waitForExistence(timeout: 15))
+        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "/tmp/ft_xxxl_home.png"))
+    }
+}

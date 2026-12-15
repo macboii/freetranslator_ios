@@ -18,6 +18,10 @@ final class Dictation {
         case unsupported
         case needsNetwork
         case audio
+        /// Listening worked but nothing was recognized before the start window ran out.
+        case noSpeech
+        /// The recognizer failed; the code helps diagnose device-specific problems.
+        case recognizer(String)
     }
 
     private(set) var state: State = .idle
@@ -26,18 +30,24 @@ final class Dictation {
     private(set) var language: Language?
 
     var silenceTimeout: Duration
+    /// How long to wait for the first words. People take a moment to start talking after tapping.
+    var startTimeout: Duration
 
     private let recognizer: any SpeechRecognizing
     private let requestPermission: () async -> Bool
     @ObservationIgnored private var onFinish: ((String) -> Void)?
+    /// Called whenever a session ends normally, heard or not; continuous transcription restarts from here.
+    @ObservationIgnored private var onEnd: (() -> Void)?
     @ObservationIgnored private var listenTask: Task<Void, Never>?
     @ObservationIgnored private var silenceTask: Task<Void, Never>?
 
     init(recognizer: any SpeechRecognizing,
          silenceTimeout: Duration = .milliseconds(1500),
+         startTimeout: Duration = .seconds(5),
          requestPermission: @escaping () async -> Bool = SpeechPermissions.request) {
         self.recognizer = recognizer
         self.silenceTimeout = silenceTimeout
+        self.startTimeout = startTimeout
         self.requestPermission = requestPermission
     }
 
@@ -48,10 +58,11 @@ final class Dictation {
     }
 
     /// Starts listening. `onFinish` gets the final text once, unless cancelled or nothing was heard.
-    func start(language: Language, onFinish: @escaping (String) -> Void) {
+    func start(language: Language, onEnd: (() -> Void)? = nil, onFinish: @escaping (String) -> Void) {
         cancel()
         self.language = language
         self.onFinish = onFinish
+        self.onEnd = onEnd
         text = ""
         failure = nil
         state = .starting
@@ -68,6 +79,7 @@ final class Dictation {
     /// Ends listening without delivering anything.
     func cancel() {
         onFinish = nil
+        onEnd = nil
         recognizer.stop()
         listenTask?.cancel()
         silenceTask?.cancel()
@@ -104,23 +116,32 @@ final class Dictation {
             let stream = try await recognizer.start(language: language)
             guard !Task.isCancelled else { return }
             state = .listening
-            armSilenceTimer()
+            // Before the first words only the longer start window applies; after that, a short pause ends it.
+            armSilenceTimer(startTimeout)
             for try await transcript in stream {
                 guard !Task.isCancelled else { return }
                 text = transcript
-                armSilenceTimer()
+                if !transcript.trimmingCharacters(in: .whitespaces).isEmpty {
+                    armSilenceTimer(silenceTimeout)
+                }
             }
             finish()
         } catch SpeechRecognitionError.unsupported {
             fail(.unsupported)
+        } catch SpeechRecognitionError.audioUnavailable {
+            fail(.audio)
         } catch {
-            if text.isEmpty { fail(.audio) } else { finish() }
+            if text.isEmpty {
+                let ns = error as NSError
+                fail(.recognizer("\(ns.domain) \(ns.code)"))
+            } else {
+                finish()
+            }
         }
     }
 
-    private func armSilenceTimer() {
+    private func armSilenceTimer(_ timeout: Duration) {
         silenceTask?.cancel()
-        let timeout = silenceTimeout
         silenceTask = Task {
             try? await Task.sleep(for: timeout)
             guard !Task.isCancelled else { return }
@@ -134,15 +155,24 @@ final class Dictation {
         recognizer.stop()
         state = .idle
         let callback = onFinish
+        let ended = onEnd
         onFinish = nil
+        onEnd = nil
         let final = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !final.isEmpty { callback?(final) }
+        if !final.isEmpty {
+            callback?(final)
+        } else if ended == nil, callback != nil {
+            // One-shot listening (not continuous recording) that heard nothing.
+            failure = .noSpeech
+        }
+        ended?()
     }
 
     private func fail(_ reason: Failure) {
         silenceTask?.cancel()
         recognizer.stop()
         onFinish = nil
+        onEnd = nil
         failure = reason
         state = .idle
     }

@@ -18,6 +18,7 @@ struct TranslateView: View {
                 VStack(spacing: Spacing.m) {
                     LanguageBar(model: model, picker: $picker)
                     InputCard(text: $model.inputText, focused: $inputFocused,
+                              isListening: environment.dictation.isActive && model.inputText.isEmpty,
                               detected: model.isAutoDetect ? model.detected : nil,
                               language: model.effectiveSource,
                               onClear: { model.clear() },
@@ -26,17 +27,29 @@ struct TranslateView: View {
                                   model.translateNow()
                               })
                     ResultSection(expandedText: $expandedText)
-                    EntryButtons(picker: $picker)
                     if model.inputText.isEmpty {
                         RecentTranslations()
                     }
                 }
                 .padding(.horizontal, Spacing.m)
+                .padding(.top, Spacing.xs)
                 .padding(.bottom, Spacing.xl)
                 .animation(.default, value: model.phase)
                 .animation(.default, value: model.isComparisonOpen)
             }
             .scrollDismissesKeyboard(.interactively)
+            // Entry buttons stay pinned above the tab bar so long results never push them away.
+            // While typing they step aside for the keyboard.
+            .safeAreaInset(edge: .bottom) {
+                if !inputFocused {
+                    EntryButtons(picker: $picker)
+                        .padding(.vertical, Spacing.xs)
+                        .frame(maxWidth: .infinity)
+                        .background(.bar)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+            }
+            .animation(.snappy, value: inputFocused)
             .onAppear {
                 LaunchMetrics.markFirstScreen()
                 LaunchMetrics.trace("firstScreen")
@@ -52,6 +65,8 @@ struct TranslateView: View {
             }
             .background(Color(.systemGroupedBackground))
             .navigationTitle("tab.translate")
+            // Inline title keeps the input close to the top; a large title wastes a full row on the home screen.
+            .navigationBarTitleDisplayMode(.inline)
             .sheet(item: $picker) { side in
                 LanguagePickerView(side: side)
             }
@@ -124,6 +139,7 @@ private struct LanguageBar: View {
 private struct InputCard: View {
     @Binding var text: String
     var focused: FocusState<Bool>.Binding
+    let isListening: Bool
     let detected: Language?
     let language: Language?
     let onClear: () -> Void
@@ -134,6 +150,14 @@ private struct InputCard: View {
             TextField("translate.input.placeholder", text: $text, axis: .vertical)
                 .font(.title3)
                 .lineLimit(3...12)
+                .overlay(alignment: .topLeading) {
+                    // Covers the placeholder until the first words arrive.
+                    if isListening {
+                        ListeningIndicator()
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Color(.secondarySystemGroupedBackground))
+                    }
+                }
                 .focused(focused)
                 .environment(\.layoutDirection, language?.layoutDirection ?? .leftToRight)
                 .accessibilityIdentifier("input")

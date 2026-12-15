@@ -16,6 +16,7 @@ struct ConversationView: View {
         .padding(.horizontal, Spacing.s)
         .background(Color(.systemGroupedBackground))
         .task { await model.loadSpeechSupport() }
+        .dictationFailureAlert(model.dictation)
         .onDisappear { model.end(saving: false) }
         .animation(.default, value: model.layout)
         .persistentSystemOverlays(.hidden)

@@ -3,7 +3,9 @@ import SwiftData
 
 enum SchemaV1: VersionedSchema {
     static let versionIdentifier = Schema.Version(1, 0, 0)
-    static var models: [any PersistentModel.Type] { [TranslationRecord.self, VocabItem.self, VocabFolder.self] }
+    static var models: [any PersistentModel.Type] {
+        [TranslationRecord.self, VocabItem.self, VocabFolder.self, RecordingItem.self]
+    }
 
     @Model
     final class TranslationRecord {
@@ -69,6 +71,43 @@ enum SchemaV1: VersionedSchema {
         }
     }
 
+    /// A recording with its transcript and translations (F27).
+    @Model
+    final class RecordingItem {
+        var id: UUID
+        var title: String
+        var createdAt: Date
+        var duration: TimeInterval
+        var sourceLanguage: String
+        var targetLanguage: String
+        /// File name inside `RecordingStore.directory`; nil once the user deletes the audio.
+        var audioFileName: String?
+        var segmentsData: Data
+        var summaryData: Data?
+
+        init(id: UUID = UUID(), title: String, duration: TimeInterval, sourceLanguage: String,
+             targetLanguage: String, audioFileName: String?, segments: [RecordingSegment]) {
+            self.id = id
+            self.title = title
+            self.createdAt = .now
+            self.duration = duration
+            self.sourceLanguage = sourceLanguage
+            self.targetLanguage = targetLanguage
+            self.audioFileName = audioFileName
+            self.segmentsData = (try? JSONEncoder().encode(segments)) ?? Data()
+        }
+
+        var segments: [RecordingSegment] {
+            get { (try? JSONDecoder().decode([RecordingSegment].self, from: segmentsData)) ?? [] }
+            set { segmentsData = (try? JSONEncoder().encode(newValue)) ?? Data() }
+        }
+
+        var summary: RecordingSummary? {
+            get { summaryData.flatMap { try? JSONDecoder().decode(RecordingSummary.self, from: $0) } }
+            set { summaryData = newValue.flatMap { try? JSONEncoder().encode($0) } }
+        }
+    }
+
     @Model
     final class VocabFolder {
         var id: UUID
@@ -87,6 +126,7 @@ enum SchemaV1: VersionedSchema {
 typealias TranslationRecord = SchemaV1.TranslationRecord
 typealias VocabItem = SchemaV1.VocabItem
 typealias VocabFolder = SchemaV1.VocabFolder
+typealias RecordingItem = SchemaV1.RecordingItem
 
 enum Persistence {
     static func makeContainer(inMemory: Bool) throws -> ModelContainer {

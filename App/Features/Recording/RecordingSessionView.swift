@@ -1,0 +1,149 @@
+import SwiftUI
+import FTCore
+
+/// Live recording screen: elapsed time, always-visible recording mark, sentences with translations.
+struct RecordingSessionView: View {
+    @State var model: RecordingSessionModel
+    let onSaved: (RecordingItem) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var confirmStop = false
+    @State private var title = ""
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 0) {
+                header
+                ScrollViewReader { proxy in
+                    List {
+                        ForEach(model.segments) { segment in
+                            SegmentRow(segment: segment, showsTranslation: model.isTranslating)
+                                .id(segment.id)
+                        }
+                        if !model.liveText.isEmpty {
+                            Text(model.liveText)
+                                .foregroundStyle(.secondary)
+                                .id("live")
+                        }
+                    }
+                    .listStyle(.plain)
+                    .onChange(of: model.segments.count) { _, _ in
+                        withAnimation { proxy.scrollTo(model.segments.last?.id, anchor: .bottom) }
+                    }
+                }
+                controls
+            }
+            .navigationTitle("recording.title")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("action.cancel", role: .cancel) {
+                        model.discard()
+                        dismiss()
+                    }
+                }
+            }
+            .task { await model.start() }
+            .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
+            .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+            .alert("recording.stop.title", isPresented: $confirmStop) {
+                TextField("recording.name", text: $title)
+                Button("action.cancel", role: .cancel) {}
+                Button("conversation.save") {
+                    if let item = model.finish(title: title.isEmpty ? defaultTitle : title) {
+                        onSaved(item)
+                    }
+                    dismiss()
+                }
+            }
+        }
+        .interactiveDismissDisabled()
+    }
+
+    private var defaultTitle: String {
+        String(localized: "recording.defaultTitle \(Date.now.formatted(date: .abbreviated, time: .shortened))")
+    }
+
+    private var header: some View {
+        HStack(spacing: Spacing.s) {
+            Circle()
+                .fill(model.state == .recording ? Color.red : Color.secondary)
+                .frame(width: 12, height: 12)
+                .accessibilityHidden(true)
+            Text(verbatim: RecordingExport.timestamp(model.elapsed))
+                .font(.title2.monospacedDigit().weight(.semibold))
+            Text(model.state == .paused ? "recording.paused" : "recording.recording")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            Spacer()
+            Text(verbatim: "\(model.source.displayName)\(model.target.map { " → \($0.displayName)" } ?? "")")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+        .padding(Spacing.m)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("recording.header")
+    }
+
+    @ViewBuilder
+    private var controls: some View {
+        if case .failed(let message) = model.state {
+            Label(message, systemImage: "exclamationmark.triangle").padding(Spacing.m)
+        } else {
+            HStack(spacing: Spacing.l) {
+                Button { model.bookmarkLatest() } label: {
+                    Label("recording.bookmark", systemImage: "bookmark").labelStyle(.iconOnly)
+                        .font(.title2).frame(width: 56, height: 56)
+                        .background(Color(.secondarySystemGroupedBackground), in: Circle())
+                }
+                .disabled(model.segments.isEmpty)
+                Button { model.togglePause() } label: {
+                    Image(systemName: model.state == .paused ? "record.circle" : "pause.fill")
+                        .font(.title2).frame(width: 56, height: 56)
+                        .background(Color(.secondarySystemGroupedBackground), in: Circle())
+                }
+                .accessibilityLabel(Text(model.state == .paused ? "camera.resume" : "camera.pause"))
+                Button { confirmStop = true } label: {
+                    Image(systemName: "stop.fill")
+                        .font(.title).foregroundStyle(.white)
+                        .frame(width: 72, height: 72)
+                        .background(Color.red, in: Circle())
+                }
+                .accessibilityLabel(Text("recording.stop"))
+                .accessibilityIdentifier("recording.stop")
+            }
+            .buttonStyle(.plain)
+            .padding(.vertical, Spacing.m)
+        }
+    }
+}
+
+struct SegmentRow: View {
+    let segment: RecordingSegment
+    let showsTranslation: Bool
+
+    var body: some View {
+        HStack(alignment: .top, spacing: Spacing.s) {
+            Text(verbatim: RecordingExport.timestamp(segment.start))
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(.secondary)
+                .frame(minWidth: 44, alignment: .leading)
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                Text(segment.original).font(.body)
+                if showsTranslation {
+                    if let translation = segment.translation {
+                        Text(translation).font(.body).foregroundStyle(Color.accentColor)
+                        if segment.engine == Engine.mlKit.description { EngineLabel(engine: .mlKit) }
+                    } else {
+                        Text(segment.original).font(.body).redacted(reason: .placeholder)
+                    }
+                }
+            }
+            Spacer(minLength: 0)
+            if segment.bookmarked {
+                Image(systemName: "bookmark.fill").foregroundStyle(.orange)
+                    .accessibilityLabel(Text("recording.bookmark"))
+            }
+        }
+        .padding(.vertical, Spacing.xxs)
+    }
+}

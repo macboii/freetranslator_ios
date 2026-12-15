@@ -99,6 +99,7 @@ final class AnalyzerSpeechRecognizer: SpeechRecognizing {
             return
         }
         let transcriber = makeTranscriber(locale: locale)
+        _ = try? await AssetInventory.reserve(locale: locale)
         let analyzer = SpeechAnalyzer(modules: [transcriber])
         let reader = Task {
             var finalized = ""

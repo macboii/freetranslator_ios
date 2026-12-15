@@ -27,6 +27,33 @@ import FTCore
         #expect(dictation.state == .idle)
     }
 
+    /// Regression for "tap Voice, start talking, nothing happens": the first words arrive after
+    /// several times the silence timeout but within the start window, so listening must not end.
+    @Test func firstWordsLaterThanSilenceTimeoutAreNotCutOff() async {
+        let recognizer = FakeSpeechRecognizer()
+        recognizer.wordDelay = .milliseconds(5)
+        recognizer.initialDelay = .milliseconds(300)
+        let dictation = Dictation(recognizer: recognizer, silenceTimeout: .milliseconds(80),
+                                  startTimeout: .seconds(2), requestPermission: { true })
+        var delivered: String?
+        dictation.start(language: .korean) { delivered = $0 }
+        await waitUntilIdle(dictation)
+        #expect(delivered == "역이 어디에 있나요")
+        #expect(dictation.failure == nil)
+    }
+
+    @Test func hearingNothingTellsTheUser() async {
+        let recognizer = FakeSpeechRecognizer()
+        recognizer.script = ["ko": ""]
+        let dictation = Dictation(recognizer: recognizer, silenceTimeout: .milliseconds(50),
+                                  startTimeout: .milliseconds(100), requestPermission: { true })
+        var delivered: String?
+        dictation.start(language: .korean) { delivered = $0 }
+        await waitUntilIdle(dictation)
+        #expect(delivered == nil)
+        #expect(dictation.failure == .noSpeech)
+    }
+
     @Test func permissionDeniedReportsFailure() async {
         let (dictation, _) = makeDictation(granted: false)
         var delivered: String?

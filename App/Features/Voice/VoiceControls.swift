@@ -10,6 +10,7 @@ struct EntryButtons: View {
     @State private var waitingForSourceToListen = false
     @State private var conversation: ConversationModel?
     @State private var showCamera = false
+    @State private var showRecordings = false
     @State private var voiceSupported = true
 
     private var dictation: Dictation { environment.dictation }
@@ -30,6 +31,12 @@ struct EntryButtons: View {
                 showCamera = true
             }
             Spacer()
+            entry(title: "recording.title", systemImage: "waveform.badge.mic", prominent: false, id: "entry.recording") {
+                dictation.cancel()
+                speech.stop()
+                showRecordings = true
+            }
+            Spacer()
             entry(title: "conversation.title", systemImage: "bubble.left.and.bubble.right.fill",
                   prominent: false, id: "entry.conversation") {
                 dictation.cancel()
@@ -38,7 +45,7 @@ struct EntryButtons: View {
             }
             Spacer()
         }
-        .padding(.top, Spacing.xs)
+
         .onChange(of: dictation.text) { _, text in
             if dictation.isActive { model.inputText = text }
         }
@@ -60,14 +67,10 @@ struct EntryButtons: View {
         .fullScreenCover(isPresented: $showCamera) {
             CameraView()
         }
-        .alert(failureTitle, isPresented: failureBinding) {
-            if dictation.failure == .permissionDenied {
-                Button("action.openSettings") {
-                    if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
-                }
-            }
-            Button("action.ok", role: .cancel) { dictation.clearFailure() }
+        .sheet(isPresented: $showRecordings) {
+            RecordingsView()
         }
+        .dictationFailureAlert(dictation)
     }
 
     private func entry(title: LocalizedStringKey, systemImage: String, prominent: Bool, id: String,
@@ -75,8 +78,8 @@ struct EntryButtons: View {
         Button(action: action) {
             VStack(spacing: Spacing.xs) {
                 Image(systemName: systemImage)
-                    .font(.title2)
-                    .frame(width: 64, height: 64)
+                    .font(.title3)
+                    .frame(width: 52, height: 52)
                     .background(prominent ? (dictation.isActive ? Color.red : Color.accentColor)
                                           : Color(.secondarySystemGroupedBackground),
                                 in: Circle())
@@ -84,9 +87,13 @@ struct EntryButtons: View {
                 Text(title)
                     .font(.footnote.weight(.medium))
                     .foregroundStyle(.primary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
         }
         .buttonStyle(.plain)
+        // The pinned bar must stay one row at every text size; VoiceOver still reads the full label.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .accessibilityIdentifier(id)
     }
 
@@ -117,19 +124,6 @@ struct EntryButtons: View {
                     speech.speak(result, language: model.target)
                 }
             }
-        }
-    }
-
-    private var failureBinding: Binding<Bool> {
-        Binding(get: { dictation.failure != nil }, set: { if !$0 { dictation.clearFailure() } })
-    }
-
-    private var failureTitle: LocalizedStringKey {
-        switch dictation.failure {
-        case .permissionDenied: "voice.error.permission"
-        case .unsupported: "voice.error.unsupported"
-        case .needsNetwork: "voice.error.network"
-        case .audio, .none: "voice.error.audio"
         }
     }
 }

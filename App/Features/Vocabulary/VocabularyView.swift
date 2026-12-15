@@ -21,19 +21,17 @@ struct VocabularyView: View {
     var body: some View {
         NavigationStack {
             Group {
-                if items.isEmpty {
-                    ContentUnavailableView("vocabulary.empty.title", systemImage: "bookmark",
-                                           description: Text("vocabulary.empty.detail"))
-                } else {
-                    list
-                }
+                list
             }
             .navigationTitle("tab.vocabulary")
+            .navigationBarTitleDisplayMode(.inline)
+            .contentMargins(.top, Spacing.xs, for: .scrollContent)
             .toolbar { toolbar }
             .fullScreenCover(item: Binding(get: { reviewing.map(ReviewDeck.init) }, set: { if $0 == nil { reviewing = nil } })) { deck in
                 ReviewView(items: deck.items)
             }
             .fullScreenCover(item: $expanded) { ExpandedTextView(item: $0) }
+
             .alert("vocabulary.folder.new", isPresented: $showNewFolder) {
                 TextField("vocabulary.folder.name", text: $newFolderName)
                 Button("action.cancel", role: .cancel) { newFolderName = "" }
@@ -62,6 +60,21 @@ struct VocabularyView: View {
 
     private var list: some View {
         List {
+            // The dictionary lookup is always on top; the search field below finds saved words.
+            Section {
+                WordLookupPanel()
+                    .listRowInsets(EdgeInsets(top: Spacing.xs, leading: 0, bottom: Spacing.xs, trailing: 0))
+                    .listRowBackground(Color.clear)
+            }
+            if items.isEmpty {
+                Section {
+                    VStack(alignment: .leading, spacing: Spacing.xxs) {
+                        Label("vocabulary.empty.title", systemImage: "bookmark").font(.headline)
+                        Text("vocabulary.empty.detail").font(.subheadline).foregroundStyle(.secondary)
+                    }
+                    .padding(.vertical, Spacing.xs)
+                }
+            } else {
             Section {
                 reviewButton
                     .listRowInsets(EdgeInsets())
@@ -101,6 +114,7 @@ struct VocabularyView: View {
                         }
                     }
                 }
+            }
             }
         }
         .searchable(text: $query, prompt: Text("vocabulary.search"))

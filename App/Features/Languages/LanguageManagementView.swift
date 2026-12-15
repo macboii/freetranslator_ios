@@ -53,6 +53,8 @@ struct LanguageManagementView: View {
             }
         }
         .navigationTitle("languages.manage.title")
+        .navigationBarTitleDisplayMode(.inline)
+        .contentMargins(.top, Spacing.xs, for: .scrollContent)
         .task { await reload() }
         .confirmationDialog("languages.manage.delete.confirm", isPresented: deletingBinding, titleVisibility: .visible,
                             presenting: deleting) { language in

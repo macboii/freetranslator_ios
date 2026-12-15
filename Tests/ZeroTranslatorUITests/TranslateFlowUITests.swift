@@ -48,7 +48,10 @@ final class TranslateFlowUITests: XCTestCase {
         XCTAssertTrue(mlKit.waitForExistence(timeout: wait))
         XCTAssertTrue(app.staticTexts["compare.text.appleStandard"].exists)
 
-        app.buttons["compare.use.mlKit"].tap()
+        // The comparison list can sit under the pinned entry bar; scroll it into view like a user would.
+        let use = app.buttons["compare.use.mlKit"]
+        if !use.isHittable { app.swipeUp() }
+        use.tap()
         XCTAssertTrue(primaryResult.waitForExistence(timeout: wait))
         XCTAssertTrue(primaryResult.label.hasPrefix("[MLK]"))
     }

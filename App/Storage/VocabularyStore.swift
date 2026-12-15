@@ -16,7 +16,8 @@ final class VocabularyStore {
 
     /// Saves a translation. The same term and language pair is kept once (the meaning is refreshed).
     @discardableResult
-    func save(term: String, meaning: String, pair: LanguagePair, folder: VocabFolder? = nil) -> VocabItem {
+    func save(term: String, meaning: String, pair: LanguagePair, folder: VocabFolder? = nil,
+              isPhrase: Bool? = nil) -> VocabItem {
         let trimmed = term.trimmingCharacters(in: .whitespacesAndNewlines)
         let source = pair.source.code
         let target = pair.target.code
@@ -30,7 +31,7 @@ final class VocabularyStore {
             return existing
         }
         let item = VocabItem(term: trimmed, meaning: meaning, sourceLanguage: source, targetLanguage: target,
-                             isPhrase: LeitnerScheduler.isPhrase(trimmed), folder: folder)
+                             isPhrase: isPhrase ?? LeitnerScheduler.isPhrase(trimmed), folder: folder)
         context.insert(item)
         try? context.save()
         return item

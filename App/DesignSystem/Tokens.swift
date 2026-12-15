@@ -81,6 +81,7 @@ struct IconButton: View {
         }
         .buttonStyle(.plain)
         .foregroundStyle(tint)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .accessibilityLabel(Text(label))
     }
 }
