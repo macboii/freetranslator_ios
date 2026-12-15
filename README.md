@@ -1,4 +1,4 @@
-# FreeTranslator (코드명)
+# Zero Translator
 
 iPhone 전용 무료 오프라인 번역기. 현재 기획·검증 단계이며 코드는 아직 없습니다.
 

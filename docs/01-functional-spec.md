@@ -17,6 +17,7 @@
   - 연령 등급은 4+를 목표로 한다. 자유 대화형 AI 기능을 넣지 않고, AI 모델은 번역·다듬기에만 쓴다.
   - 처음 쓰는 사람도 설명 없이 쓸 수 있어야 한다: 첫 화면에서 바로 번역, 설정 없이 동작, 전문 용어 없음.
 - 최소 iOS 18.0 (iPhone XS·XR 이후). **[확정]**
+- 이름: **Zero Translator** — 비용 0, 로그인 0, 인터넷 0.
 - 한 줄 약속: **평생 무료. 로그인 없이. 인터넷 없이.**
 - 목표는 "언어가 가장 많은 번역기"가 아니라 "부담 없이 설치해서 계속 쓰는 번역기".
 
@@ -201,35 +202,36 @@ Translate Now(Air Apps)는 기능 범위와 시장만 참고한다. 코드·디�
 | 번역 엔진 최종 구성 | Phase 0 S3·S7 | 검증 결과가 나오기 전까지 어떤 엔진도 최종 확정하지 않는다. 현재 구성은 기본안 |
 | 외부 다운로드형 모델 도입 여부 | Phase 0 S7 | Hy-MT3·Hy-MT2·Index-Translate·TranslateGemma 비교 후 |
 | 키보드 방식(A/B/C) | Phase 0 S4 | |
-| 앱 이름 | App Store Connect 등록 시 확정 | 잠정 **Interlo**(→ §7). 코드명은 FreeTranslator |
+| 앱 이름 | 확정 | **Zero Translator**(→ §7). App Store Connect 등록으로 최종 확인 |
 | 수익 방식 | 정해짐 | 자사 앱 홍보(F11). 구독·결제·제3자 광고 없음 |
 | 번들 ID·개발 팀 | 잠정 결정 | 팀 `C99FYNBPWW`, 번들 ID `com.appscape.translator`(→ §7) |
 | Google 표기의 세부 적용 | 출시 전 | "Translate with Google" 버튼 문구 적용 범위 등 미해결 항목(`docs/spikes/S2-mlkit-compliance.md`) |
 
-## 7. 이름과 식별자 (2026-12-15 갱신)
+## 7. 이름과 식별자 (2026-12-15 확정)
 
 | 항목 | 값 | 상태 |
 | --- | --- | --- |
-| 앱 이름 | 사용자 희망: **Open Translator** | **미확정 — 아래 충돌 때문에 사용자 결정 필요** |
-| 대안 | Interlo(브랜드) + 설명어, 예비 Polyvo | |
-| 번들 ID | `com.appscape.translator` | 잠정. 이름과 무관하게 지어 이름이 바뀌어도 유지 |
+| 앱 이름 | **Zero Translator** | 사용자 확정. App Store Connect 등록으로 최종 확인 필요 |
+| 한국어 표기 | Zero 번역기 (홈 화면 이름은 `Zero Translator` 또는 `Zero 번역기` 중 등록 시 결정) | |
+| 부제 | 한국: `로그인·인터넷 없이 번역` / 영어: `No login. Works offline.` | 제안 |
+| 이름의 뜻 | 비용 0, 로그인 0, 인터넷 0 | 온보딩 첫 장 문구로 활용 |
+| 번들 ID | `com.appscape.translator` | 잠정. 이름과 무관 |
 | 키보드 확장 | `com.appscape.translator.keyboard` | |
 | App Group | `group.com.appscape.translator` | |
 | 개발 팀 | `C99FYNBPWW` (Sung Bang) | 이 Mac의 서명 인증서와 기존 프로젝트에서 확인 |
+| 코드명 | FreeTranslator (폴더·타깃 이름은 그대로 둔다) | |
 
-### "Open Translator" 검토 결과: 그대로는 권하지 않음
+### 검토 결과 (2026-12-15 웹 검색)
 
-- **같은 이름의 경쟁 앱이 App Store에 있다.** "Open Translator: AI Voice"(id6754545105). 기기 내 AI 번역·오프라인·음성 번역을 내세우는 무료(인앱 결제) 앱으로, 우리 앱과 범주와 강조점이 거의 같다.
-  - 정확히 같은 문자열이 아니면 등록 자체는 될 수도 있다. 그러나 같은 범주에서 핵심 이름이 같으면 (1) 사용자가 두 앱을 혼동하고 (2) 상대가 App Store 이름 분쟁을 제기하거나 상표를 주장할 수 있고 (3) 검색하면 상대 앱이 먼저 나온다.
-- **"Open"이 주는 오해.** 오픈소스라는 인상을 주는데 이 앱은 오픈소스로 배포할 계획이 정해지지 않았다. OpenAI 관련 앱으로 보일 수도 있다("OpenAI Translator"라는 다른 프로젝트가 있다).
-- 같은 이름의 오래된 오픈소스 프로젝트(SourceForge, 2003)도 있다.
-- 좋은 점: 뜻이 쉽고 "누구에게나 열린 번역기"라는 방향과 맞으며 검색어 "translator"를 포함한다.
-- 이전 후보: EZ Translator는 동명 앱(id1527906541)이 있어 제외. "Free"는 심사 지침(2.3.7)상 이름·부제에 넣지 않는다. 이름에 Google·Apple은 쓸 수 없다.
+- App Store에서 "Zero Translator"라는 이름의 앱은 찾지 못했다. "제로 번역기"도 없었다.
+- **주의할 점 하나:** Timekettle의 번역 기기 중 "ZERO"라는 제품이 있고 "ZERO translator"로 소개된 적이 있다. 휴대폰에 꽂는 하드웨어이고 전용 앱 이름은 Timekettle이라 앱 이름이 겹치지는 않지만, 같은 번역 분야의 제품명이다. 상표 등록 여부는 확인하지 못했다(법률 의견 아님).
+  - 대응: 아이콘·문구에서 그 제품과 닮은 표현(이어폰·기기 이미지, "ZERO" 전체 대문자 단독 표기)을 쓰지 않는다. 이름은 항상 "Zero Translator" 전체로 쓴다.
+- "Zero"는 가격 표현("Free", "$0")이 아니므로 심사 지침 2.3.7에 걸릴 가능성은 낮다고 본다. 부제에는 "무료"를 넣지 않는다.
+- 이름에 Google·Apple을 넣지 않는다는 조건을 충족한다.
+- 최종 확인은 App Store Connect에서 앱 레코드를 만들 때만 된다. 예비 이름: Interlo.
 
-### 선택지
+### 검토했다가 제외한 이름
 
-1. **고유 브랜드 + 설명어 (권장)**: `Interlo - 오프라인 번역기` / `Interlo: Offline Translator`. "열린·무료" 메시지는 부제와 설명문에서 말한다.
-2. **Open Translator를 쓰되 위험을 감수**: App Store Connect에서 등록을 시도하고, 거절·분쟁 시 1번으로 바꾼다. 번들 ID가 이름과 무관하므로 바꾸는 비용은 스토어 메타데이터와 아이콘 정도다.
-3. "Open"을 살린 다른 고유 이름을 새로 찾는다(추가 조사 필요).
-
-상표 등록 여부는 확인하지 못했다(검색 결과일 뿐 법률 의견 아님). 이름은 App Store Connect 레코드를 만들기 전까지 개발을 막지 않는다. 코드명은 계속 FreeTranslator다.
+- EZ Translator: 동명 앱 있음(id1527906541).
+- Open Translator: 같은 범주의 "Open Translator: AI Voice"(id6754545105)가 있고 오픈소스·OpenAI로 오해될 수 있음.
+- Free Translator: 이름·부제에 가격 표현을 넣지 말라는 심사 지침.

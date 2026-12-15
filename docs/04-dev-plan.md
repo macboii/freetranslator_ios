@@ -25,7 +25,8 @@
 ## 사용자가 준비할 것 (Phase 0 시작 전)
 
 - [x] Apple Developer 팀 ID와 번들 ID — 팀 `C99FYNBPWW`, 번들 ID `com.appscape.translator`(잠정, `01` §7)
-- [ ] 앱 이름 결정(`01` §7: Open Translator는 동명 경쟁 앱이 있음) 후 App Store Connect에서 앱 레코드를 만들어 등록 가능 여부 확인
+- [x] 앱 이름 결정: Zero Translator(`01` §7)
+- [ ] App Store Connect에서 앱 레코드를 만들어 이름 등록 가능 여부 확인
 - [ ] 테스트 기기: Apple Intelligence 지원 iPhone(15 Pro 이상, iOS 26.4+) 1대 + 미지원 iPhone 1대
 - [ ] (선택) iOS 18 시뮬레이터 런타임 또는 iOS 18 기기
 

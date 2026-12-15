@@ -1,6 +1,6 @@
 # FreeTranslator (코드명)
 
-iPhone 전용 무료 오프라인 번역기. `FreeTranslator`는 코드명이고 앱 이름은 미확정이다(`docs/01` §7).
+iPhone 전용 무료 오프라인 번역기. 앱 이름은 **Zero Translator**이고 `FreeTranslator`는 코드명(폴더·타깃 이름)이다(`docs/01` §7).
 대상은 전 연령(관광객·학생·성인). 처음 쓰는 사람도 설명 없이 쓸 수 있어야 한다.
 팀 `C99FYNBPWW` · 번들 ID `com.appscape.translator` · UI 언어 한국어·영어.
 
