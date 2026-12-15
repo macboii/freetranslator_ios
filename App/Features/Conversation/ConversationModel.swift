@@ -135,11 +135,17 @@ final class ConversationModel {
 
     private func other(_ side: Side) -> Side { side == .me ? .partner : .me }
 
+    /// Engine per language pair, chosen once: checking every engine's status on every turn was
+    /// part of the delay before the spoken translation.
+    @ObservationIgnored private var engines: [LanguagePair: Engine] = [:]
+
     private func translate(turnAt index: Int) async {
         let turn = turns[index]
         let pair = LanguagePair(source: language(of: turn.side), target: language(of: other(turn.side)))
-        let plan = router.route(pair, statuses: await registry.statuses(for: pair), context: .conversation)
-        guard let engine = plan.primary else {
+        if engines[pair] == nil {
+            engines[pair] = router.route(pair, statuses: await registry.statuses(for: pair), context: .conversation).primary
+        }
+        guard let engine = engines[pair] else {
             turns[index].failed = true
             return
         }

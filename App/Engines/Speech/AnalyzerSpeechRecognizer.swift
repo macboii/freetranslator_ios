@@ -21,7 +21,7 @@ final class SpeechDiagnostics: Sendable {
 final class AnalyzerSpeechRecognizer: SpeechRecognizing, DiagnosticReporting {
     var diagnosticSummary: String { diagnostics.summary }
     private let audioEngine = AVAudioEngine()
-    private var inputContinuation: AsyncStream<AnalyzerInput>.Continuation?
+    private var inputContinuation: AsyncStream<MicBuffer>.Continuation?
     private var session: Task<Void, Never>?
     let diagnostics = SpeechDiagnostics()
     private static let log = Logger(subsystem: "com.appscape.translator", category: "speech")
@@ -42,34 +42,42 @@ final class AnalyzerSpeechRecognizer: SpeechRecognizing, DiagnosticReporting {
     func start(languages: [Language]) async throws -> AsyncThrowingStream<Transcript, Error> {
         stop()
         let identifiers = languages.map(SpeechLocale.identifier(for:))
-        guard !identifiers.isEmpty, let format = await Self.audioFormat(identifiers: identifiers) else {
-            throw SpeechRecognitionError.unsupported
-        }
+        guard !identifiers.isEmpty else { throw SpeechRecognitionError.unsupported }
 
-        let (inputs, inputContinuation) = AsyncStream.makeStream(of: AnalyzerInput.self)
-        self.inputContinuation = inputContinuation
+        // The microphone starts before the model's audio format is looked up (up to a few seconds on
+        // first use) and keeps its buffers until then, so the first words are never lost
+        // (device report 2026-12-15: recordings missed their first seconds).
+        let (raw, rawContinuation) = AsyncStream.makeStream(of: MicBuffer.self)
+        self.inputContinuation = rawContinuation
+        let hardware: AVAudioFormat
         do {
             try AudioSessionController.activate()
             let node = audioEngine.inputNode
-            let hardware = node.outputFormat(forBus: 0)
+            hardware = node.outputFormat(forBus: 0)
             diagnostics.reset(rate: hardware.sampleRate)
-            guard hardware.sampleRate > 0,
-                  let tap = Self.tap(from: hardware, to: format, into: inputContinuation, diagnostics: diagnostics) else {
-                throw SpeechRecognitionError.audioUnavailable
-            }
-            node.installTap(onBus: 0, bufferSize: 4096, format: hardware, block: tap)
+            guard hardware.sampleRate > 0 else { throw SpeechRecognitionError.audioUnavailable }
+            node.installTap(onBus: 0, bufferSize: 4096, format: hardware, block: Self.tap(into: rawContinuation))
             audioEngine.prepare()
             try audioEngine.start()
         } catch {
             stop()
             throw SpeechRecognitionError.audioUnavailable
         }
+        guard let format = await Self.audioFormat(identifiers: identifiers),
+              let converter = AVAudioConverter(from: hardware, to: format) else {
+            stop()
+            throw SpeechRecognitionError.unsupported
+        }
 
+        let (inputs, inputContinuation) = AsyncStream.makeStream(of: AnalyzerInput.self)
         let (output, outputContinuation) = AsyncThrowingStream.makeStream(of: Transcript.self, throwing: Error.self)
         let diagnostics = diagnostics
+        let pump = MicConverter(converter: converter, target: format)
         session = Task {
+            async let converted: Void = Self.convert(raw, with: pump, into: inputContinuation, diagnostics: diagnostics)
             await Self.transcribe(languages: languages, identifiers: identifiers, inputs: inputs,
                                   output: outputContinuation, diagnostics: diagnostics)
+            await converted
             Self.log.info("analyzer session ended: \(diagnostics.summary, privacy: .public)")
         }
         return output
@@ -176,30 +184,69 @@ final class AnalyzerSpeechRecognizer: SpeechRecognizing, DiagnosticReporting {
                           reportingOptions: [.volatileResults, .fastResults], attributeOptions: [.transcriptionConfidence])
     }
 
-    /// Converts microphone buffers to the analyzer's format on the audio thread.
-    private nonisolated static func tap(from source: AVAudioFormat, to target: AVAudioFormat,
-                                        into continuation: AsyncStream<AnalyzerInput>.Continuation,
-                                        diagnostics: SpeechDiagnostics) -> AVAudioNodeTapBlock? {
-        guard let converter = AVAudioConverter(from: source, to: target) else { return nil }
-        return { buffer, _ in
-            let ratio = target.sampleRate / buffer.format.sampleRate
-            let capacity = AVAudioFrameCount((Double(buffer.frameLength) * ratio).rounded(.up))
-            guard let converted = AVAudioPCMBuffer(pcmFormat: target, frameCapacity: capacity) else { return }
-            nonisolated(unsafe) var supplied = false
-            var error: NSError?
-            converter.convert(to: converted, error: &error) { _, status in
-                if supplied {
-                    status.pointee = AVAudioConverterInputStatus.noDataNow
-                    return nil
+    /// Copies microphone buffers on the audio thread; converting waits until the analyzer's format is known.
+    private nonisolated static func tap(into continuation: AsyncStream<MicBuffer>.Continuation) -> AVAudioNodeTapBlock {
+        { buffer, _ in
+            guard let copy = AVAudioPCMBuffer(pcmFormat: buffer.format, frameCapacity: buffer.frameLength) else { return }
+            copy.frameLength = buffer.frameLength
+            let channels = Int(buffer.format.channelCount)
+            if let source = buffer.floatChannelData, let target = copy.floatChannelData {
+                for channel in 0..<(buffer.format.isInterleaved ? 1 : channels) {
+                    let samples = Int(buffer.frameLength) * (buffer.format.isInterleaved ? channels : 1)
+                    target[channel].update(from: source[channel], count: samples)
                 }
-                supplied = true
-                status.pointee = AVAudioConverterInputStatus.haveData
-                return buffer
+            } else {
+                return
             }
-            if error == nil, converted.frameLength > 0 {
+            continuation.yield(MicBuffer(buffer: copy))
+        }
+    }
+
+    /// Converts the buffered microphone audio to the analyzer's format, in order, until the microphone stops.
+    @concurrent
+    private nonisolated static func convert(_ raw: AsyncStream<MicBuffer>, with pump: MicConverter,
+                                            into continuation: AsyncStream<AnalyzerInput>.Continuation,
+                                            diagnostics: SpeechDiagnostics) async {
+        for await item in raw {
+            if let converted = pump.convert(item.buffer) {
                 diagnostics.buffer(frames: Int(converted.frameLength))
                 continuation.yield(AnalyzerInput(buffer: converted))
             }
         }
+        continuation.finish()
+    }
+}
+
+/// A copied microphone buffer handed from the audio thread to the converter; nothing else touches it.
+private struct MicBuffer: @unchecked Sendable {
+    let buffer: AVAudioPCMBuffer
+}
+
+/// The converter is only ever used by the one task that drains the microphone buffers.
+private final class MicConverter: @unchecked Sendable {
+    private let converter: AVAudioConverter
+    private let target: AVAudioFormat
+
+    init(converter: AVAudioConverter, target: AVAudioFormat) {
+        self.converter = converter
+        self.target = target
+    }
+
+    func convert(_ buffer: AVAudioPCMBuffer) -> AVAudioPCMBuffer? {
+        let ratio = target.sampleRate / buffer.format.sampleRate
+        let capacity = AVAudioFrameCount((Double(buffer.frameLength) * ratio).rounded(.up))
+        guard let converted = AVAudioPCMBuffer(pcmFormat: target, frameCapacity: capacity) else { return nil }
+        nonisolated(unsafe) var supplied = false
+        var error: NSError?
+        converter.convert(to: converted, error: &error) { _, status in
+            if supplied {
+                status.pointee = AVAudioConverterInputStatus.noDataNow
+                return nil
+            }
+            supplied = true
+            status.pointee = AVAudioConverterInputStatus.haveData
+            return buffer
+        }
+        return error == nil && converted.frameLength > 0 ? converted : nil
     }
 }

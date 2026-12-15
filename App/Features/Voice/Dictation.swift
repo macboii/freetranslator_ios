@@ -297,7 +297,16 @@ final class Dictation {
         silenceTask = Task {
             try? await Task.sleep(for: timeout)
             guard !Task.isCancelled else { return }
-            stop()
+            // A pause after words (conversation turns) ends at once with what was heard, so the
+            // translation is spoken without waiting for the recognizer to tidy up (user report
+            // 2026-12-15: a delay before the spoken translation). The Stop button still waits.
+            if ending == .onSilence, !text.trimmingCharacters(in: .whitespaces).isEmpty {
+                stopRequested = true
+                recognizer.stop()
+                finish()
+            } else {
+                stop()
+            }
         }
     }
 

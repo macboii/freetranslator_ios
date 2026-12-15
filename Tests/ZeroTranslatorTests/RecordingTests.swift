@@ -236,6 +236,24 @@ import FTCore
 }
 
 @MainActor
+@Suite struct SpellingTests {
+    /// User report 2026-12-15: "Astonaut" was looked up, translated and saved as typed.
+    @Test func misspelledWordsAreFixed() {
+        #expect(SpellingCorrector.corrected("Astonaut", language: .english) == "Astronaut")
+        #expect(SpellingCorrector.corrected("Astronaut", language: .english) == nil)
+        // In a sentence only the misspelled word changes (the dictionary picks the replacement).
+        let fixed = SpellingCorrector.corrected("Where is the libary", language: .english)
+        #expect(fixed?.hasPrefix("Where is the ") == true)
+        #expect(fixed?.hasSuffix("libary") == false)
+    }
+
+    @Test func partsOfSpeechAreShownInTheAppLanguage() {
+        #expect(WordLookupModel.localizedPartOfSpeech("Noun") == String(localized: "pos.noun"))
+        #expect(WordLookupModel.localizedPartOfSpeech("명사") == "명사")
+    }
+}
+
+@MainActor
 @Suite struct WordLookupTests {
     private func makeModel(source: Language? = nil, target: Language = .korean)
         throws -> (WordLookupModel, VocabularyStore) {

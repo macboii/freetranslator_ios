@@ -40,6 +40,7 @@ final class RecordingSessionModel {
         DeviceBudget(memoryBytes: ProcessInfo.processInfo.physicalMemory, heat: .nominal)
     }
     private let registry: EngineRegistry
+    private let router = EngineRouter()
     private let store: RecordingStore
     @ObservationIgnored private var recorder: AVAudioRecorder?
     @ObservationIgnored private var draft: RecordingItem?
@@ -313,8 +314,25 @@ final class RecordingSessionModel {
         let segment = RecordingSegment(start: segmentStart, original: text)
         segments.append(segment)
         persist(force: true)
-        // Transcription first (user decision 2026-12-15): nothing is translated while recording, so the
-        // device spends everything on live captions. Translation runs after the second pass.
+        // Live translation under each sentence (user request 2026-12-15). It is a draft: the second
+        // pass replaces the sentences and translates the corrected text again.
+        guard let target else { return }
+        let spoken = source
+        Task { await translate(segment.id, text: text, from: spoken, to: target) }
+    }
+
+    private func translate(_ id: UUID, text: String, from spoken: Language, to target: Language) async {
+        let pair = LanguagePair(source: spoken, target: spoken == target ? Preferences.partner(of: target) : target)
+        guard !pair.isIdentity else { return }
+        // Installed engines only: a download prompt must never interrupt a recording.
+        let plan = router.route(pair, statuses: await registry.statuses(for: pair), context: .conversation)
+        guard let engine = plan.primary,
+              let output = try? await registry.translate(text, pair: pair, with: engine),
+              let index = segments.firstIndex(where: { $0.id == id }),
+              segments[index].translation == nil else { return }
+        segments[index].translation = output
+        segments[index].engine = engine.description
+        persist(force: false)
     }
 
 

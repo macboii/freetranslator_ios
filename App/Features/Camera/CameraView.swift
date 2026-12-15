@@ -75,7 +75,9 @@ struct CameraView: View {
         .onChange(of: photoItem) { _, item in loadPhoto(item) }
         .photosPicker(isPresented: $showPhotoPicker, selection: $photoItem, matching: .images)
         .sheet(item: $picker) { side in LanguagePickerView(side: side) }
-        .fullScreenCover(item: $photo) { photo in PhotoTranslateView(model: photo) }
+        .fullScreenCover(item: $photo) { photo in
+            PhotoTranslateView(model: photo).appleTranslationHost(environment.appleBridge, id: "photo")
+        }
         .sheet(item: $picked) { CameraWordPicker(text: $0.text) }
         .sensoryFeedback(.success, trigger: copiedTrigger)
         .onChange(of: somethingPresented) { _, presented in

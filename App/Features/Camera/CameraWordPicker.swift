@@ -1,9 +1,12 @@
 import SwiftUI
 import FTCore
 
-/// Text the camera saw, split into words: tap one to see its dictionary meaning right here (F5 + F7).
+/// Text the camera saw: its translation first, then the words, and tapping one shows its dictionary
+/// meaning right here (F5 + F7). A tapped area used to show only the original (user report 2026-12-15).
 struct CameraWordPicker: View {
     let text: String
+    @State private var translation: String?
+    @State private var translationFailed = false
     @Environment(AppEnvironment.self) private var environment
     @Environment(TranslateModel.self) private var translate
     @Environment(\.dismiss) private var dismiss
@@ -21,6 +24,9 @@ struct CameraWordPicker: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.m) {
+                    if source != translate.target {
+                        translationView
+                    }
                     Text(text)
                         .font(.body)
                         .foregroundStyle(.secondary)
@@ -58,6 +64,41 @@ struct CameraWordPicker: View {
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
+        .task { await translateText() }
+    }
+
+    @ViewBuilder private var translationView: some View {
+        if let translation {
+            Text(translation)
+                .font(.title3.weight(.semibold))
+                .textSelection(.enabled)
+                .environment(\.layoutDirection, translate.target.layoutDirection)
+                .accessibilityIdentifier("camera.words.translation")
+        } else if translationFailed {
+            Label("translate.failed", systemImage: "exclamationmark.triangle")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        } else {
+            HStack(spacing: Spacing.xs) {
+                ProgressView()
+                Text("translate.translating").font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    /// Same engine order as the translate screen; the first engine that answers wins.
+    private func translateText() async {
+        let pair = LanguagePair(source: source, target: translate.target)
+        guard pair.source != pair.target, translation == nil else { return }
+        let registry = environment.registry
+        let plan = EngineRouter().route(pair, statuses: await registry.statuses(for: pair), context: .text)
+        for engine in [plan.primary].compactMap({ $0 }) + plan.alternatives {
+            if let output = try? await registry.translate(text, pair: pair, with: engine) {
+                translation = output
+                return
+            }
+        }
+        translationFailed = true
     }
 
     private func open(_ word: String) {

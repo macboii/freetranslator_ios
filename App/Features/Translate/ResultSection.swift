@@ -27,6 +27,7 @@ struct ResultSection: View {
 
     var body: some View {
         VStack(spacing: Spacing.s) {
+            spellingRow
             switch model.phase {
             case .idle:
                 if model.alreadyInTarget {
@@ -87,6 +88,31 @@ struct ResultSection: View {
 
     /// The actual direction, which differs from the target chip when the input is already in it.
     private var targetLanguage: Language { model.resultTarget }
+
+    @ViewBuilder
+    private var spellingRow: some View {
+        switch model.spelling {
+        case .suggestion(let fixed)?:
+            Button { model.applySpellingSuggestion() } label: {
+                Label("lookup.didYouMean \(fixed)", systemImage: "textformat.abc.dottedunderline")
+                    .font(.subheadline.weight(.semibold))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .buttonStyle(.borderless)
+            .accessibilityIdentifier("spelling.suggestion")
+        case .corrected(let typed, let fixed)?:
+            VStack(alignment: .leading, spacing: 2) {
+                Text("translate.corrected \(fixed)").font(.subheadline)
+                Button("translate.asTyped \(typed)") { model.translateAsTyped() }
+                    .font(.subheadline.weight(.semibold))
+                    .buttonStyle(.borderless)
+                    .accessibilityIdentifier("spelling.asTyped")
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        case nil:
+            EmptyView()
+        }
+    }
 
     private func resultCard(_ text: String, engine: Engine) -> some View {
         VStack(alignment: .leading, spacing: Spacing.s) {

@@ -16,7 +16,7 @@ struct RecordingSessionView: View {
                 ScrollViewReader { proxy in
                     List {
                         ForEach(model.segments) { segment in
-                            SegmentRow(segment: segment, showsTranslation: false)
+                            SegmentRow(segment: segment, showsTranslation: model.isTranslating)
                                 .id(segment.id)
                         }
                         if model.pastGuaranteedLength {

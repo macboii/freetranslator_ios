@@ -170,3 +170,9 @@
 | IT-122 | 녹음 문장이 시간 아닌 문장 끝(. ? !)에서 나뉘고, 쉬지 않고 28초 넘으면 한 번 끊긴다 | 단위 `recordingsAreSplitIntoSentences` | ✅ | ⏳ |
 | IT-123 | 자동 감지 음성: 한국어+영어 동시 인식으로 "Hi, how are you" → 영어, "안녕하세요" → 한국어 | 단위 `LanguageChooserTests`, `simultaneousListeningFollowsTheLanguageSpoken` | ✅ | ⏳ (iPhone 17) |
 
+| IT-124 | 카메라에서 글자를 인식해 번역해도 앱이 꺼지지 않는다(Apple 번역 언어가 아직 없으면 시스템 다운로드 시트 대신 앱 안내) | — | — | ⏳ (iPhone 17) |
+| IT-125 | 사진 번역: 줄바꿈된 문장이 한 문단으로 합쳐지고, 하이픈·중국어·일본어 줄은 공백 없이 이어진다 | 단위 `PhotoParagraphTests` | ✅ | ⏳ |
+| IT-126 | 단어장 사전에서 철자 틀린 단어("Astonaut")는 고친 철자(Astronaut)로 찾고 저장, [입력한 대로 찾기]로 되돌림 | 단위 `misspelledWordsAreFixed` | ✅ | ⏳ |
+| IT-127 | 번역 화면: 철자 틀린 한 단어는 자동으로 고쳐 번역, 문장은 "이것을 찾으셨나요?" 제안 | 단위 `misspelledWordsAreFixed` | ✅ | ⏳ |
+| IT-128 | 대화: 말을 멈추면 약 1초 안에 번역되고 바로 소리로 읽어 준다 | — | — | ⏳ (iPhone 17) |
+| IT-129 | 카메라 화면에서 글자 영역을 탭하면 번역문이 먼저 나오고, 그 아래 원문과 단어 칩이 있으며 단어를 누르면 사전 뜻 | — | — | ⏳ (iPhone 17) |

@@ -18,6 +18,20 @@ final class AppleTranslationBridge {
     }
 
     private(set) var configuration: TranslationSession.Configuration?
+    /// The screen hosting the translation task: the topmost one, so the system download sheet is
+    /// presented from what is on screen (from the app root it crashes under a full-screen cover).
+    private(set) var hosts: [String] = ["root"]
+    var activeHost: String { hosts.last ?? "root" }
+
+    func push(host id: String) {
+        hosts.removeAll { $0 == id }
+        hosts.append(id)
+    }
+
+    func pop(host id: String) {
+        hosts.removeAll { $0 == id }
+        if hosts.isEmpty { hosts = ["root"] }
+    }
     @ObservationIgnored private var jobs: [Job] = []
     @ObservationIgnored private var current: Job?
     @ObservationIgnored private var configurationKey: String?
@@ -103,19 +117,24 @@ final class AppleTranslationBridge {
 
 private struct AppleTranslationHost: ViewModifier {
     let bridge: AppleTranslationBridge
+    let id: String
 
     func body(content: Content) -> some View {
-        // @concurrent keeps the non-Sendable session off the main actor for its whole life.
-        content.translationTask(bridge.configuration) { @concurrent session in
+        // Only the topmost screen runs the task. @concurrent keeps the non-Sendable session off the
+        // main actor for its whole life.
+        content.translationTask(bridge.activeHost == id ? bridge.configuration : nil) { @concurrent session in
             guard let request = await bridge.currentRequest() else { return }
             let result = await AppleTranslationBridge.perform(request, in: session)
             await bridge.complete(result)
         }
+        .onAppear { if id != "root" { bridge.push(host: id) } }
+        .onDisappear { if id != "root" { bridge.pop(host: id) } }
     }
 }
 
 extension View {
-    func appleTranslationHost(_ bridge: AppleTranslationBridge) -> some View {
-        modifier(AppleTranslationHost(bridge: bridge))
+    /// The app root uses "root"; every full-screen cover or sheet that translates hosts its own.
+    func appleTranslationHost(_ bridge: AppleTranslationBridge, id: String = "root") -> some View {
+        modifier(AppleTranslationHost(bridge: bridge, id: id))
     }
 }

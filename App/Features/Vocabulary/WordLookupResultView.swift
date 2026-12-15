@@ -25,6 +25,16 @@ struct WordLookupResultView: View {
                 if let pair = model.pair {
                     VStack(alignment: .leading, spacing: Spacing.m) {
                         header(pair: pair)
+                        if let typed = model.correctedFrom {
+                            // Looked up with the spelling fixed; one tap goes back to what was typed.
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("lookup.corrected \(model.lookedUpTerm)").font(.subheadline)
+                                Button("lookup.asTyped \(typed)") { model.lookUpAsTyped() }
+                                    .font(.subheadline.weight(.semibold))
+                                    .buttonStyle(.borderless)
+                                    .accessibilityIdentifier("lookup.asTyped")
+                            }
+                        }
                         candidates
                         definition
                         meaningEditor

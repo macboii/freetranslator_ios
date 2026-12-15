@@ -55,12 +55,15 @@ struct EntryButtons: View {
         }
         .fullScreenCover(item: $conversation) { model in
             ConversationView(model: model)
+                .appleTranslationHost(environment.appleBridge, id: "conversation")
         }
         .fullScreenCover(isPresented: $showCamera) {
             CameraView()
+                .appleTranslationHost(environment.appleBridge, id: "camera")
         }
         .sheet(isPresented: $showRecordings) {
             RecordingsView()
+                .appleTranslationHost(environment.appleBridge, id: "recordings")
         }
         .fileImporter(isPresented: $showFileImporter, allowedContentTypes: Self.documentTypes) { result in
             guard case .success(let url) = result else { return }
@@ -70,6 +73,7 @@ struct EntryButtons: View {
         }
         .fullScreenCover(item: $document) { document in
             DocumentTranslateView(model: document)
+                .appleTranslationHost(environment.appleBridge, id: "document")
         }
     }
 

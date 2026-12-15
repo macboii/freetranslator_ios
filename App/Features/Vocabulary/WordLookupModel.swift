@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 import FTCore
 #if canImport(FoundationModels)
 import FoundationModels
@@ -34,6 +35,10 @@ final class WordLookupModel {
     private(set) var definition: Definition = .hidden
     private(set) var pair: LanguagePair?
     private(set) var isSaved = false
+    /// The word as typed, when it was misspelled and the corrected spelling was looked up instead
+    /// ("Astonaut" → "Astronaut"), so the saved word is spelled right (user report 2026-12-15).
+    private(set) var correctedFrom: String?
+    @ObservationIgnored private var keepSpelling = false
 
     private let registry: EngineRegistry
     private let vocabulary: VocabularyStore?
@@ -112,6 +117,26 @@ final class WordLookupModel {
         isSaved = true
     }
 
+    /// Looks up the word exactly as typed (undoes the automatic spelling fix).
+    func lookUpAsTyped() {
+        guard let typed = correctedFrom else { return }
+        term = typed
+        keepSpelling = true
+        lookUp()
+    }
+
+    /// The model sometimes answers "noun" even when asked for the UI language; common parts of speech
+    /// are shown in the app's language.
+    static func localizedPartOfSpeech(_ value: String) -> String {
+        let keys: [String: String.LocalizationValue] = [
+            "noun": "pos.noun", "verb": "pos.verb", "adjective": "pos.adjective", "adverb": "pos.adverb",
+            "pronoun": "pos.pronoun", "preposition": "pos.preposition", "conjunction": "pos.conjunction",
+            "interjection": "pos.interjection", "phrase": "pos.phrase", "idiom": "pos.idiom",
+        ]
+        guard let key = keys[value.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)] else { return value }
+        return String(localized: key)
+    }
+
     /// "명사 1. 위증(죄) 2. 거짓말"
     static func format(partOfSpeech: String, senses: [String]) -> String {
         let numbered = senses.enumerated().map { "\($0.offset + 1). \($0.element)" }.joined(separator: " ")
@@ -127,7 +152,17 @@ final class WordLookupModel {
         meaningEdited = false
         isSaved = false
 
-        let resolved = resolvePair(for: text)
+        var text = text
+        var resolved = resolvePair(for: text)
+        correctedFrom = nil
+        if !keepSpelling, let fixed = SpellingCorrector.corrected(text, language: resolved.source) {
+            correctedFrom = text
+            text = fixed
+            term = fixed
+            lookedUpTerm = fixed
+            resolved = resolvePair(for: fixed)
+        }
+        keepSpelling = false
         pair = resolved
         isSaved = vocabulary?.contains(term: text, pair: resolved) ?? false
         let plan = router.route(resolved, statuses: await registry.statuses(for: resolved), context: .text)
@@ -197,7 +232,8 @@ final class WordLookupModel {
             let result = try await WordDefiner.define(text, language: name(pair.source), into: name(pair.target),
                                                       labelsIn: name(ui))
             guard !Task.isCancelled else { return }
-            definition = result.senses.isEmpty ? .failed : .ready(partOfSpeech: result.partOfSpeech, senses: result.senses)
+            definition = result.senses.isEmpty ? .failed
+                : .ready(partOfSpeech: Self.localizedPartOfSpeech(result.partOfSpeech), senses: result.senses)
         } catch {
             definition = .failed
         }

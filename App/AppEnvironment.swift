@@ -148,9 +148,10 @@ final class AppEnvironment {
         let partner = translate.target
         var me = translate.effectiveSource ?? (partner == .korean ? .english : .korean)
         if me == partner { me = partner == .korean ? .english : .korean }
+        // Turns end after a 1 s pause: long enough not to cut people off, short enough to feel live.
         let conversationDictation = isUITesting
             ? Dictation(recognizer: recognizer, silenceTimeout: .milliseconds(800), requestPermission: { true })
-            : Dictation(recognizer: recognizer)
+            : Dictation(recognizer: recognizer, silenceTimeout: .milliseconds(1000))
         return ConversationModel(me: me, partner: partner, dictation: conversationDictation,
                                  registry: registry, speech: speech, history: history,
                                  defaults: isUITesting ? (UserDefaults(suiteName: "ui-testing") ?? .standard) : .standard)

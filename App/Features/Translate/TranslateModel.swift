@@ -269,6 +269,29 @@ final class TranslateModel {
         return LanguagePair(source: source, target: target)
     }
 
+    enum Spelling: Equatable {
+        /// A sentence with misspelled words: tap to use the fixed text.
+        case suggestion(String)
+        /// A single misspelled word, translated as `fixed`.
+        case corrected(typed: String, fixed: String)
+    }
+
+    private(set) var spelling: Spelling?
+    /// A word the user chose to translate as typed (not corrected).
+    @ObservationIgnored private var keepSpelling: String?
+
+    func applySpellingSuggestion() {
+        guard case .suggestion(let fixed) = spelling else { return }
+        inputText = fixed
+        translateNow()
+    }
+
+    func translateAsTyped() {
+        guard case .corrected(let typed, _) = spelling else { return }
+        keepSpelling = typed
+        translateNow()
+    }
+
     /// Auto detect found the input already in the target language: nothing is translated or saved,
     /// and the result area says so (never a silent switch to another target).
     private(set) var alreadyInTarget = false
@@ -292,7 +315,7 @@ final class TranslateModel {
         generation += 1
         let current = generation
 
-        let text = inputText.trimmingCharacters(in: .whitespacesAndNewlines)
+        var text = inputText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else {
             reset()
             return
@@ -308,6 +331,18 @@ final class TranslateModel {
             return
         }
         alreadyInTarget = false
+
+        // Spelling (user report 2026-12-15: "Astonaut" was translated and saved as typed). One
+        // misspelled word is translated with the fix, saying so; a sentence gets a suggestion to tap.
+        spelling = nil
+        if !isLive, let fixed = SpellingCorrector.corrected(text, language: pair.source) {
+            if !text.contains(where: { $0.isWhitespace }), keepSpelling != text {
+                spelling = .corrected(typed: text, fixed: fixed)
+                text = fixed
+            } else {
+                spelling = .suggestion(fixed)
+            }
+        }
 
         // Same text and pair as what is on screen: keep it, and keep an open comparison open.
         let key = "\(pair)|\(text)"

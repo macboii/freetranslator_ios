@@ -46,6 +46,7 @@ struct RootView: View {
         .onAppear { showOnboarding = !environment.preferences.onboardingDone }
         .fullScreenCover(isPresented: $showOnboarding) {
             OnboardingView { showOnboarding = false }
+                .appleTranslationHost(environment.appleBridge, id: "onboarding")
         }
     }
 }

@@ -1,4 +1,5 @@
 import Testing
+import CoreGraphics
 import Foundation
 import FTCore
 @testable import ZeroTranslator
@@ -48,3 +49,38 @@ import FTCore
         #expect(model.lines.isEmpty)
     }
 }
+
+/// Photo translation joins printed lines into paragraphs before translating (user report 2026-12-15).
+@Suite struct PhotoParagraphTests {
+    typealias Line = PhotoTranslateModel.RecognizedLine
+
+    @Test func headlineLinesBecomeOneParagraphAndScrapsAreDropped() {
+        let h: CGFloat = 0.04
+        let lines = [
+            Line(text: "CN", rect: CGRect(x: 0.05, y: 0.02, width: 0.06, height: 0.03), confidence: 0.4),
+            Line(text: "A few i don't", rect: CGRect(x: 0.1, y: 0.30, width: 0.5, height: h)),
+            Line(text: "respect 'in the", rect: CGRect(x: 0.1, y: 0.30 + 1.2 * h, width: 0.55, height: h)),
+            Line(text: "slightest':", rect: CGRect(x: 0.1, y: 0.30 + 2.4 * h, width: 0.4, height: h)),
+            Line(text: "Trump on G20", rect: CGRect(x: 0.1, y: 0.30 + 3.6 * h, width: 0.45, height: h)),
+            Line(text: "leaders", rect: CGRect(x: 0.1, y: 0.30 + 4.8 * h, width: 0.3, height: h)),
+            // Small caption far below, different size: its own block.
+            Line(text: "Updated 5 min ago", rect: CGRect(x: 0.1, y: 0.80, width: 0.3, height: 0.02)),
+        ]
+        let paragraphs = PhotoTranslateModel.paragraphs(from: lines)
+        #expect(paragraphs.map(\.text) == ["A few i don't respect 'in the slightest': Trump on G20 leaders", "Updated 5 min ago"])
+    }
+
+    @Test func hyphenatedWordsAndCJKJoinWithoutSpaces() {
+        let lines = [
+            Line(text: "inter-", rect: CGRect(x: 0.1, y: 0.1, width: 0.3, height: 0.04)),
+            Line(text: "national", rect: CGRect(x: 0.1, y: 0.15, width: 0.3, height: 0.04)),
+        ]
+        #expect(PhotoTranslateModel.paragraphs(from: lines).map(\.text) == ["international"])
+        let japanese = [
+            Line(text: "駅はどこ", rect: CGRect(x: 0.1, y: 0.1, width: 0.3, height: 0.04)),
+            Line(text: "ですか", rect: CGRect(x: 0.1, y: 0.15, width: 0.2, height: 0.04)),
+        ]
+        #expect(PhotoTranslateModel.paragraphs(from: japanese).map(\.text) == ["駅はどこですか"])
+    }
+}
+
