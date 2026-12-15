@@ -197,7 +197,7 @@
   "recording.title": "Aufnahme",
   "recording.list": "Aufnahmen",
   "recording.start": "Aufnahme starten",
-  "recording.translate": "Beim Aufnehmen übersetzen",
+  "recording.translate": "Nach der Aufnahme übersetzen",
   "recording.footer": "Audio und Transkripte bleiben nur auf diesem Gerät. Eine kurze Sprechpause beginnt einen neuen Satz.",
   "recording.saved": "Gespeicherte Aufnahmen",
   "recording.notice.title": "Vor der Aufnahme",
@@ -348,7 +348,11 @@
   "recording.revert": "KI-Korrektur zurücknehmen",
   "recording.aiCorrected": "Von KI korrigiert",
   "recording.aiCorrected.hint": "Nach links wischen, um zum Gehörten zurückzukehren",
-  "settings.recordingAICorrection": "KI-Korrektur für Aufnahme-Transkripte"
+  "settings.recordingAICorrection": "KI-Korrektur für Aufnahme-Transkripte",
+  "recording.addLanguage": "Übersetzen in …",
+  "recording.removeLanguage": "Diese Übersetzung entfernen",
+  "recording.needsDownload": "Diese Sprache muss geladen werden",
+  "recording.needsDownload.detail %@": "Lade %@ einmal, danach wird offline übersetzt."
  },
  "infoPlist": {
   "CFBundleDisplayName": "Zero Translator",

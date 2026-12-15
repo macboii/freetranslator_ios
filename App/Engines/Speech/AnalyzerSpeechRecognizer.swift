@@ -170,8 +170,10 @@ final class AnalyzerSpeechRecognizer: SpeechRecognizing, DiagnosticReporting {
     }
 
     private nonisolated static func makeTranscriber(locale: Locale) -> SpeechTranscriber {
+        // Fast results show words as they are spoken (live captions); final accuracy comes from the
+        // finalized results and, for recordings, the second pass over the file.
         SpeechTranscriber(locale: locale, transcriptionOptions: [],
-                          reportingOptions: [.volatileResults], attributeOptions: [.transcriptionConfidence])
+                          reportingOptions: [.volatileResults, .fastResults], attributeOptions: [.transcriptionConfidence])
     }
 
     /// Converts microphone buffers to the analyzer's format on the audio thread.

@@ -6,7 +6,6 @@ struct RecordingSessionView: View {
     @State var model: RecordingSessionModel
     let onSaved: (RecordingItem) -> Void
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.scenePhase) private var scenePhase
     @State private var confirmStop = false
     @State private var title = ""
 
@@ -17,7 +16,7 @@ struct RecordingSessionView: View {
                 ScrollViewReader { proxy in
                     List {
                         ForEach(model.segments) { segment in
-                            SegmentRow(segment: segment, showsTranslation: model.isTranslating)
+                            SegmentRow(segment: segment, showsTranslation: false)
                                 .id(segment.id)
                         }
                         if model.pastGuaranteedLength {
@@ -59,9 +58,6 @@ struct RecordingSessionView: View {
                 }
             }
             .task { await model.start(title: defaultTitle) }
-            .onChange(of: scenePhase) { _, phase in
-                if phase == .active, model.budget().translateRecordingLive { model.catchUpTranslations() }
-            }
             .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
             .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
             .alert("recording.stop.title", isPresented: $confirmStop) {
@@ -161,6 +157,8 @@ struct RecordingSessionView: View {
 struct SegmentRow: View {
     let segment: RecordingSegment
     let showsTranslation: Bool
+    /// The language version to show; nil shows the main translation.
+    var translation: String?? = nil
 
     var body: some View {
         HStack(alignment: .top, spacing: Spacing.s) {
@@ -177,7 +175,7 @@ struct SegmentRow: View {
                         .accessibilityHint(Text("recording.aiCorrected.hint"))
                 }
                 if showsTranslation {
-                    if let translation = segment.translation {
+                    if let translation = translation ?? segment.translation {
                         Text(translation).font(.body).foregroundStyle(Color.accentColor)
                         if segment.engine == Engine.mlKit.description { EngineLabel(engine: .mlKit) }
                     } else {
@@ -195,24 +193,37 @@ struct SegmentRow: View {
     }
 }
 
-/// The words heard so far in the current sentence, with a blinking cursor while listening.
+/// The words heard so far in the current sentence, typed out character by character so the caption
+/// streams instead of jumping in the word groups the recognizer sends. A revision of earlier words
+/// keeps what still matches and retypes the rest; when far behind it catches up faster.
 private struct LiveCaptionRow: View {
     let text: String
+    @State private var shown = ""
     @State private var cursorOn = true
 
     var body: some View {
-        (Text(text) + Text(verbatim: cursorOn ? " ▍" : "  ").foregroundStyle(Color.accentColor))
+        (Text(shown) + Text(verbatim: cursorOn ? " ▍" : "  ").foregroundStyle(Color.accentColor))
             .font(.body)
             .foregroundStyle(.primary.opacity(0.75))
             .frame(maxWidth: .infinity, minHeight: 28, alignment: .leading)
-            .contentTransition(.interpolate)
-            .animation(.easeOut(duration: 0.15), value: text)
+            .task(id: text) { await typeOut(text) }
             .task {
                 while !Task.isCancelled {
                     try? await Task.sleep(for: .milliseconds(530))
                     cursorOn.toggle()
                 }
             }
+            .accessibilityLabel(Text(text))
             .accessibilityHidden(text.isEmpty)
+    }
+
+    private func typeOut(_ target: String) async {
+        let kept = LiveCaptionTyping.commonPrefix(shown, target)
+        if kept.count != shown.count { shown = kept }
+        while shown.count < target.count {
+            shown = LiveCaptionTyping.next(shown: shown, target: target)
+            try? await Task.sleep(for: .milliseconds(LiveCaptionTyping.tickMilliseconds))
+            if Task.isCancelled { return }
+        }
     }
 }

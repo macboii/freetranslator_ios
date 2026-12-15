@@ -135,8 +135,18 @@ struct MicButton: View {
                 .opacity(voiceSupported || dictation.isActive ? 1 : 0.35)
                 .accessibilityIdentifier("entry.voice")
         }
-        .onChange(of: dictation.text) { _, text in
-            if dictation.isActive { model.inputText = text }
+        // Streams into the input a character at a time instead of whole word groups at once.
+        .task(id: dictation.text) {
+            guard dictation.isActive else { return }
+            let target = dictation.text
+            let kept = LiveCaptionTyping.commonPrefix(model.inputText, target)
+            if kept.count != model.inputText.count { model.inputText = kept }
+            // Stops the moment listening ends: finishLive has set the whole text and must not be overwritten.
+            while model.inputText.count < target.count, dictation.isActive, model.isLive {
+                model.inputText = LiveCaptionTyping.next(shown: model.inputText, target: target)
+                try? await Task.sleep(for: .milliseconds(LiveCaptionTyping.tickMilliseconds))
+                if Task.isCancelled { return }
+            }
         }
         .task(id: model.effectiveSource) {
             guard let source = model.effectiveSource, !model.isAutoDetect else {

@@ -197,7 +197,7 @@
   "recording.title": "録音",
   "recording.list": "録音・議事録",
   "recording.start": "録音を開始",
-  "recording.translate": "録音しながら翻訳",
+  "recording.translate": "録音が終わったら翻訳",
   "recording.footer": "録音と文字起こしはこのデバイス内にのみ保存されます。話が少し途切れると、文が区切られます。",
   "recording.saved": "保存した録音",
   "recording.notice.title": "録音する前に",
@@ -348,7 +348,11 @@
   "recording.revert": "元に戻す",
   "recording.aiCorrected": "AI修正",
   "recording.aiCorrected.hint": "左にスワイプすると元の文字起こしに戻せます",
-  "settings.recordingAICorrection": "録音の文字起こしをAIで修正"
+  "settings.recordingAICorrection": "録音の文字起こしをAIで修正",
+  "recording.addLanguage": "別の言語に翻訳",
+  "recording.removeLanguage": "この翻訳を削除",
+  "recording.needsDownload": "翻訳言語のダウンロードが必要です",
+  "recording.needsDownload.detail %@": "%@の翻訳を一度ダウンロードすると、オフラインでも翻訳できます。"
  },
  "infoPlist": {
   "CFBundleDisplayName": "Zero翻訳",

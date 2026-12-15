@@ -40,7 +40,6 @@ final class RecordingSessionModel {
         DeviceBudget(memoryBytes: ProcessInfo.processInfo.physicalMemory, heat: .nominal)
     }
     private let registry: EngineRegistry
-    private let router = EngineRouter()
     private let store: RecordingStore
     @ObservationIgnored private var recorder: AVAudioRecorder?
     @ObservationIgnored private var draft: RecordingItem?
@@ -134,8 +133,10 @@ final class RecordingSessionModel {
         let duration = recorder?.currentTime ?? elapsed
         recorder?.stop()
         recorder = nil
-        // Keep a sentence still being spoken.
+        // Keep a sentence still being spoken, once: the recognizer's own final callback is ignored
+        // after this (device bug 2026-12-15: the whole transcript was appended again at the end).
         let pending = Self.words(dictation.text, after: usedWords)
+        usedWords = Self.wordCount(dictation.text)
         if !pending.isEmpty {
             segments.append(RecordingSegment(start: segmentStart, original: pending))
         }
@@ -146,12 +147,9 @@ final class RecordingSessionModel {
         draft.sourceLanguage = source.code
         draft.targetLanguage = (target ?? source).code
         persist(force: true)
-        // Sentences still untranslated (stopped mid-translation) are finished on the saved item,
-        // so they complete and are saved even after this screen closes.
-        let registry = registry
-        Task { await RecordingTranslator.translateRemaining(draft, registry: registry, context: store.context) }
-        let store = store
-        Task { await store.finalizeAudio(of: draft) }
+        // Translation happens after the second pass (RecordingPostProcessor), not here.
+        // Audio stays CAF (uncompressed, best for the second pass); the post-processor transcribes it
+        // and then converts it to M4A.
         return draft
     }
 
@@ -165,15 +163,6 @@ final class RecordingSessionModel {
         if let draft { store.delete(draft) }
         draft = nil
         state = .ready
-    }
-
-    /// Translations that could not run in the background are done when the app is active again.
-    func catchUpTranslations() {
-        guard let target else { return }
-        for segment in segments where segment.translation == nil {
-            let spoken = source
-            Task { await translate(segment.id, text: segment.original, from: spoken, to: target) }
-        }
     }
 
     // MARK: Private
@@ -238,7 +227,7 @@ final class RecordingSessionModel {
                 self.listen()
             }
         }) { [weak self] text in
-            guard let self else { return }
+            guard let self, self.state == .recording || self.state == .paused else { return }
             let rest = Self.words(text, after: self.usedWords)
             self.usedWords = 0
             if !rest.isEmpty { self.append(rest) }
@@ -324,21 +313,10 @@ final class RecordingSessionModel {
         let segment = RecordingSegment(start: segmentStart, original: text)
         segments.append(segment)
         persist(force: true)
-        guard let target, budget().translateRecordingLive else { return }
-        let spoken = source
-        Task { await translate(segment.id, text: text, from: spoken, to: target) }
+        // Transcription first (user decision 2026-12-15): nothing is translated while recording, so the
+        // device spends everything on live captions. Translation runs after the second pass.
     }
 
-    private func translate(_ id: UUID, text: String, from spoken: Language, to target: Language) async {
-        let pair = LanguagePair(source: spoken, target: target)
-        let plan = router.route(pair, statuses: await registry.statuses(for: pair), context: .conversation)
-        guard let engine = plan.primary,
-              let output = try? await registry.translate(text, pair: pair, with: engine),
-              let index = segments.firstIndex(where: { $0.id == id }) else { return }
-        segments[index].translation = output
-        segments[index].engine = engine.description
-        persist(force: false)
-    }
 
     // MARK: Interruptions
 

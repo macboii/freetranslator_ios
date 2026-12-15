@@ -53,7 +53,7 @@ final class LanguageChooser: Sendable {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return -10 }
         var score = confidence ?? 0.5
-        if let written = SpeechLanguageGuess.dominantScript(trimmed) {
+        if let written = SpeechLanguageGuess.dominantScript(trimmed) ?? SpeechLanguageGuess.script(ofText: trimmed) {
             score += written == SpeechLanguageGuess.script(of: language) ? 0.3 : -0.6
         }
         let recognizer = LanguageDetector(candidates: LanguageCatalog.planned.languages, minimumConfidence: 0.3)

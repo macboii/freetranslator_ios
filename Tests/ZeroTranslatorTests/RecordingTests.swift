@@ -77,6 +77,39 @@ import FTCore
         #expect(translations[2]?.hasSuffix("ko: Three") == true)
     }
 
+    /// Several language versions of one recording (user request 2026-12-15).
+    @Test func addingALanguageKeepsTheFirstAndEditsRetranslateAll() async throws {
+        let container = try Persistence.makeContainer(inMemory: true)
+        let store = RecordingStore(container: container)
+        let item = RecordingItem(title: "회의", duration: 6, sourceLanguage: "en", targetLanguage: "ko",
+                                 audioFileName: nil,
+                                 segments: [RecordingSegment(start: 0, original: "One"), RecordingSegment(start: 3, original: "Two")])
+        store.save(item)
+        let registry = EngineRegistry(engines: [FakeTranslationEngine(.appleStandard, delay: .milliseconds(1))])
+        await RecordingTranslator.translateRemaining(item, registry: registry, context: store.context)
+        item.extraLanguages.append("ja")
+        await RecordingTranslator.translateRemaining(item, language: "ja", registry: registry, context: store.context)
+        #expect(item.translationLanguages == ["ko", "ja"])
+        #expect(item.segments[0].translation(in: "ko", primary: "ko")?.hasSuffix("ko: One") == true)
+        #expect(item.segments[0].translation(in: "ja", primary: "ko")?.hasSuffix("ja: One") == true)
+        // Editing a sentence clears every version; translating again fills them all.
+        var segments = item.segments
+        segments[1].original = "Two!"
+        segments[1].clearTranslations()
+        item.segments = segments
+        await RecordingTranslator.translateRemaining(item, registry: registry, context: store.context)
+        #expect(item.segments[1].translation(in: "ko", primary: "ko")?.hasSuffix("ko: Two!") == true)
+        #expect(item.segments[1].translation(in: "ja", primary: "ko")?.hasSuffix("ja: Two!") == true)
+    }
+
+    /// Recordings saved before language versions existed still open.
+    @Test func olderSegmentsDecode() throws {
+        let json = #"[{"id":"7F0E5C7A-6B3B-4F59-9F1B-0D2C3A4B5C6D","start":1.5,"original":"Hi","translation":"안녕","bookmarked":false}]"#
+        let segments = try JSONDecoder().decode([RecordingSegment].self, from: Data(json.utf8))
+        #expect(segments.first?.translation(in: "ko", primary: "ko") == "안녕")
+        #expect(segments.first?.translations == nil)
+    }
+
     @Test func storageCheckReportsRoom() {
         // The simulator always has room; this guards against the check throwing or crashing.
         #expect(RecordingStore.hasRoomForLongRecording)
@@ -106,7 +139,7 @@ import FTCore
             ("첫", 2.0), (" 안건은", 2.3), (" 예산입니다", 2.8),
         ]
         let sentences = FileTranscriber.sentences(from: words)
-        #expect(sentences == [
+        #expect(sentences.map { FileTranscriber.Sentence(start: $0.start, text: $0.text) } == [
             FileTranscriber.Sentence(start: 0, text: "오늘 회의를 시작합니다."),
             FileTranscriber.Sentence(start: 2.0, text: "첫 안건은 예산입니다"),
         ])
@@ -115,6 +148,28 @@ import FTCore
         let parts = FileTranscriber.sentences(from: long, maxSeconds: 28)
         #expect(parts.count == 2)
         #expect(parts[1].start == 28)
+    }
+
+    /// Device recording 2026-12-15 (15 s Korean, then English), as transcribed on the Mac by each
+    /// language: each stretch keeps the language that fits it.
+    @Test func mixedLanguageRecordingKeepsTheFittingLanguagePerStretch() {
+        func phrase(_ start: Double, _ end: Double, _ confidence: Double, _ text: String, _ language: Language) -> FileTranscriber.Phrase {
+            FileTranscriber.Phrase(start: start, end: end, confidence: confidence, words: [(text, start)], language: language)
+        }
+        let korean: [FileTranscriber.Phrase] = [
+            phrase(8.8, 22.0, 0.83, "목욕하려고 옷 벗어야 돼. 무슨 뜻인지는 이 사람을 보면 바로 알 수 있습니다.", .korean),
+            phrase(22.9, 30.0, 0.66, "play had and 10mites 1nd 107cens coter.", .korean),
+        ]
+        let english: [FileTranscriber.Phrase] = [
+            phrase(3.7, 21.0, 0.25, "You go with bug time. Oh, my touch was one of those. 10, 20.", .english),
+            phrase(22.3, 26.5, 0.36, "Get to play ahead... in 15 minutes.", .english),
+        ]
+        let merged = FileTranscriber.merge(korean + english)
+        #expect(merged.map(\.language) == [.korean, .english])
+        #expect(merged.last?.text == "Get to play ahead... in 15 minutes.")
+        let sentences = FileTranscriber.sentences(from: merged)
+        #expect(sentences.first?.language == .korean)
+        #expect(sentences.last?.language == .english)
     }
 
     /// AI fixes are kept only when they stay close to what was heard (or change writing system).
@@ -281,5 +336,19 @@ import FTCore
             FetchDescriptor<LookupRecord>(sortBy: [SortDescriptor(\.lookedUpAt, order: .reverse)]))
         #expect(records.map(\.term) == ["station", "train"])
         #expect(records.first?.meaning == "정거장")
+    }
+}
+
+@Suite struct LiveCaptionTypingTests {
+    @Test func typesTowardTheTargetAndCatchesUp() {
+        #expect(LiveCaptionTyping.next(shown: "", target: "안녕") == "안")
+        let far = LiveCaptionTyping.next(shown: "", target: String(repeating: "a", count: 80))
+        #expect(far.count == 10)
+        #expect(LiveCaptionTyping.next(shown: "done", target: "done") == "done")
+    }
+
+    @Test func revisionKeepsOnlyWhatStillMatches() {
+        #expect(LiveCaptionTyping.commonPrefix("Hows it", "How's it going") == "How")
+        #expect(LiveCaptionTyping.commonPrefix("", "abc") == "")
     }
 }

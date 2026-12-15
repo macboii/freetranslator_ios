@@ -197,7 +197,7 @@
   "recording.title": "Rekam",
   "recording.list": "Rekaman",
   "recording.start": "Mulai merekam",
-  "recording.translate": "Terjemahkan sambil merekam",
+  "recording.translate": "Terjemahkan setelah rekaman selesai",
   "recording.footer": "Audio dan transkrip hanya tersimpan di perangkat ini. Jeda singkat saat berbicara akan memulai kalimat baru.",
   "recording.saved": "Rekaman tersimpan",
   "recording.notice.title": "Sebelum merekam",
@@ -348,7 +348,11 @@
   "recording.revert": "Batalkan perbaikan AI",
   "recording.aiCorrected": "Diperbaiki AI",
   "recording.aiCorrected.hint": "Geser ke kiri untuk kembali ke yang terdengar",
-  "settings.recordingAICorrection": "Perbaikan AI untuk transkrip rekaman"
+  "settings.recordingAICorrection": "Perbaikan AI untuk transkrip rekaman",
+  "recording.addLanguage": "Terjemahkan ke…",
+  "recording.removeLanguage": "Hapus terjemahan ini",
+  "recording.needsDownload": "Bahasa ini perlu diunduh",
+  "recording.needsDownload.detail %@": "Unduh %@ sekali, setelah itu terjemahan bisa offline."
  },
  "infoPlist": {
   "CFBundleDisplayName": "Zero Translator",

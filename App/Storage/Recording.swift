@@ -13,8 +13,35 @@ struct RecordingSegment: Codable, Identifiable, Equatable, Sendable {
     var bookmarked = false
     /// What the recognizer wrote, kept when AI correction changed `original` (tap to see or undo).
     var heard: String?
+    /// The language this sentence was spoken in, when a recording mixes languages.
+    var language: String?
+
+    /// Translations into languages other than the recording's main one ("translate into another
+    /// language"): code → text. The main target stays in `translation` for compatibility.
+    var translations: [String: String]?
 
     var isAICorrected: Bool { heard != nil }
+
+    func translation(in code: String, primary: String) -> String? {
+        code == primary ? translation : translations?[code]
+    }
+
+    mutating func setTranslation(_ text: String?, in code: String, primary: String) {
+        if code == primary {
+            translation = text
+        } else {
+            var all = translations ?? [:]
+            all[code] = text
+            translations = all.isEmpty ? nil : all
+        }
+    }
+
+    /// The sentence changed: every language version is translated again.
+    mutating func clearTranslations() {
+        translation = nil
+        engine = nil
+        translations = nil
+    }
 }
 
 /// AI summary sections, made on Apple Intelligence devices only.

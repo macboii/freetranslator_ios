@@ -680,6 +680,10 @@
    "ko": "할 일",
    "en": "Action items"
   },
+  "recording.addLanguage": {
+   "ko": "다른 언어로 번역",
+   "en": "Translate into…"
+  },
   "recording.aiCorrected": {
    "ko": "AI 교정",
    "en": "AI fixed"
@@ -756,6 +760,14 @@
    "ko": "제목",
    "en": "Title"
   },
+  "recording.needsDownload": {
+   "ko": "번역 언어를 받아야 해요",
+   "en": "This language needs a download"
+  },
+  "recording.needsDownload.detail %@": {
+   "ko": "%@ 번역을 처음 한 번 받으면 인터넷 없이도 번역돼요.",
+   "en": "Download %@ once and it translates offline after that."
+  },
   "recording.noTranslation": {
    "ko": "번역 없음",
    "en": "No translation"
@@ -799,6 +811,10 @@
   "recording.recording": {
    "ko": "녹음 중",
    "en": "Recording"
+  },
+  "recording.removeLanguage": {
+   "ko": "이 번역본 삭제",
+   "en": "Remove This Translation"
   },
   "recording.retranscribe": {
    "ko": "다시 받아쓰기",
@@ -849,8 +865,8 @@
    "en": "Transcription stopped. Recording continues."
   },
   "recording.translate": {
-   "ko": "녹음하면서 번역하기",
-   "en": "Translate while recording"
+   "ko": "녹음이 끝나면 번역하기",
+   "en": "Translate when recording ends"
   },
   "refine.alternatives": {
    "ko": "다른 표현",

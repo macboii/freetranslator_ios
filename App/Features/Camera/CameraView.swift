@@ -19,6 +19,13 @@ struct CameraView: View {
     @State private var photo: PhotoTranslateModel?
     @State private var copiedTrigger = 0
     @State private var picked: PickedText?
+    /// The live scanner is taken off screen before any sheet or cover appears over the camera, and
+    /// comes back when it closes. Presenting a sheet over VisionKit's scanner crashed the app on
+    /// device (2026-12-15: UISheetPresentationController _tryToConnectToRemoteSheet).
+    @State private var scannerParked = false
+    @State private var showPhotoPicker = false
+
+    private var somethingPresented: Bool { picker != nil || picked != nil || photo != nil || showPhotoPicker }
 
     private let isLiveAvailable = LiveTextScanner.isAvailable
 
@@ -26,9 +33,10 @@ struct CameraView: View {
         GeometryReader { geometry in
             ZStack {
                 Color.black.ignoresSafeArea()
-                if isLiveAvailable, let model {
+                if isLiveAvailable, let model, !scannerParked {
                     LiveTextScanner(isPaused: model.isPaused, zoom: zoom, torchOn: torchOn,
-                                    onItems: { model.ingest($0) }, onTap: { picked = PickedText(text: $0) },
+                                    onItems: { model.ingest($0) },
+                                    onTap: { text in present { picked = PickedText(text: text) } },
                                     controller: controller)
                         .ignoresSafeArea()
                 }
@@ -65,10 +73,28 @@ struct CameraView: View {
         .onChange(of: translate.target) { _, _ in model?.languagesChanged() }
         .onChange(of: translate.effectiveSource) { _, _ in model?.languagesChanged() }
         .onChange(of: photoItem) { _, item in loadPhoto(item) }
+        .photosPicker(isPresented: $showPhotoPicker, selection: $photoItem, matching: .images)
         .sheet(item: $picker) { side in LanguagePickerView(side: side) }
         .fullScreenCover(item: $photo) { photo in PhotoTranslateView(model: photo) }
         .sheet(item: $picked) { CameraWordPicker(text: $0.text) }
         .sensoryFeedback(.success, trigger: copiedTrigger)
+        .onChange(of: somethingPresented) { _, presented in
+            // Bring the camera back once the sheet is gone.
+            if !presented { scannerParked = false }
+        }
+    }
+
+    /// Parks the scanner, then presents on the next run loop turn so VisionKit is gone first.
+    private func present(_ show: @escaping () -> Void) {
+        guard isLiveAvailable else {
+            show()
+            return
+        }
+        scannerParked = true
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(150))
+            show()
+        }
     }
 
     /// Devices without live text (and the simulator) still translate photos and screenshots.
@@ -106,9 +132,9 @@ struct CameraView: View {
             roundButton("xmark", label: "action.close") { dismiss() }
                 .accessibilityIdentifier("camera.close")
             Spacer()
-            Button { picker = .source } label: { chip(translate.isAutoDetect ? String(localized: "language.auto") : translate.effectiveSource?.displayName ?? "") }
+            Button { present { picker = .source } } label: { chip(translate.isAutoDetect ? String(localized: "language.auto") : translate.effectiveSource?.displayName ?? "") }
             Image(systemName: "arrow.right").foregroundStyle(.white.opacity(0.7)).accessibilityHidden(true)
-            Button { picker = .target } label: { chip(translate.target.displayName) }
+            Button { present { picker = .target } } label: { chip(translate.target.displayName) }
             Spacer()
             if isLiveAvailable {
                 roundButton(torchOn ? "flashlight.on.fill" : "flashlight.off.fill", label: "camera.torch") {
@@ -124,7 +150,8 @@ struct CameraView: View {
 
     private var controls: some View {
         HStack(spacing: Spacing.l) {
-            PhotosPicker(selection: $photoItem, matching: .images) {
+            // The photo picker is a sheet too: park the scanner first.
+            Button { present { showPhotoPicker = true } } label: {
                 CameraCircle(systemImage: "photo.on.rectangle", size: 48)
             }
             .accessibilityLabel(Text("camera.photo"))
@@ -163,7 +190,7 @@ struct CameraView: View {
                     LazyVStack(alignment: .leading, spacing: 0) {
                         ForEach(model.lines) { line in
                             CameraLineRow(line: line, target: translate.target,
-                                          onPickWords: { picked = PickedText(text: line.original) }) { text in
+                                          onPickWords: { present { picked = PickedText(text: line.original) } }) { text in
                                 UIPasteboard.general.string = text
                                 copiedTrigger += 1
                             }
@@ -229,6 +256,7 @@ struct CameraView: View {
     private func openPhoto(_ image: UIImage) {
         let translateModel = translate
         model?.togglePauseIfRunning()
+        scannerParked = isLiveAvailable
         photo = PhotoTranslateModel(image: image, translator: ScanTranslator(registry: environment.registry)) {
             (translateModel.isAutoDetect ? nil : translateModel.effectiveSource, translateModel.target)
         }

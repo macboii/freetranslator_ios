@@ -197,7 +197,7 @@
   "recording.title": "บันทึกเสียง",
   "recording.list": "การบันทึกเสียง",
   "recording.start": "เริ่มบันทึก",
-  "recording.translate": "แปลขณะบันทึกเสียง",
+  "recording.translate": "แปลเมื่อบันทึกเสร็จ",
   "recording.footer": "เสียงและข้อความถอดเสียงจะเก็บไว้ในเครื่องนี้เท่านั้น เมื่อหยุดพูดสั้น ๆ จะขึ้นประโยคใหม่",
   "recording.saved": "การบันทึกที่บันทึกไว้",
   "recording.notice.title": "ก่อนบันทึกเสียง",
@@ -348,7 +348,11 @@
   "recording.revert": "ย้อนการแก้ไข",
   "recording.aiCorrected": "AI แก้แล้ว",
   "recording.aiCorrected.hint": "ปัดซ้ายเพื่อกลับไปเป็นข้อความที่ได้ยิน",
-  "settings.recordingAICorrection": "ให้ AI แก้ข้อความถอดเสียงจากการบันทึก"
+  "settings.recordingAICorrection": "ให้ AI แก้ข้อความถอดเสียงจากการบันทึก",
+  "recording.addLanguage": "แปลเป็นภาษาอื่น",
+  "recording.removeLanguage": "ลบคำแปลนี้",
+  "recording.needsDownload": "ต้องดาวน์โหลดภาษานี้",
+  "recording.needsDownload.detail %@": "ดาวน์โหลด%@ครั้งเดียว หลังจากนั้นแปลแบบออฟไลน์ได้"
  },
  "infoPlist": {
   "CFBundleDisplayName": "Zero Translator",

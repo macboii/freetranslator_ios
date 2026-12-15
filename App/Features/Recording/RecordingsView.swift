@@ -207,6 +207,9 @@ struct RecordingDetailView: View {
     @State private var summaryFailed = false
     @State private var exportURLs: [URL] = []
     @State private var confirmDeleteAudio = false
+    @State private var addingLanguage = false
+    @State private var shownLanguage: String?
+    @State private var download: RecordingTranslator.NeedsDownload?
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -238,6 +241,81 @@ struct RecordingDetailView: View {
         .onDisappear { player?.stop() }
     }
 
+    /// The language version on screen: the one picked last, else the main translation.
+    private var currentLanguage: String? {
+        let languages = item.translationLanguages
+        if let shown = shownLanguage ?? item.shownLanguage, languages.contains(shown) { return shown }
+        return languages.first
+    }
+
+    /// One chip per language version, "+" to add one; long-press an added one to remove it.
+    private var languageChips: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: Spacing.xs) {
+                ForEach(item.translationLanguages, id: \.self) { code in
+                    let selected = code == currentLanguage
+                    Button(Language(code).displayName) {
+                        shownLanguage = code
+                        item.shownLanguage = code
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .padding(.horizontal, Spacing.s)
+                    .frame(minHeight: 36)
+                    .background(selected ? Color.accentColor : Color(.tertiarySystemFill), in: Capsule())
+                    .foregroundStyle(selected ? Color.white : Color.primary)
+                    .buttonStyle(.plain)
+                    .contextMenu {
+                        if item.extraLanguages.contains(code) {
+                            Button("recording.removeLanguage", systemImage: "trash", role: .destructive) { remove(code) }
+                        }
+                    }
+                    .accessibilityIdentifier("recording.language.\(code)")
+                }
+                Button { addingLanguage = true } label: {
+                    Label("recording.addLanguage", systemImage: "plus")
+                        .font(.subheadline.weight(.semibold))
+                        .padding(.horizontal, Spacing.s)
+                        .frame(minHeight: 36)
+                        .background(Color(.tertiarySystemFill), in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("recording.addLanguage")
+            }
+            .padding(.vertical, Spacing.xxs)
+        }
+        .listRowInsets(EdgeInsets(top: Spacing.xs, leading: Spacing.m, bottom: Spacing.xs, trailing: Spacing.m))
+        .listRowBackground(Color.clear)
+    }
+
+    private func add(_ code: String) {
+        guard code != item.sourceLanguage, !item.translationLanguages.contains(code) else {
+            shownLanguage = code
+            return
+        }
+        if item.targetLanguage == item.sourceLanguage {
+            item.targetLanguage = code          // translation was off: this becomes the main one
+        } else {
+            item.extraLanguages.append(code)
+        }
+        shownLanguage = code
+        item.shownLanguage = code
+        Task { await translateAll(only: code) }
+    }
+
+    private func remove(_ code: String) {
+        item.extraLanguages.removeAll { $0 == code }
+        var segments = item.segments
+        for index in segments.indices { segments[index].setTranslation(nil, in: code, primary: item.targetLanguage) }
+        item.segments = segments
+        if shownLanguage == code { shownLanguage = nil }
+        if item.shownLanguage == code { item.shownLanguage = nil }
+    }
+
+    private func translateAll(only code: String? = nil) async {
+        download = await RecordingTranslator.translateRemaining(item, language: code, registry: environment.registry,
+                                                                context: environment.recordings.context)
+    }
+
     private var retranscribeLanguages: [Language] {
         var result: [Language] = []
         for language in [Language(item.sourceLanguage), Language(item.targetLanguage), Preferences.userLanguage(), .english, .korean]
@@ -264,7 +342,9 @@ struct RecordingDetailView: View {
         case .failed?:
             Label("recording.pass.failed", systemImage: "exclamationmark.triangle").foregroundStyle(.secondary)
         case nil:
-            if item.transcriptPass == 0, !item.inProgress, !item.segments.isEmpty {
+            if item.secondPassNote != nil {
+                Label("recording.pass.failed", systemImage: "exclamationmark.triangle").foregroundStyle(.secondary)
+            } else if item.transcriptPass == 0, !item.inProgress, !item.segments.isEmpty {
                 Label("recording.pass.live", systemImage: "captions.bubble").font(.footnote).foregroundStyle(.secondary)
             }
         }
@@ -292,10 +372,14 @@ struct RecordingDetailView: View {
                     }
                 }
             }
+            if !item.translationLanguages.isEmpty || environment.recordings.audioURL(for: item) != nil || !item.segments.isEmpty {
+                languageChips
+            }
             Section("recording.transcript") {
                 ForEach(item.segments) { segment in
                     Button { play(from: segment) } label: {
-                        SegmentRow(segment: segment, showsTranslation: item.sourceLanguage != item.targetLanguage)
+                        SegmentRow(segment: segment, showsTranslation: currentLanguage != nil,
+                                   translation: currentLanguage.map { segment.translation(in: $0, primary: item.targetLanguage) })
                     }
                     .buttonStyle(.plain)
                     .id(segment.id)
@@ -314,7 +398,7 @@ struct RecordingDetailView: View {
                                 if let index = segments.firstIndex(where: { $0.id == segment.id }) {
                                     segments[index].original = heard
                                     segments[index].heard = nil
-                                    segments[index].translation = nil
+                                    segments[index].clearTranslations()
                                     item.segments = segments
                                     Task {
                                         await RecordingTranslator.translateRemaining(item, registry: environment.registry,
@@ -365,8 +449,32 @@ struct RecordingDetailView: View {
                 var segments = item.segments
                 if let index = segments.firstIndex(where: { $0.id == segment.id }) {
                     segments[index].original = editText
+                    // Every language version of this sentence is translated again.
+                    segments[index].clearTranslations()
                     item.segments = segments
+                    Task { await translateAll() }
                 }
+            }
+        }
+        .sheet(isPresented: $addingLanguage) {
+            LanguagePickerView(side: .target, custom: .init(source: Language(item.sourceLanguage),
+                                                             target: Language(currentLanguage ?? item.targetLanguage)) { chosen in
+                if let chosen { add(chosen.code) }
+            })
+        }
+        .alert("recording.needsDownload", isPresented: Binding(get: { download != nil }, set: { if !$0 { download = nil } })) {
+            Button("voice.download") {
+                guard let needed = download, let engine = environment.registry.engine(needed.engine) else { return }
+                download = nil
+                Task {
+                    try? await engine.prepare(needed.pair)
+                    await translateAll()
+                }
+            }
+            Button("action.cancel", role: .cancel) {}
+        } message: {
+            if let needed = download {
+                Text("recording.needsDownload.detail \(needed.pair.target.displayName)")
             }
         }
         .confirmationDialog("recording.deleteAudio", isPresented: $confirmDeleteAudio, titleVisibility: .visible) {
@@ -379,6 +487,13 @@ struct RecordingDetailView: View {
             Text("recording.deleteAudio.detail")
         }
         .task {
+            // A recording whose second pass never ran (app closed right after stopping, or an older
+            // version) gets it now; otherwise sentences left untranslated are finished here.
+            if item.transcriptPass == 0, item.secondPassNote == nil, !item.inProgress,
+               environment.recordings.audioURL(for: item) != nil, !RecordingPostProcessor.shared.isBusy(item) {
+                RecordingPostProcessor.shared.process(item, environment: environment)
+                return
+            }
             // Sentences left untranslated when recording stopped are finished here too.
             if !item.inProgress {
                 await RecordingTranslator.translateRemaining(item, registry: environment.registry,
@@ -452,7 +567,8 @@ struct RecordingDetailView: View {
     }
 
     private func export() {
-        exportURLs = (try? RecordingExport.files(for: item, audio: environment.recordings.audioURL(for: item))) ?? []
+        exportURLs = (try? RecordingExport.files(for: item, audio: environment.recordings.audioURL(for: item),
+                                                 language: currentLanguage)) ?? []
     }
 }
 

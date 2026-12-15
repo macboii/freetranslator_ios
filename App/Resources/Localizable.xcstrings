@@ -13092,6 +13092,83 @@
         }
       }
     },
+    "recording.addLanguage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Translate into…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 언어로 번역"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別の言語に翻訳"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翻译成其他语言"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翻譯成其他語言"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traduzir para…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traducir a…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übersetzen in …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traduire en…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dịch sang…"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แปลเป็นภาษาอื่น"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terjemahkan ke…"
+          }
+        }
+      }
+    },
     "recording.aiCorrected": {
       "extractionState": "manual",
       "localizations": {
@@ -14555,6 +14632,160 @@
         }
       }
     },
+    "recording.needsDownload": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This language needs a download"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "번역 언어를 받아야 해요"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翻訳言語のダウンロードが必要です"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要下载翻译语言"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要下載翻譯語言"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este idioma precisa ser baixado"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay que descargar este idioma"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Sprache muss geladen werden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette langue doit être téléchargée"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cần tải ngôn ngữ này"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ต้องดาวน์โหลดภาษานี้"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bahasa ini perlu diunduh"
+          }
+        }
+      }
+    },
+    "recording.needsDownload.detail %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download %@ once and it translates offline after that."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 번역을 처음 한 번 받으면 인터넷 없이도 번역돼요."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@の翻訳を一度ダウンロードすると、オフラインでも翻訳できます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载一次%@翻译后，就能离线翻译。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下載一次%@翻譯後，就能離線翻譯。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baixe %@ uma vez e depois ele traduz offline."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descarga %@ una vez y después traducirá sin conexión."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lade %@ einmal, danach wird offline übersetzt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléchargez %@ une fois, ensuite la traduction fonctionne hors ligne."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tải %@ một lần, sau đó dịch được ngoại tuyến."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ดาวน์โหลด%@ครั้งเดียว หลังจากนั้นแปลแบบออฟไลน์ได้"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unduh %@ sekali, setelah itu terjemahan bisa offline."
+          }
+        }
+      }
+    },
     "recording.noTranslation": {
       "extractionState": "manual",
       "localizations": {
@@ -15398,6 +15629,83 @@
           "stringUnit": {
             "state": "translated",
             "value": "Merekam"
+          }
+        }
+      }
+    },
+    "recording.removeLanguage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove This Translation"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 번역본 삭제"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この翻訳を削除"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除这个译文"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刪除這個翻譯"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remover esta tradução"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar esta traducción"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Übersetzung entfernen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer cette traduction"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xóa bản dịch này"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ลบคำแปลนี้"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hapus terjemahan ini"
           }
         }
       }
@@ -16332,73 +16640,73 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Translate while recording"
+            "value": "Translate when recording ends"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "녹음하면서 번역하기"
+            "value": "녹음이 끝나면 번역하기"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "録音しながら翻訳"
+            "value": "録音が終わったら翻訳"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "边录音边翻译"
+            "value": "录音结束后翻译"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "邊錄音邊翻譯"
+            "value": "錄音結束後翻譯"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Traduzir enquanto grava"
+            "value": "Traduzir ao terminar a gravação"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Traducir mientras grabas"
+            "value": "Traducir al terminar la grabación"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Beim Aufnehmen übersetzen"
+            "value": "Nach der Aufnahme übersetzen"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Traduire pendant l’enregistrement"
+            "value": "Traduire à la fin de l’enregistrement"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dịch trong khi ghi âm"
+            "value": "Dịch khi ghi âm xong"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "แปลขณะบันทึกเสียง"
+            "value": "แปลเมื่อบันทึกเสร็จ"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Terjemahkan sambil merekam"
+            "value": "Terjemahkan setelah rekaman selesai"
           }
         }
       }

@@ -197,7 +197,7 @@
   "recording.title": "Gravar",
   "recording.list": "Gravações",
   "recording.start": "Iniciar gravação",
-  "recording.translate": "Traduzir enquanto grava",
+  "recording.translate": "Traduzir ao terminar a gravação",
   "recording.footer": "O áudio e as transcrições ficam somente neste aparelho. Uma pequena pausa na fala inicia uma nova frase.",
   "recording.saved": "Gravações salvas",
   "recording.notice.title": "Antes de gravar",
@@ -348,7 +348,11 @@
   "recording.revert": "Desfazer correção",
   "recording.aiCorrected": "Corrigido por IA",
   "recording.aiCorrected.hint": "Deslize para a esquerda para voltar ao que foi ouvido",
-  "settings.recordingAICorrection": "Correção por IA nas transcrições"
+  "settings.recordingAICorrection": "Correção por IA nas transcrições",
+  "recording.addLanguage": "Traduzir para…",
+  "recording.removeLanguage": "Remover esta tradução",
+  "recording.needsDownload": "Este idioma precisa ser baixado",
+  "recording.needsDownload.detail %@": "Baixe %@ uma vez e depois ele traduz offline."
  },
  "infoPlist": {
   "CFBundleDisplayName": "Zero Translator",

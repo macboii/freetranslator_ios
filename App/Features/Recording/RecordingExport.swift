@@ -11,7 +11,9 @@ enum RecordingExport {
             : String(format: "%02d:%02d", total / 60, total % 60)
     }
 
-    static func markdown(for item: RecordingItem) -> String {
+    /// `language`: which translation goes under each sentence (nil: the main one).
+    static func markdown(for item: RecordingItem, language: String? = nil) -> String {
+        let language = language ?? item.translationLanguages.first
         let source = Language(item.sourceLanguage).displayName
         let target = Language(item.targetLanguage).displayName
         var lines = ["# \(item.title)", "",
@@ -35,7 +37,7 @@ enum RecordingExport {
         lines += ["## \(String(localized: "recording.transcript"))"]
         for segment in item.segments {
             lines.append("**[\(timestamp(segment.start))]** \(segment.original)")
-            if let translation = segment.translation, item.sourceLanguage != item.targetLanguage {
+            if let language, let translation = segment.translation(in: language, primary: item.targetLanguage) {
                 lines.append("> \(translation)")
             }
             lines.append("")
@@ -47,12 +49,13 @@ enum RecordingExport {
     }
 
     /// Writes Markdown and PDF into a temporary folder for the share sheet.
-    static func files(for item: RecordingItem, audio: URL?) throws -> [URL] {
+    static func files(for item: RecordingItem, audio: URL?, language: String? = nil) throws -> [URL] {
         let folder = FileManager.default.temporaryDirectory.appending(path: "export-\(item.id.uuidString)")
         try? FileManager.default.removeItem(at: folder)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let base = safeFileName(item.title)
-        let text = markdown(for: item)
+        // "Meeting_ko-ja": the language version is in the name when there is one.
+        let base = safeFileName(item.title) + (language.map { "_\(item.sourceLanguage)-\($0)" } ?? "")
+        let text = markdown(for: item, language: language)
         let markdownURL = folder.appending(path: "\(base).md")
         try text.write(to: markdownURL, atomically: true, encoding: .utf8)
         let pdfURL = folder.appending(path: "\(base).pdf")

@@ -88,6 +88,12 @@ enum SchemaV1: VersionedSchema {
         var inProgress: Bool = false
         /// 0: live captions only, 1: re-transcribed from the file, 2: and AI-corrected.
         var transcriptPass: Int = 0
+        /// Why the second pass did not finish, shown on the recording (nil when fine).
+        var secondPassNote: String?
+        /// More translation languages added later, in the order added (the first is `targetLanguage`).
+        var extraLanguages: [String] = []
+        /// The language version shown last on this recording.
+        var shownLanguage: String?
 
         init(id: UUID = UUID(), title: String, duration: TimeInterval, sourceLanguage: String,
              targetLanguage: String, audioFileName: String?, segments: [RecordingSegment]) {
@@ -104,6 +110,15 @@ enum SchemaV1: VersionedSchema {
         var segments: [RecordingSegment] {
             get { (try? JSONDecoder().decode([RecordingSegment].self, from: segmentsData)) ?? [] }
             set { segmentsData = (try? JSONEncoder().encode(newValue)) ?? Data() }
+        }
+
+        /// Every language this recording is translated into: the main target, then the ones added.
+        var translationLanguages: [String] {
+            var result = targetLanguage != sourceLanguage ? [targetLanguage] : []
+            for code in extraLanguages where !result.contains(code) && code != sourceLanguage {
+                result.append(code)
+            }
+            return result
         }
 
         var summary: RecordingSummary? {

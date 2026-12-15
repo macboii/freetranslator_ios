@@ -197,7 +197,7 @@
   "recording.title": "Ghi âm",
   "recording.list": "Bản ghi âm",
   "recording.start": "Bắt đầu ghi âm",
-  "recording.translate": "Dịch trong khi ghi âm",
+  "recording.translate": "Dịch khi ghi âm xong",
   "recording.footer": "Âm thanh và bản chép lời chỉ được lưu trên thiết bị này. Khi bạn ngừng nói một lúc, câu mới sẽ bắt đầu.",
   "recording.saved": "Bản ghi âm đã lưu",
   "recording.notice.title": "Trước khi ghi âm",
@@ -348,7 +348,11 @@
   "recording.revert": "Hoàn tác sửa AI",
   "recording.aiCorrected": "AI đã sửa",
   "recording.aiCorrected.hint": "Vuốt sang trái để quay về nội dung đã nghe",
-  "settings.recordingAICorrection": "AI sửa bản ghi ghi âm"
+  "settings.recordingAICorrection": "AI sửa bản ghi ghi âm",
+  "recording.addLanguage": "Dịch sang…",
+  "recording.removeLanguage": "Xóa bản dịch này",
+  "recording.needsDownload": "Cần tải ngôn ngữ này",
+  "recording.needsDownload.detail %@": "Tải %@ một lần, sau đó dịch được ngoại tuyến."
  },
  "infoPlist": {
   "CFBundleDisplayName": "Zero Translator",

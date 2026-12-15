@@ -197,7 +197,7 @@
   "recording.title": "錄音",
   "recording.list": "錄音・會議記錄",
   "recording.start": "開始錄音",
-  "recording.translate": "邊錄音邊翻譯",
+  "recording.translate": "錄音結束後翻譯",
   "recording.footer": "錄音和語音轉文字內容只會儲存在這部裝置上。說話稍有停頓，就會分成新的一句。",
   "recording.saved": "已儲存的錄音",
   "recording.notice.title": "錄音之前",
@@ -348,7 +348,11 @@
   "recording.revert": "還原",
   "recording.aiCorrected": "AI 修正",
   "recording.aiCorrected.hint": "向左滑動可還原為原本聽寫的內容",
-  "settings.recordingAICorrection": "用 AI 修正錄音逐字稿"
+  "settings.recordingAICorrection": "用 AI 修正錄音逐字稿",
+  "recording.addLanguage": "翻譯成其他語言",
+  "recording.removeLanguage": "刪除這個翻譯",
+  "recording.needsDownload": "需要下載翻譯語言",
+  "recording.needsDownload.detail %@": "下載一次%@翻譯後，就能離線翻譯。"
  },
  "infoPlist": {
   "CFBundleDisplayName": "Zero翻譯",

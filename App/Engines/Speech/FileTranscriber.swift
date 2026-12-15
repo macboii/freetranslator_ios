@@ -9,10 +9,54 @@ enum FileTranscriber {
     struct Sentence: Equatable, Sendable {
         var start: TimeInterval
         var text: String
+        var language: Language? = nil
     }
 
-    /// Words with their start times → sentences, ending at . ? ! (and their CJK forms), and never
+    /// One phrase the recognizer settled: its words with times, and how sure it was.
+    struct Phrase: Sendable {
+        var start: TimeInterval
+        var end: TimeInterval
+        var confidence: Double?
+        var words: [(text: String, start: TimeInterval)]
+        var language: Language
+
+        var text: String { words.map(\.text).joined().trimmingCharacters(in: .whitespacesAndNewlines) }
+    }
+
+    /// A meeting can switch language (device recording 2026-12-15: 15 s Korean, then English). Each
+    /// language's transcriber writes nonsense for the other's speech, so for every stretch of time the
+    /// phrase that best fits its own language wins (confidence, writing system, language detection).
+    static func merge(_ phrases: [Phrase]) -> [Phrase] {
+        let ranked = phrases
+            .filter { !$0.text.isEmpty }
+            .map { ($0, LanguageChooser.score(text: $0.text, confidence: $0.confidence, language: $0.language)) }
+            .sorted { $0.1 > $1.1 }
+        var chosen: [Phrase] = []
+        for (phrase, _) in ranked {
+            let length = max(0.1, phrase.end - phrase.start)
+            let overlapping = chosen.contains { other in
+                let shared = min(phrase.end, other.end) - max(phrase.start, other.start)
+                return shared > 0.3 * length || shared > 0.3 * max(0.1, other.end - other.start)
+            }
+            if !overlapping { chosen.append(phrase) }
+        }
+        return chosen.sorted { $0.start < $1.start }
+    }
+
+    /// Phrases → sentences, ending at . ? ! (and their CJK forms), at a change of language, and never
     /// longer than `maxSeconds` of speech.
+    static func sentences(from phrases: [Phrase], maxSeconds: TimeInterval = 28) -> [Sentence] {
+        var result: [Sentence] = []
+        for phrase in phrases {
+            let words = phrase.words + [(" ", phrase.end)]
+            for sentence in sentences(from: words, maxSeconds: maxSeconds) {
+                result.append(Sentence(start: sentence.start, text: sentence.text, language: phrase.language))
+            }
+        }
+        return result
+    }
+
+    /// Words with their start times → sentences.
     static func sentences(from words: [(text: String, start: TimeInterval)], maxSeconds: TimeInterval = 28) -> [Sentence] {
         var result: [Sentence] = []
         var current: Sentence?
@@ -41,26 +85,40 @@ enum FileTranscriber {
 
     enum Failure: Error { case unsupported, unavailable }
 
-    /// iOS 26+: SpeechAnalyzer over the file. Earlier systems keep the live transcript.
-    static func transcribe(url: URL, language: Language,
+    /// iOS 26+: SpeechAnalyzer over the file, once per candidate language, merged by fit.
+    static func transcribe(url: URL, languages: [Language],
                            progress: @escaping @Sendable (Double) -> Void) async throws -> [Sentence] {
         guard #available(iOS 26, *) else { throw Failure.unavailable }
-        let words = try await AnalyzerFile.words(url: url, identifier: SpeechLocale.identifier(for: language),
-                                                 progress: progress)
-        return sentences(from: words)
+        var phrases: [Phrase] = []
+        var transcribed = 0
+        for (index, language) in languages.enumerated() {
+            let share = 1 / Double(languages.count)
+            do {
+                phrases += try await AnalyzerFile.phrases(url: url, language: language) { value in
+                    progress(min(0.99, (Double(index) + value) * share))
+                }
+                transcribed += 1
+            } catch FileTranscriber.Failure.unsupported where index > 0 {
+                continue   // a second language this device cannot transcribe: the first one alone
+            }
+        }
+        guard transcribed > 0 else { throw Failure.unsupported }
+        progress(1)
+        return sentences(from: languages.count > 1 ? merge(phrases) : phrases)
     }
 }
 
 @available(iOS 26, *)
 private enum AnalyzerFile {
     @concurrent
-    static func words(url: URL, identifier: String,
-                      progress: @escaping @Sendable (Double) -> Void) async throws -> [(text: String, start: TimeInterval)] {
+    static func phrases(url: URL, language: Language,
+                        progress: @escaping @Sendable (Double) -> Void) async throws -> [FileTranscriber.Phrase] {
+        let identifier = SpeechLocale.identifier(for: language)
         guard let locale = await SpeechTranscriber.supportedLocale(equivalentTo: Locale(identifier: identifier)) else {
             throw FileTranscriber.Failure.unsupported
         }
         let transcriber = SpeechTranscriber(locale: locale, transcriptionOptions: [], reportingOptions: [],
-                                            attributeOptions: [.audioTimeRange])
+                                            attributeOptions: [.audioTimeRange, .transcriptionConfidence])
         if let request = try await AssetInventory.assetInstallationRequest(supporting: [transcriber]) {
             try await request.downloadAndInstall()
         }
@@ -68,26 +126,31 @@ private enum AnalyzerFile {
         let duration = max(1, Double(file.length) / file.processingFormat.sampleRate)
         let analyzer = SpeechAnalyzer(modules: [transcriber])
         let collector = Task {
-            var words: [(text: String, start: TimeInterval)] = []
+            var phrases: [FileTranscriber.Phrase] = []
             for try await result in transcriber.results {
+                var words: [(text: String, start: TimeInterval)] = []
+                var sum = 0.0, count = 0
                 for run in result.text.runs {
                     let piece = String(result.text[run.range].characters)
                     let start = run.audioTimeRange?.start.seconds ?? result.range.start.seconds
                     words.append((piece, start.isFinite ? start : 0))
+                    if let confidence = run.transcriptionConfidence {
+                        sum += confidence
+                        count += 1
+                    }
                 }
-                // A space between results, which arrive as separate phrases.
-                words.append((" ", result.range.end.seconds))
+                phrases.append(FileTranscriber.Phrase(
+                    start: result.range.start.seconds, end: result.range.end.seconds,
+                    confidence: count > 0 ? sum / Double(count) : nil, words: words, language: language))
                 progress(min(0.99, result.range.end.seconds / duration))
             }
-            return words
+            return phrases
         }
         if let last = try await analyzer.analyzeSequence(from: file) {
             try await analyzer.finalizeAndFinish(through: last)
         } else {
             await analyzer.cancelAndFinishNow()
         }
-        let words = try await collector.value
-        progress(1)
-        return words
+        return try await collector.value
     }
 }

@@ -197,7 +197,7 @@
   "recording.title": "录音",
   "recording.list": "录音·会议记录",
   "recording.start": "开始录音",
-  "recording.translate": "边录音边翻译",
+  "recording.translate": "录音结束后翻译",
   "recording.footer": "录音和语音转文字内容只会保存在这台设备上。说话稍有停顿，就会分成新的一句。",
   "recording.saved": "已保存的录音",
   "recording.notice.title": "录音之前",
@@ -348,7 +348,11 @@
   "recording.revert": "还原",
   "recording.aiCorrected": "AI 修正",
   "recording.aiCorrected.hint": "向左轻扫可还原为原本转写的内容",
-  "settings.recordingAICorrection": "用 AI 修正录音文字稿"
+  "settings.recordingAICorrection": "用 AI 修正录音文字稿",
+  "recording.addLanguage": "翻译成其他语言",
+  "recording.removeLanguage": "删除这个译文",
+  "recording.needsDownload": "需要下载翻译语言",
+  "recording.needsDownload.detail %@": "下载一次%@翻译后，就能离线翻译。"
  },
  "infoPlist": {
   "CFBundleDisplayName": "Zero翻译",

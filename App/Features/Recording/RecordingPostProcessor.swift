@@ -1,4 +1,5 @@
 import Foundation
+import os
 import UIKit
 import FTCore
 
@@ -44,64 +45,94 @@ final class RecordingPostProcessor {
     private func run(_ item: RecordingItem, language: Language?, environment: AppEnvironment) async {
         let id = item.id
         let store = environment.recordings
-        // The in-progress CAF is converted to M4A right after stopping; wait for that.
-        for _ in 0..<60 where item.audioFileName?.hasSuffix(".caf") == true {
-            try? await Task.sleep(for: .milliseconds(500))
-        }
+        // Whatever happens, the audio ends up as compact M4A afterwards (it is CAF while recording).
+        defer { Task { await store.finalizeAudio(of: item) } }
         guard let url = store.audioURL(for: item) else {
             phases[id] = nil
             return
         }
         let spoken = language ?? Language(item.sourceLanguage)
+        // Translation off (same source and target): never switch it on here.
+        let wantsTranslation = item.targetLanguage != item.sourceLanguage
+        // Meetings switch languages: transcribe in the spoken language and the other one, then keep
+        // whichever fits each stretch. A language picked by hand, or a hot device, uses one.
+        let other = Language(item.targetLanguage) != spoken ? Language(item.targetLanguage) : Preferences.partner(of: spoken)
+        let languages = language != nil || environment.budget.isThrottled ? [spoken] : [spoken, other]
         phases[id] = .transcribing(0)
         let sentences: [FileTranscriber.Sentence]
         do {
-            sentences = try await FileTranscriber.transcribe(url: url, language: spoken) { value in
+            sentences = try await FileTranscriber.transcribe(url: url, languages: languages) { value in
                 Task { @MainActor in RecordingPostProcessor.shared.phases[id] = .transcribing(value) }
             }
         } catch FileTranscriber.Failure.unavailable {
-            phases[id] = nil   // iOS 18–25: live captions are the transcript
+            // iOS 18–25: the live captions are the transcript; translate those.
+            phases[id] = .translating
+            await RecordingTranslator.translateRemaining(item, registry: environment.registry, context: store.context)
+            phases[id] = nil
             return
         } catch {
+            Self.log.error("second pass failed: \(String(describing: error), privacy: .public)")
+            item.secondPassNote = String(describing: error)
+            try? store.context.save()
             phases[id] = .failed
             return
         }
-        guard !Task.isCancelled, !sentences.isEmpty else {
-            phases[id] = sentences.isEmpty ? .failed : nil
+        guard !Task.isCancelled else { return }
+        guard !sentences.isEmpty else {
+            item.secondPassNote = "empty"
+            try? store.context.save()
+            phases[id] = .failed
             return
         }
         // Replace the live captions, keeping bookmarks on the nearest sentence.
         let bookmarks = item.segments.filter(\.bookmarked).map(\.start)
-        var segments = sentences.map { RecordingSegment(start: $0.start, original: $0.text) }
+        var segments = sentences.map { RecordingSegment(start: $0.start, original: $0.text, language: $0.language?.code) }
         for time in bookmarks {
             if let index = segments.indices.min(by: { abs(segments[$0].start - time) < abs(segments[$1].start - time) }) {
                 segments[index].bookmarked = true
             }
         }
-        item.sourceLanguage = spoken.code
-        if item.targetLanguage == spoken.code { item.targetLanguage = Preferences.partner(of: spoken).code }
+        // The main spoken language is the one with the most sentences.
+        let counts = Dictionary(grouping: segments, by: { $0.language ?? spoken.code }).mapValues(\.count)
+        let main = counts.max { $0.value < $1.value }?.key ?? spoken.code
+        item.sourceLanguage = main
+        if !wantsTranslation {
+            item.targetLanguage = main
+        } else if item.targetLanguage == main {
+            item.targetLanguage = Preferences.partner(of: Language(main)).code
+        }
         item.segments = segments
         item.summary = nil
         item.transcriptPass = 1
+        item.secondPassNote = nil
         try? store.context.save()
 
-        if environment.preferences.recordingAICorrection, !environment.budget.isThrottled,
-           TranscriptCorrector.canCorrect(spoken) {
+        if environment.preferences.recordingAICorrection, !environment.budget.isThrottled {
             phases[id] = .correcting
-            let fixes = await TranscriptCorrector.correct(segments.map(\.original), language: spoken)
-            guard !Task.isCancelled else { return }
+            // Corrected per language, so each group is proofread in its own language.
             var corrected = item.segments
-            for (index, text) in fixes where corrected.indices.contains(index) {
-                corrected[index].heard = corrected[index].original
-                corrected[index].original = text
+            for code in Set(corrected.map { $0.language ?? main }) {
+                let language = Language(code)
+                guard TranscriptCorrector.canCorrect(language) else { continue }
+                let indices = corrected.indices.filter { (corrected[$0].language ?? main) == code }
+                let fixes = await TranscriptCorrector.correct(indices.map { corrected[$0].original }, language: language)
+                guard !Task.isCancelled else { return }
+                for (position, text) in fixes where indices.indices.contains(position) {
+                    let index = indices[position]
+                    corrected[index].heard = corrected[index].original
+                    corrected[index].original = text
+                }
             }
             item.segments = corrected
-            item.transcriptPass = 2
+            if corrected.contains(where: \.isAICorrected) { item.transcriptPass = 2 }
             try? store.context.save()
         }
 
         phases[id] = .translating
+        // Every language version, not only the main one.
         await RecordingTranslator.translateRemaining(item, registry: environment.registry, context: store.context)
         phases[id] = nil
     }
+
+    private static let log = Logger(subsystem: "com.appscape.translator", category: "recording")
 }
