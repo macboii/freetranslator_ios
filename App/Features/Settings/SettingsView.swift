@@ -15,6 +15,8 @@ struct SettingsView: View {
         NavigationStack {
             @Bindable var environment = environment
             Form {
+                // Permissions, speech models and Apple Intelligence: problems first, fixable in place.
+                ReadinessSection()
                 Section {
                     NavigationLink("languages.manage.title") { LanguageManagementView() }
                 }
@@ -68,6 +70,7 @@ struct SettingsView: View {
                     NavigationLink("settings.engines") { EngineNoticeView() }
                 }
             }
+            .navigationDestination(isPresented: $environment.showReadiness) { ReadinessView(model: ReadinessModel()) }
             .navigationTitle("tab.settings")
             .navigationBarTitleDisplayMode(.inline)
             .contentMargins(.top, Spacing.xs, for: .scrollContent)

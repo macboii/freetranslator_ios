@@ -150,9 +150,10 @@ struct MicButton: View {
             voiceSupported = await dictation.availability(for: source) != .unsupported
         }
         .onChange(of: dictation.isActive) { _, active in
+            model.isLive = active
             if active { VoiceTip().invalidate(reason: .actionPerformed) }
         }
-        .dictationFailureAlert(dictation)
+        .dictationFailureAlert(dictation, onRetry: startListening)
     }
 
     private func voiceTapped() {
@@ -174,8 +175,7 @@ struct MicButton: View {
         speech.stop()
         model.clear()
         dictation.start(language: source) { text in
-            model.inputText = text
-            model.translateNow()
+            model.finishLive(with: text)
             Task {
                 await model.waitForTranslation()
                 if environment.preferences.autoSpeak, let result = model.result {

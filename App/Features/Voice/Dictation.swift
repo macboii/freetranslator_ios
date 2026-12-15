@@ -43,6 +43,9 @@ final class Dictation {
     private(set) var language: Language?
     /// True when the last continuous session ended because the recognizer failed.
     private(set) var lastEndedWithError = false
+    /// How many times in a row the same failure happened; the alert then leads with "switch method".
+    private(set) var failureStreak = 0
+    @ObservationIgnored private var lastFailure: Failure?
     var recognizerName: String { SpeechRecognizerFactory.describe(recognizer) }
 
     var silenceTimeout: Duration
@@ -95,6 +98,7 @@ final class Dictation {
         self.language = language
         self.onFinish = onFinish
         self.onEnd = onEnd
+        (recognizer as? FallbackSpeechRecognizer)?.countsSilence = onEnd == nil
         lastEndedWithError = false
         stopRequested = false
         text = ""
@@ -134,6 +138,27 @@ final class Dictation {
 
     func clearFailure() {
         failure = nil
+    }
+
+    /// Downloads the on-device speech model for the last language (the alert's "Download").
+    func downloadModel(for language: Language? = nil) async -> Bool {
+        guard let language = language ?? self.language else { return false }
+        do {
+            try await recognizer.prepare(language)
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    private func record(_ reason: Failure?) {
+        if let reason {
+            failureStreak = reason == lastFailure ? failureStreak + 1 : 1
+        } else {
+            failureStreak = 0
+        }
+        lastFailure = reason
+        failure = reason
     }
 
     private func run(_ language: Language) async {
@@ -230,10 +255,11 @@ final class Dictation {
         onEnd = nil
         let final = text.trimmingCharacters(in: .whitespacesAndNewlines)
         if !final.isEmpty {
+            record(nil)
             callback?(final)
         } else if ended == nil, callback != nil {
             // One-shot listening (not continuous recording) that heard nothing.
-            failure = .noSpeech
+            record(.noSpeech)
         }
         ended?()
     }
@@ -243,7 +269,7 @@ final class Dictation {
         recognizer.stop()
         onFinish = nil
         onEnd = nil
-        failure = reason
+        record(reason)
         state = .idle
         listeningSince = nil
     }

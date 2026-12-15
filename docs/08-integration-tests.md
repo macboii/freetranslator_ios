@@ -160,3 +160,8 @@
 | IT-106 | 같은 문장을 다시 번역하면 기록이 두 건이 되지 않고 맨 위로 올라온다 | 단위 `sameTextLaterMovesExistingRecordToTop` | ✅ | ⏳ |
 | IT-98 | 입력 칸 글자 선택 시 복사 메뉴, 복사 버튼 | UI `testInputCanBeCopied` | ✅ | ⏳ |
 | IT-99 | 단어장 검색: 입력 중 결과가 자동으로 펼쳐지고, 없으면 "단어장에 없어요" + 사전에서 찾기 | UI `testVocabularySearchSaysWhenNothingIsSaved` | ✅ | ⏳ |
+| IT-115 | 아무 말도 인식 안 됨 → 원인·해결 안내 + [다시 말하기] + [준비 상태 보기] → 설정의 준비 상태 화면 | UI `testNothingHeardOffersFixesAndReadiness` | ⏳ | ⏳ |
+| IT-116 | 설정 맨 위 준비 상태: 문제 항목 빨간 점·그 자리 해결, 전체 화면에 권한·언어별 음성 모델·Apple Intelligence | UI `testSettingsShowsReadiness` | ⏳ | ⏳ (12 Pro: AI 미지원 표시) |
+| IT-117 | 같은 실패 2번 연속이면 [인식 방식 바꾸기]가 첫 버튼, 누르면 다른 인식기로 다시 듣기 | 단위 `repeatedFailureIsCounted`, `chosenRecognizerIsUsed` | ⏳ | ⏳ (iPhone 17) |
+| IT-118 | iOS 설정에서 권한을 켜고 앱으로 돌아오면 준비 상태가 바로 갱신 | — | — | ⏳ |
+

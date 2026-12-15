@@ -31,7 +31,7 @@ struct WordLookupPanel: View {
             if !translate.isAutoDetect { listen() }
         }
         .task(id: translate.effectiveSource) { await checkMic() }
-        .modifier(OptionalDictationAlert(dictation: dictation))
+        .modifier(OptionalDictationAlert(dictation: dictation, onRetry: listen))
     }
 
     // MARK: Input
@@ -146,7 +146,8 @@ struct WordLookupPanel: View {
 /// The failure alert, once the panel's dictation exists.
 private struct OptionalDictationAlert: ViewModifier {
     let dictation: Dictation?
+    let onRetry: () -> Void
     func body(content: Content) -> some View {
-        if let dictation { content.dictationFailureAlert(dictation) } else { content }
+        if let dictation { content.dictationFailureAlert(dictation, onRetry: onRetry) } else { content }
     }
 }

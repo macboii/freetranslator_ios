@@ -17,6 +17,13 @@ final class FallbackSpeechRecognizer: SpeechRecognizing {
     private var silentStreak: [String: Int] = [:]
     private var demoted: Set<String> = []
 
+    enum Choice: String, CaseIterable, Sendable { case automatic, analyzer, legacy }
+    /// The user's pick in Settings > Ready on this iPhone ("speech recognition method").
+    var choice: Choice = .automatic
+    /// Only one-shot sessions (someone meant to speak) count toward handing over to the older
+    /// recognizer. Pauses in a long recording are normal and must not demote it.
+    var countsSilence = true
+
     init(primary: any SpeechRecognizing, fallback: any SpeechRecognizing) {
         self.primary = primary
         self.fallback = fallback
@@ -62,6 +69,7 @@ final class FallbackSpeechRecognizer: SpeechRecognizing {
     }
 
     private func record(heard: Bool, language: Language) {
+        guard countsSilence else { return }
         if heard {
             silentStreak[language.code] = 0
         } else {
@@ -76,6 +84,11 @@ final class FallbackSpeechRecognizer: SpeechRecognizing {
 
     /// Ready beats needs-download: an installed older model works offline right now.
     private func choose(for language: Language) async -> any SpeechRecognizing {
+        switch choice {
+        case .analyzer: return primary
+        case .legacy: return fallback
+        case .automatic: break
+        }
         if demoted.contains(language.code), await fallback.availability(for: language) == .ready { return fallback }
         let first = await primary.availability(for: language)
         if first == .ready { return primary }

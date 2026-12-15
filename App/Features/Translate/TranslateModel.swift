@@ -339,11 +339,37 @@ final class TranslateModel {
             } else {
                 closeComparison()
             }
-            remember(history?.save(source: text, translation: output, pair: pair, engine: primary))
+            saveToHistory(source: text, translation: output, pair: pair, engine: primary)
         } catch {
             guard current == generation, !Task.isCancelled else { return }
             phase = .failed
         }
+    }
+
+    /// True while voice input is filling the input: translations update live but are not saved
+    /// until the user stops (device bug 2026-12-15: a half-heard "수 → 수" landed in history).
+    var isLive = false
+
+    /// Voice input ended with `text`: translate it if needed and keep it in history once.
+    func finishLive(with text: String) {
+        isLive = false
+        let pending = inputText != text
+        inputText = text
+        if !pending, phase == .done, let result, let pair = currentPair, let engine = resultEngine,
+           translatedKey == "\(pair)|\(text.trimmingCharacters(in: .whitespacesAndNewlines))" {
+            saveToHistory(source: text, translation: result, pair: pair, engine: engine)
+        } else {
+            translateNow()
+        }
+    }
+
+    private func saveToHistory(source: String, translation: String, pair: LanguagePair, engine: Engine) {
+        guard !isLive else { return }
+        // Text that came back unchanged (a name, a number, a half-word) is not worth keeping.
+        let same = source.trimmingCharacters(in: .whitespacesAndNewlines)
+            .caseInsensitiveCompare(translation.trimmingCharacters(in: .whitespacesAndNewlines)) == .orderedSame
+        guard !same else { return }
+        remember(history?.save(source: source, translation: translation, pair: pair, engine: engine))
     }
 
     private func runComparison() {

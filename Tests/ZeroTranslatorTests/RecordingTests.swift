@@ -65,6 +65,39 @@ import FTCore
         #expect(RecordingStore.hasRoomForLongRecording)
     }
 
+    /// Sentences are cut from one running transcript, so nothing is lost or repeated at the joins.
+    @Test func sentencesAreTheNewWordsAfterThePreviousOnes() {
+        #expect(RecordingSessionModel.remainder(of: "오늘 회의 시작합니다 첫 번째 안건은", after: "오늘 회의 시작합니다") == "첫 번째 안건은")
+        #expect(RecordingSessionModel.remainder(of: "안녕하세요", after: "") == "안녕하세요")
+        // The recognizer revised an earlier word: fall back to position, never repeat the old sentence.
+        #expect(RecordingSessionModel.remainder(of: "오늘 회의를 시작합니다 다음", after: "오늘 회의 시작합니다") == "다음")
+    }
+
+    /// Pauses in a recording do not make the app give up on the newer recognizer.
+    @Test func recordingSilenceDoesNotDemoteTheRecognizer() async throws {
+        let analyzer = FakeSpeechRecognizer()
+        analyzer.script = ["ko": ""]
+        let legacy = FakeSpeechRecognizer()
+        legacy.script = ["ko": "기존"]
+        let fallback = FallbackSpeechRecognizer(primary: analyzer, fallback: legacy)
+        fallback.countsSilence = false
+        for _ in 0..<3 {
+            let stream = try await fallback.start(language: .korean)
+            fallback.stop()
+            for try await _ in stream {}
+        }
+        #expect(fallback.lastUsed?.contains("FakeSpeechRecognizer") == true)
+        analyzer.script = ["ko": "새"]
+        analyzer.wordDelay = .milliseconds(1)
+        let stream = try await fallback.start(language: .korean)
+        var last = ""
+        for try await text in stream {
+            last = text
+            fallback.stop()
+        }
+        #expect(last == "새")
+    }
+
     @Test func longTranscriptsAreChunked() {
         let text = (0..<500).map { "Sentence number \($0) in a long lecture." }.joined(separator: "\n")
         let chunks = RecordingSummarizer.chunks(of: text, size: 2_000)

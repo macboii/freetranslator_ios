@@ -109,7 +109,7 @@ struct RecordingsView: View {
         let source = sourceLanguage
         let target: Language? = translateWhileRecording && translate.target != source ? translate.target : nil
         let model = RecordingSessionModel(source: source, target: target,
-                                          dictation: environment.makeDictation(silenceTimeout: .milliseconds(1200)),
+                                          dictation: environment.makeDictation(ending: .manual),
                                           registry: environment.registry, store: environment.recordings)
         let environment = environment
         model.budget = { environment.budget }
@@ -123,8 +123,7 @@ extension RecordingSessionModel: Identifiable {}
 struct RecordingDetailView: View {
     let item: RecordingItem
     @Environment(AppEnvironment.self) private var environment
-    @State private var player: AVAudioPlayer?
-    @State private var playingID: UUID?
+    @State private var player: RecordingPlayer?
     @State private var editing: RecordingSegment?
     @State private var editText = ""
     @State private var summarizing = false
@@ -133,6 +132,36 @@ struct RecordingDetailView: View {
     @State private var confirmDeleteAudio = false
 
     var body: some View {
+        ScrollViewReader { proxy in
+            list
+                .onChange(of: player?.currentSegmentID) { _, id in
+                    guard let id, player?.isPlaying == true else { return }
+                    withAnimation { proxy.scrollTo(id, anchor: .center) }
+                }
+        }
+        .safeAreaInset(edge: .bottom) {
+            if let player {
+                RecordingPlayerBar(player: player)
+            } else if !item.inProgress {
+                Label("player.noAudio", systemImage: "waveform.slash")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, Spacing.s)
+                    .background(.bar)
+            }
+        }
+        .onAppear {
+            if player == nil, let url = environment.recordings.audioURL(for: item) {
+                let player = RecordingPlayer(url: url, title: item.title, segments: item.segments)
+                player.loadDuration()
+                self.player = player
+            }
+        }
+        .onDisappear { player?.stop() }
+    }
+
+    private var list: some View {
         List {
             Section {
                 LabeledContent("recording.length", value: RecordingExport.timestamp(item.duration))
@@ -157,9 +186,11 @@ struct RecordingDetailView: View {
                 ForEach(item.segments) { segment in
                     Button { play(from: segment) } label: {
                         SegmentRow(segment: segment, showsTranslation: item.sourceLanguage != item.targetLanguage)
-                            .background(playingID == segment.id ? Color.accentColor.opacity(0.12) : Color.clear)
                     }
                     .buttonStyle(.plain)
+                    .id(segment.id)
+                    .listRowBackground(player?.currentSegmentID == segment.id && (player?.currentTime ?? 0) > 0
+                                       ? Color.accentColor.opacity(0.15) : nil)
                     .swipeActions {
                         Button("result.edit", systemImage: "pencil") {
                             editText = segment.original
@@ -201,11 +232,14 @@ struct RecordingDetailView: View {
             }
         }
         .confirmationDialog("recording.deleteAudio", isPresented: $confirmDeleteAudio, titleVisibility: .visible) {
-            Button("recording.deleteAudio", role: .destructive) { environment.recordings.deleteAudio(of: item) }
+            Button("recording.deleteAudio", role: .destructive) {
+                player?.stop()
+                player = nil
+                environment.recordings.deleteAudio(of: item)
+            }
         } message: {
             Text("recording.deleteAudio.detail")
         }
-        .onDisappear { player?.stop() }
         .task {
             // Summaries are made in the foreground after recording ends, including recordings that
             // finished while the app was in the background.
@@ -255,12 +289,7 @@ struct RecordingDetailView: View {
     }
 
     private func play(from segment: RecordingSegment) {
-        guard let url = environment.recordings.audioURL(for: item) else { return }
-        if player?.url != url { player = try? AVAudioPlayer(contentsOf: url) }
-        try? AudioSessionController.activate()
-        player?.currentTime = segment.start
-        player?.play()
-        playingID = segment.id
+        player?.play(from: segment)
     }
 
     private func summarize() {

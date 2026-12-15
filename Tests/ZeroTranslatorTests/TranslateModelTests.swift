@@ -51,6 +51,20 @@ private struct Harness {
         #expect(h.history.recent(limit: 10).count == 1)
     }
 
+    /// Device bug 2026-12-15: voice input's half-heard words were saved ("수 → 수"). While live,
+    /// translations update but history waits for Stop, then keeps one record.
+    @Test func liveVoiceInputIsSavedOnceWhenStopped() async throws {
+        let h = try Harness()
+        h.model.isLive = true
+        await h.type("수")
+        await h.type("수요일에 만나요")
+        #expect(h.model.result == "[HQ] en: 수요일에 만나요")
+        #expect(h.history.recent(limit: 10).isEmpty)
+        h.model.finishLive(with: "수요일에 만나요")
+        await h.model.waitForTranslation()
+        #expect(h.history.recent(limit: 10).map(\.sourceText) == ["수요일에 만나요"])
+    }
+
     @Test func emptyInputResetsToIdle() async throws {
         let h = try Harness()
         await h.type("안녕")

@@ -98,6 +98,42 @@ import FTCore
         #expect(delivered == "가까운 역 어디예요")
     }
 
+    /// The same failure twice in a row is counted, so the alert can lead with "switch method".
+    @Test func repeatedFailureIsCounted() async {
+        let recognizer = FakeSpeechRecognizer()
+        recognizer.script = ["ko": ""]
+        let dictation = Dictation(recognizer: recognizer, startTimeout: .milliseconds(50), requestPermission: { true })
+        for _ in 0..<2 {
+            dictation.start(language: .korean) { _ in }
+            await waitUntilIdle(dictation)
+        }
+        #expect(dictation.failure == .noSpeech)
+        #expect(dictation.failureStreak == 2)
+        recognizer.script = ["ko": "안녕"]
+        recognizer.wordDelay = .milliseconds(1)   // inside the 50 ms start window
+        dictation.start(language: .korean) { _ in }
+        await waitUntilIdle(dictation)
+        #expect(dictation.failureStreak == 0)
+    }
+
+    /// Settings > Ready on this iPhone can force the older recognizer.
+    @Test func chosenRecognizerIsUsed() async throws {
+        let analyzer = FakeSpeechRecognizer()
+        analyzer.script = ["ko": "새 인식기"]
+        let legacy = FakeSpeechRecognizer()
+        legacy.script = ["ko": "기존 인식기"]
+        legacy.wordDelay = .milliseconds(1)
+        let fallback = FallbackSpeechRecognizer(primary: analyzer, fallback: legacy)
+        fallback.choice = .legacy
+        let stream = try await fallback.start(language: .korean)
+        var last = ""
+        for try await text in stream {
+            last = text
+            if last == "기존 인식기" { fallback.stop() }
+        }
+        #expect(last == "기존 인식기")
+    }
+
     @Test func permissionDeniedReportsFailure() async {
         let (dictation, _) = makeDictation(granted: false)
         var delivered: String?

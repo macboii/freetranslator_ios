@@ -261,6 +261,13 @@ Apple 번역은 "언어가 목록에 있다"와 "그 조합이 번역된다"가 
 - 연속 받아쓰기(녹음): 문장마다 새 세션. 인식기가 중간에 오류로 끝나면 들은 부분을 문장으로 남기고 0.5초 뒤 새 세션을 시작한다(중복 없음: 세션마다 새 텍스트). 연속 5번 실패하면 받아쓰기만 멈추고 녹음은 계속한다.
 - 설정 > 정보 "음성 인식 방식"에 마지막으로 쓴 인식기(SpeechAnalyzer / SFSpeechRecognizer)를 보여준다(실기기 확인용).
 
+### 5.2 실패 안내와 준비 상태 (2026-12-15)
+
+- `DictationFailureAlert`(`.dictationFailureAlert(dictation, onRetry:)`): 실패 원인별 제목·설명·버튼. 권한 없음 → 설정 열기(`openSettingsURLString`), 모델 없음 → 받기(`Dictation.downloadModel`), 미지원 → 키보드로 입력, 아무 말 없음·인식기 오류 → 다시 말하기 + 인식 방식 바꾸기(`Dictation.failureStreak` ≥ 2면 인식 방식 바꾸기가 첫 버튼), 마이크 사용 중 → 다시 시도. 모든 알림에 [준비 상태 보기](`AppEnvironment.showReadiness` → 설정 탭 → `ReadinessView`).
+- 인식 방식 선택: `FallbackSpeechRecognizer.choice`(자동/SpeechAnalyzer/SFSpeechRecognizer), `Preferences.recognizerChoice`에 저장.
+- `ReadinessModel`: `AVAudioApplication.recordPermission`, `SFSpeechRecognizer.authorizationStatus`, `AVCaptureDevice.authorizationStatus`, 언어별 `dictation.availability`, `SystemLanguageModel.default.availability`(이유 구분). 공개 API만 사용, `App-prefs:` 금지.
+- UI 테스트: `-speech-silent`(가짜 인식기가 아무것도 못 들음, 시작 대기 1초).
+
 ## 6. 카메라
 
 - VisionKit `DataScannerViewController`, `recognizedDataTypes: [.text(languages:)]`, 연속 인식. `UIViewControllerRepresentable`로 감싼다.

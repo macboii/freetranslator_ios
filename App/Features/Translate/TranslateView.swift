@@ -14,6 +14,9 @@ struct TranslateView: View {
     private static let space = "translate.scroll"
     @State private var expandedText: ExpandedText?
     @State private var launchSeconds: Double?
+    /// The entry bar slides away while scrolling down so it never covers the word chips at the
+    /// bottom, and comes back on any scroll up (the safe-area space stays, so nothing jumps).
+    @State private var barTucked = false
 
     var body: some View {
         @Bindable var model = model
@@ -53,6 +56,15 @@ struct TranslateView: View {
                 .animation(.default, value: model.isComparisonOpen)
             }
             .scrollDismissesKeyboard(.interactively)
+            .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y + $0.contentInsets.top } action: { old, new in
+                if new < 24 {
+                    barTucked = false
+                } else if new - old > 6 {
+                    barTucked = true
+                } else if old - new > 6 {
+                    barTucked = false
+                }
+            }
             // Tapping outside the input (empty space, result text) puts the keyboard away.
             // Simultaneous, so text selection and the Copy menu keep working; taps inside the input are ignored.
             .simultaneousGesture(SpatialTapGesture(coordinateSpace: .named(Self.space)).onEnded { tap in
@@ -69,6 +81,9 @@ struct TranslateView: View {
                     .padding(.vertical, Spacing.xs)
                     .frame(maxWidth: .infinity)
                     .background(.bar)
+                    .offset(y: barTucked ? 160 : 0)
+                    .opacity(barTucked ? 0 : 1)
+                    .animation(.snappy, value: barTucked)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
@@ -169,8 +184,6 @@ private struct InputCard: View {
     let onClear: () -> Void
     let onDone: () -> Void
     @State private var copied = 0
-    /// Paste shows only when there is text to paste. `hasStrings` does not trigger the paste permission prompt.
-    @State private var canPaste = UIPasteboard.general.hasStrings
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
@@ -231,33 +244,11 @@ private struct InputCard: View {
                     .accessibilityLabel(Text("action.clear"))
                     .accessibilityIdentifier("clear")
                 }
-                // Only for an empty input with text on the clipboard; labeled so it is not mistaken for Copy.
-                if canPaste, text.isEmpty {
-                    Button {
-                        if let pasted = UIPasteboard.general.string { text = pasted }
-                    } label: {
-                        Label("action.paste", systemImage: "doc.on.clipboard")
-                            .font(.subheadline.weight(.semibold))
-                            .padding(.horizontal, Spacing.s)
-                            .frame(height: 44)   // same height as the mic next to it
-                            .background(Color(.tertiarySystemFill), in: Capsule())
-                            .foregroundStyle(Color.accentColor)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(Text("action.paste"))
-                    .accessibilityIdentifier("paste")
-                }
+                // No Paste button (user decision 2026-12-15): long-press the input for the system Paste menu.
                 MicButton(picker: $picker)
             }
         }
         .card()
-        .onAppear { canPaste = UIPasteboard.general.hasStrings }
-        .onReceive(NotificationCenter.default.publisher(for: UIPasteboard.changedNotification)) { _ in
-            canPaste = UIPasteboard.general.hasStrings
-        }
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
-            canPaste = UIPasteboard.general.hasStrings
-        }
         .contentShape(Rectangle())
         // A plain onTapGesture here swallowed taps on selected text, so the Copy menu never showed.
         .simultaneousGesture(TapGesture().onEnded { if !focused.wrappedValue { focused.wrappedValue = true } })

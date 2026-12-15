@@ -21,6 +21,7 @@ final class Preferences {
         static let speechRate = "speech.rate"
         static let appearance = "display.appearance"
         static let voices = "speech.voices"
+        static let recognizer = "speech.recognizer"
         static let onboardingDone = "onboarding.done"
     }
 
@@ -103,6 +104,12 @@ final class Preferences {
     var voices: [String: String] {
         get { defaults.dictionary(forKey: Key.voices) as? [String: String] ?? [:] }
         set { defaults.set(newValue, forKey: Key.voices) }
+    }
+
+    /// "automatic", "analyzer" or "legacy" (iOS 26+ only offers the choice).
+    var recognizerChoice: String {
+        get { defaults.string(forKey: Key.recognizer) ?? "automatic" }
+        set { defaults.set(newValue, forKey: Key.recognizer) }
     }
 
     var autoSpeak: Bool {

@@ -39,6 +39,10 @@ struct RootView: View {
                 SettingsView()
             }
         }
+        .onChange(of: environment.showReadiness) { _, show in
+            // A failure alert asked for "Ready on this iPhone": go to Settings, which pushes it.
+            if show { selection = .settings }
+        }
         .onAppear { showOnboarding = !environment.preferences.onboardingDone }
         .fullScreenCover(isPresented: $showOnboarding) {
             OnboardingView { showOnboarding = false }

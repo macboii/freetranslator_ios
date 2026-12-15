@@ -36,9 +36,9 @@ final class TranslateFlowUITests: XCTestCase {
         typeInput("Sooner or later")
         let copy = app.buttons["input.copy"]
         XCTAssertTrue(copy.waitForExistence(timeout: wait))
-        // With text in the input, Paste steps aside for Copy and Clear.
-        XCTAssertFalse(app.buttons["paste"].exists)
         copy.tap()
+        // With text in the input only Copy, Clear and the mic remain (no second, Paste-like icon).
+        XCTAssertFalse(app.buttons["paste"].exists)
         let input = app.textViews["input"].exists ? app.textViews["input"] : app.textFields["input"]
         input.doubleTap()
         XCTAssertTrue(app.menuItems["복사"].waitForExistence(timeout: 5) || app.buttons["복사"].waitForExistence(timeout: 1))
@@ -86,10 +86,9 @@ final class TranslateFlowUITests: XCTestCase {
         app.buttons["clear"].tap()
         let gone = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: primaryResult)
         wait(for: [gone], timeout: wait)
-        // Paste only shows when the clipboard has text; writing from the runner needs no permission.
+        // No Paste button at all (long-press the input instead), even with text on the clipboard.
         UIPasteboard.general.string = "hello"
-        XCTAssertTrue(app.buttons["paste"].waitForExistence(timeout: wait))
-        XCTAssertTrue(app.buttons["paste"].label.contains("붙여넣기"))
+        XCTAssertFalse(app.buttons["paste"].waitForExistence(timeout: 2))
     }
 
     // IT-05

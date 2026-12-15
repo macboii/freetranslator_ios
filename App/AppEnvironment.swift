@@ -29,6 +29,25 @@ final class AppEnvironment {
         didSet { preferences.appearance = appearance }
     }
 
+    /// Set to open Settings > "Ready on this iPhone" (from a failure alert).
+    var showReadiness = false
+
+    /// Which speech recognizer to use; only offered where both exist (iOS 26+).
+    var recognizerChoice: FallbackSpeechRecognizer.Choice = .automatic {
+        didSet {
+            preferences.recognizerChoice = recognizerChoice.rawValue
+            (recognizer as? FallbackSpeechRecognizer)?.choice = recognizerChoice
+        }
+    }
+
+    var canChooseRecognizer: Bool { recognizer is FallbackSpeechRecognizer }
+
+    /// "Switch recognition method": from whatever ran last to the other one.
+    func switchRecognizer() {
+        let usedNewer = dictation.recognizerName.hasPrefix("SpeechAnalyzer")
+        recognizerChoice = usedNewer ? .legacy : .analyzer
+    }
+
     var colorScheme: ColorScheme? {
         switch appearance {
         case .dark: .dark
@@ -98,12 +117,19 @@ final class AppEnvironment {
         translate.onDataChanged = { [weak readiness] in readiness?.invalidate() }
 
         let recognizer: any SpeechRecognizing = isUITesting ? FakeSpeechRecognizer() : SpeechRecognizerFactory.make()
+        // UI tests: `-speech-silent` hears nothing, to reach the failure guidance.
+        let silent = isUITesting && ProcessInfo.processInfo.arguments.contains("-speech-silent")
+        if silent { (recognizer as? FakeSpeechRecognizer)?.script = [:].merging(["ko": "", "en": "", "ja": ""]) { $1 } }
         self.recognizer = recognizer
+        let savedChoice = FallbackSpeechRecognizer.Choice(rawValue: preferences.recognizerChoice) ?? .automatic
+        (recognizer as? FallbackSpeechRecognizer)?.choice = savedChoice
         // Translate-screen voice ends only on Stop (user decision 2026-12-15).
         self.dictation = isUITesting
-            ? Dictation(recognizer: recognizer, ending: .manual, silenceTimeout: .milliseconds(800), requestPermission: { true })
+            ? Dictation(recognizer: recognizer, ending: .manual, silenceTimeout: .milliseconds(800),
+                        startTimeout: silent ? .seconds(1) : nil, requestPermission: { true })
             : Dictation(recognizer: recognizer, ending: .manual)
 
+        recognizerChoice = FallbackSpeechRecognizer.Choice(rawValue: preferences.recognizerChoice) ?? .automatic
         // Wired after every stored property is set.
         let initialBudget = budget
         translate.budget = { [weak self] in self?.budget ?? initialBudget }

@@ -25,7 +25,8 @@ final class RecordingSessionModel {
     /// The guarantee covers the first hour; the UI notes when it has passed.
     var pastGuaranteedLength: Bool { elapsed > 60 * 60 }
 
-    var liveText: String { dictation.isActive ? dictation.text : "" }
+    /// What is being said now: the transcript after the last sentence already split off.
+    var liveText: String { dictation.isActive ? Self.remainder(of: dictation.text, after: committed) : "" }
     var isTranslating: Bool { target != nil }
 
     let dictation: Dictation
@@ -44,6 +45,13 @@ final class RecordingSessionModel {
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
     @ObservationIgnored private var pausedByInterruption = false
     @ObservationIgnored private var lastSave = Date.distantPast
+    /// Transcript of the current listening session already turned into sentences.
+    private var committed = ""
+    @ObservationIgnored private var lastHeard = ""
+    @ObservationIgnored private var lastChange = Date()
+    /// A pause this long ends a sentence. The recognizer keeps running, so no words are lost
+    /// between sentences (restarting it per sentence dropped words at the boundaries).
+    static let sentencePause: TimeInterval = 1.2
     static let maxConsecutiveErrors = 5
     static let saveInterval: TimeInterval = 5
 
@@ -117,8 +125,8 @@ final class RecordingSessionModel {
         recorder?.stop()
         recorder = nil
         // Keep a sentence still being spoken.
-        let pending = dictation.text.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !pending.isEmpty, segments.last?.original != pending {
+        let pending = Self.remainder(of: dictation.text, after: committed)
+        if !pending.isEmpty {
             segments.append(RecordingSegment(start: segmentStart, original: pending))
         }
         elapsed = max(duration, elapsed)
@@ -172,6 +180,7 @@ final class RecordingSessionModel {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .milliseconds(250))
                 if let recorder { elapsed = recorder.currentTime }
+                splitOnPause()
                 persist(force: false)
             }
         }
@@ -186,10 +195,13 @@ final class RecordingSessionModel {
         lastSave = Date()
     }
 
-    /// One sentence per listening session; each session restarts right after the previous one ends.
+    /// One long listening session (manual ending); sentences are split off on pauses by
+    /// `splitOnPause`. A session only ends on its own after an error or long silence, then restarts.
     private func listen() {
         guard state == .recording, !transcriptionStopped else { return }
         segmentStart = recorder?.currentTime ?? elapsed
+        committed = ""
+        lastHeard = ""
         dictation.start(language: source, onEnd: { [weak self] in
             guard let self, self.state == .recording else { return }
             if self.dictation.lastEndedWithError {
@@ -208,8 +220,34 @@ final class RecordingSessionModel {
                 self.listen()
             }
         }) { [weak self] text in
-            self?.append(text)
+            guard let self else { return }
+            let rest = Self.remainder(of: text, after: self.committed)
+            self.committed = ""
+            if !rest.isEmpty { self.append(rest) }
         }
+    }
+
+    /// Turns the words heard since the last sentence into a sentence once the speaker pauses.
+    private func splitOnPause(now: Date = .now) {
+        guard dictation.isActive else { return }
+        let heard = dictation.text
+        if heard != lastHeard {
+            lastHeard = heard
+            lastChange = now
+            return
+        }
+        guard now.timeIntervalSince(lastChange) >= Self.sentencePause else { return }
+        let sentence = Self.remainder(of: heard, after: committed)
+        guard !sentence.isEmpty else { return }
+        committed = heard
+        append(sentence)
+        segmentStart = recorder?.currentTime ?? elapsed
+    }
+
+    /// The part of a cumulative transcript after what was already used.
+    static func remainder(of text: String, after used: String) -> String {
+        let rest = text.hasPrefix(used) ? String(text.dropFirst(used.count)) : String(text.dropFirst(min(used.count, text.count)))
+        return rest.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     private func append(_ text: String) {

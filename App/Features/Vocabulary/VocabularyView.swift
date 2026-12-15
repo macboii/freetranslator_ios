@@ -278,16 +278,20 @@ private struct ReviewDeck: Identifiable {
 
 private struct VocabRow: View {
     let item: VocabItem
+    @State private var expanded = false
+    @State private var termCut = false
+    @State private var meaningCut = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
-            Text(item.term)
+            ClampedText(text: item.term, lineLimit: 4, expanded: expanded, isTruncated: $termCut)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
-                .lineLimit(2)
-            Text(item.meaning)
+            ClampedText(text: item.meaning, lineLimit: 6, expanded: expanded, isTruncated: $meaningCut)
                 .font(.body)
-                .lineLimit(3)
+            if termCut || meaningCut {
+                MoreLessButton(expanded: $expanded)
+            }
             if let name = item.folder?.name {
                 Label(name, systemImage: "folder")
                     .font(.caption)

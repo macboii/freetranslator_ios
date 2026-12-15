@@ -1,21 +1,78 @@
 import SwiftUI
 
-/// One alert for every place that listens (translate, conversation, word lookup, recording).
+/// One alert for every place that listens (translate, conversation, word lookup, recording):
+/// the cause, what to do, and a way to Settings > "Ready on this iPhone" (F3 failure guidance).
 private struct DictationFailureAlert: ViewModifier {
     let dictation: Dictation
+    let onRetry: (() -> Void)?
+    @Environment(AppEnvironment.self) private var environment
 
     func body(content: Content) -> some View {
-        content.alert(title, isPresented: binding) {
-            if dictation.failure == .permissionDenied {
-                Button("action.openSettings") {
-                    if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+        content.alert(title, isPresented: binding, presenting: dictation.failure) { failure in
+            buttons(for: failure)
+            Button("readiness.open") {
+                dictation.clearFailure()
+                environment.showReadiness = true
+            }
+            Button("action.close", role: .cancel) { dictation.clearFailure() }
+        } message: { failure in
+            message(for: failure)
+        }
+    }
+
+    @ViewBuilder
+    private func buttons(for failure: Dictation.Failure) -> some View {
+        let repeated = dictation.failureStreak >= 2 && environment.canChooseRecognizer
+        switch failure {
+        case .permissionDenied:
+            Button("action.openSettings") {
+                dictation.clearFailure()
+                if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+            }
+        case .needsNetwork:
+            Button("voice.download") {
+                dictation.clearFailure()
+                Task { if await dictation.downloadModel() { onRetry?() } }
+            }
+        case .unsupported:
+            Button("voice.useKeyboard") { dictation.clearFailure() }
+        case .noSpeech, .recognizer:
+            // The same failure twice: changing the recognizer is the likelier fix, so it comes first.
+            if repeated { switchButton }
+            if let onRetry {
+                Button(failure == .noSpeech ? "voice.speakAgain" : "voice.retry") {
+                    dictation.clearFailure()
+                    onRetry()
                 }
             }
-            Button("action.ok", role: .cancel) { dictation.clearFailure() }
-        } message: {
-            if case .recognizer(let code) = dictation.failure {
-                Text("voice.error.code \(code)")
+            if !repeated, environment.canChooseRecognizer { switchButton }
+        case .audio:
+            if let onRetry {
+                Button("voice.retry") {
+                    dictation.clearFailure()
+                    onRetry()
+                }
             }
+        }
+    }
+
+    private var switchButton: some View {
+        Button("voice.switchRecognizer") {
+            dictation.clearFailure()
+            environment.switchRecognizer()
+            onRetry?()
+        }
+    }
+
+    @ViewBuilder
+    private func message(for failure: Dictation.Failure) -> some View {
+        switch failure {
+        case .permissionDenied: Text("voice.error.permission.detail")
+        case .needsNetwork: Text("voice.error.network.detail")
+        case .unsupported: Text("voice.error.unsupported.detail")
+        case .noSpeech: Text("voice.error.noSpeech.detail")
+        case .audio: Text("voice.error.audio.detail")
+        case .recognizer(let code): Text("voice.error.code \(code)")
         }
     }
 
@@ -36,8 +93,9 @@ private struct DictationFailureAlert: ViewModifier {
 }
 
 extension View {
-    func dictationFailureAlert(_ dictation: Dictation) -> some View {
-        modifier(DictationFailureAlert(dictation: dictation))
+    /// `onRetry` starts listening again; without it the alert offers no retry button.
+    func dictationFailureAlert(_ dictation: Dictation, onRetry: (() -> Void)? = nil) -> some View {
+        modifier(DictationFailureAlert(dictation: dictation, onRetry: onRetry))
     }
 }
 

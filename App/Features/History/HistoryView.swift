@@ -128,17 +128,22 @@ struct HistoryView: View {
 private struct HistoryRow: View {
     let record: TranslationRecord
     let onToggleFavorite: () -> Void
+    /// Rows are shown in full; long ones fold at 4 + 6 lines with More/Less (user request 2026-12-15).
+    @State private var expanded = false
+    @State private var sourceCut = false
+    @State private var translationCut = false
 
     var body: some View {
         HStack(alignment: .top, spacing: Spacing.s) {
             VStack(alignment: .leading, spacing: Spacing.xxs) {
-                Text(record.sourceText)
+                ClampedText(text: record.sourceText, lineLimit: 4, expanded: expanded, isTruncated: $sourceCut)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
-                    .lineLimit(2)
-                Text(record.translatedText)
+                ClampedText(text: record.translatedText, lineLimit: 6, expanded: expanded, isTruncated: $translationCut)
                     .font(.body)
-                    .lineLimit(3)
+                if sourceCut || translationCut {
+                    MoreLessButton(expanded: $expanded)
+                }
                 HStack(spacing: Spacing.xs) {
                     Text(verbatim: "\(Language(record.sourceLanguage).displayName) → \(Language(record.targetLanguage).displayName)")
                         .font(.caption)
