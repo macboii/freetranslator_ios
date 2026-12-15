@@ -31,6 +31,19 @@ final class TranslateFlowUITests: XCTestCase {
     private var primaryResult: XCUIElement { app.staticTexts["result.primary"] }
 
     // IT-01
+    // IT-98: what the user typed can be copied (button), and selecting text shows the system Copy menu.
+    func testInputCanBeCopied() {
+        typeInput("Sooner or later")
+        let copy = app.buttons["input.copy"]
+        XCTAssertTrue(copy.waitForExistence(timeout: wait))
+        // With text in the input, Paste steps aside for Copy and Clear.
+        XCTAssertFalse(app.buttons["paste"].exists)
+        copy.tap()
+        let input = app.textViews["input"].exists ? app.textViews["input"] : app.textFields["input"]
+        input.doubleTap()
+        XCTAssertTrue(app.menuItems["복사"].waitForExistence(timeout: 5) || app.buttons["복사"].waitForExistence(timeout: 1))
+    }
+
     func testTypingShowsTranslation() {
         typeInput("안녕하세요")
         XCTAssertTrue(primaryResult.waitForExistence(timeout: wait))
@@ -73,7 +86,10 @@ final class TranslateFlowUITests: XCTestCase {
         app.buttons["clear"].tap()
         let gone = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: primaryResult)
         wait(for: [gone], timeout: wait)
+        // Paste only shows when the clipboard has text; writing from the runner needs no permission.
+        UIPasteboard.general.string = "hello"
         XCTAssertTrue(app.buttons["paste"].waitForExistence(timeout: wait))
+        XCTAssertTrue(app.buttons["paste"].label.contains("붙여넣기"))
     }
 
     // IT-05

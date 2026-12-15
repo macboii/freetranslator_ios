@@ -23,6 +23,8 @@ public struct RoutePlan: Sendable, Equatable {
 /// The default order is a placeholder until Phase 0 (S3, S7) decides the real ranking.
 public struct EngineRouter: Sendable {
     /// Engine families from most to least preferred. Local models expand in place of `.localModel`.
+    /// Foundation Models is not a translation engine (user decision 2026-12-15); it only refines,
+    /// summarizes and explains. Pass it explicitly in `priority` for experiments (S3).
     public var priority: [Engine]
 
     public init(priority: [Engine] = EngineRouter.defaultPriority) {
@@ -34,7 +36,6 @@ public struct EngineRouter: Sendable {
         .appleStandard,
         .localModel(id: "*"),
         .mlKit,
-        .foundationModels,
     ]
 
     /// - Parameters:

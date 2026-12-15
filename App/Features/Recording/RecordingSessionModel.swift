@@ -1,8 +1,12 @@
 import AVFoundation
 import FTCore
 
-/// A live recording (F27): audio to an .m4a file while speech is transcribed sentence by sentence
+/// A live recording (F27): audio to a crash-safe file while speech is transcribed sentence by sentence
 /// (a pause ends a sentence) and each sentence is translated as soon as it is done.
+///
+/// 60-minute guarantee (1.0): the item is saved at start and every few seconds, so a crash loses at
+/// most a few seconds; phone calls and Siri pause and then resume automatically; unplugging
+/// headphones keeps recording on the built-in mic. Past 60 minutes recording continues unguaranteed.
 @MainActor
 @Observable
 final class RecordingSessionModel {
@@ -14,17 +18,34 @@ final class RecordingSessionModel {
     private(set) var state: State = .ready
     private(set) var segments: [RecordingSegment] = []
     private(set) var elapsed: TimeInterval = 0
+    /// Recording continues even if transcription keeps failing; the UI says so.
+    private(set) var transcriptionStopped = false
+    /// Shown before starting when free space is low.
+    private(set) var lowStorage = !RecordingStore.hasRoomForLongRecording
+    /// The guarantee covers the first hour; the UI notes when it has passed.
+    var pastGuaranteedLength: Bool { elapsed > 60 * 60 }
 
     var liveText: String { dictation.isActive ? dictation.text : "" }
     var isTranslating: Bool { target != nil }
 
     let dictation: Dictation
+    /// Hot devices keep recording and transcribing; translation waits and catches up later.
+    @ObservationIgnored var budget: () -> DeviceBudget = {
+        DeviceBudget(memoryBytes: ProcessInfo.processInfo.physicalMemory, heat: .nominal)
+    }
     private let registry: EngineRegistry
     private let router = EngineRouter()
     private let store: RecordingStore
     @ObservationIgnored private var recorder: AVAudioRecorder?
+    @ObservationIgnored private var draft: RecordingItem?
     @ObservationIgnored private var clock: Task<Void, Never>?
     @ObservationIgnored private var segmentStart: TimeInterval = 0
+    @ObservationIgnored private var consecutiveErrors = 0
+    @ObservationIgnored private var observers: [NSObjectProtocol] = []
+    @ObservationIgnored private var pausedByInterruption = false
+    @ObservationIgnored private var lastSave = Date.distantPast
+    static let maxConsecutiveErrors = 5
+    static let saveInterval: TimeInterval = 5
 
     /// `target == nil` records a same-language transcript without translation.
     init(source: Language, target: Language?, dictation: Dictation, registry: EngineRegistry, store: RecordingStore) {
@@ -35,7 +56,7 @@ final class RecordingSessionModel {
         self.store = store
     }
 
-    func start() async {
+    func start(title: String) async {
         guard state == .ready else { return }
         guard await SpeechPermissions.request() else {
             state = .failed(String(localized: "voice.error.permission"))
@@ -54,45 +75,42 @@ final class RecordingSessionModel {
             let recorder = try AVAudioRecorder(url: url, settings: settings)
             guard recorder.record() else { throw SpeechRecognitionError.audioUnavailable }
             self.recorder = recorder
+            let item = RecordingItem(id: id, title: title, duration: 0, sourceLanguage: source.code,
+                                     targetLanguage: (target ?? source).code,
+                                     audioFileName: url.lastPathComponent, segments: [])
+            item.inProgress = true
+            store.save(item)
+            draft = item
         } catch {
             state = .failed(String(localized: "voice.error.audio"))
             return
         }
         state = .recording
+        observeAudioSession()
         startClock()
         listen()
     }
 
     func togglePause() {
         switch state {
-        case .recording:
-            recorder?.pause()
-            dictation.stop()
-            state = .paused
-        case .paused:
-            recorder?.record()
-            state = .recording
-            listen()
-        default:
-            break
+        case .recording: pause()
+        case .paused: resume()
+        default: break
         }
     }
 
-    /// Marks the newest sentence as important (or the one being spoken, once it lands).
+    /// Marks the newest sentence as important.
     func bookmarkLatest() {
         guard let index = segments.indices.last else { return }
         segments[index].bookmarked.toggle()
+        persist(force: true)
     }
 
-    func edit(_ segment: RecordingSegment, original: String) {
-        guard let index = segments.firstIndex(where: { $0.id == segment.id }) else { return }
-        segments[index].original = original
-    }
-
-    /// Stops and saves. Returns the saved item, or nil when nothing was recorded.
+    /// Stops and saves under `title`. Returns the saved item, or nil when nothing was recorded.
     func finish(title: String) -> RecordingItem? {
-        guard state == .recording || state == .paused else { return nil }
+        guard state == .recording || state == .paused, let draft else { return nil }
         state = .saving
+        stopObserving()
         dictation.stop()
         clock?.cancel()
         let duration = recorder?.currentTime ?? elapsed
@@ -103,40 +121,92 @@ final class RecordingSessionModel {
         if !pending.isEmpty, segments.last?.original != pending {
             segments.append(RecordingSegment(start: segmentStart, original: pending))
         }
-        let item = RecordingItem(id: id, title: title, duration: max(duration, elapsed),
-                                 sourceLanguage: source.code, targetLanguage: (target ?? source).code,
-                                 audioFileName: "\(id.uuidString).m4a", segments: segments)
-        store.save(item)
-        return item
+        elapsed = max(duration, elapsed)
+        draft.title = title
+        draft.inProgress = false
+        persist(force: true)
+        catchUpTranslations()
+        let store = store
+        Task { await store.finalizeAudio(of: draft) }
+        return draft
     }
 
     func discard() {
+        stopObserving()
         dictation.cancel()
         clock?.cancel()
         recorder?.stop()
         recorder?.deleteRecording()
         recorder = nil
+        if let draft { store.delete(draft) }
+        draft = nil
         state = .ready
     }
 
+    /// Translations that could not run in the background are done when the app is active again.
+    func catchUpTranslations() {
+        guard let target else { return }
+        for segment in segments where segment.translation == nil {
+            Task { await translate(segment.id, text: segment.original, target: target) }
+        }
+    }
+
     // MARK: Private
+
+    private func pause() {
+        recorder?.pause()
+        dictation.stop()
+        state = .paused
+        persist(force: true)
+    }
+
+    private func resume() {
+        try? AudioSessionController.activate()
+        recorder?.record()
+        state = .recording
+        listen()
+    }
 
     private func startClock() {
         clock = Task {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .milliseconds(250))
                 if let recorder { elapsed = recorder.currentTime }
+                persist(force: false)
             }
         }
     }
 
+    /// Saves the transcript so a crash loses at most `saveInterval` seconds.
+    private func persist(force: Bool) {
+        guard let draft, force || Date().timeIntervalSince(lastSave) >= Self.saveInterval else { return }
+        draft.segments = segments
+        draft.duration = elapsed
+        try? store.context.save()
+        lastSave = Date()
+    }
+
     /// One sentence per listening session; each session restarts right after the previous one ends.
     private func listen() {
-        guard state == .recording else { return }
+        guard state == .recording, !transcriptionStopped else { return }
         segmentStart = recorder?.currentTime ?? elapsed
         dictation.start(language: source, onEnd: { [weak self] in
             guard let self, self.state == .recording else { return }
-            self.listen()
+            if self.dictation.lastEndedWithError {
+                self.consecutiveErrors += 1
+                guard self.consecutiveErrors < Self.maxConsecutiveErrors else {
+                    self.transcriptionStopped = true
+                    return
+                }
+                // Back off briefly so a failing recognizer does not spin.
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(500))
+                    self.listen()
+                }
+            } else {
+                self.consecutiveErrors = 0
+                self.listen()
+            }
         }) { [weak self] text in
             self?.append(text)
         }
@@ -145,7 +215,8 @@ final class RecordingSessionModel {
     private func append(_ text: String) {
         let segment = RecordingSegment(start: segmentStart, original: text)
         segments.append(segment)
-        guard let target else { return }
+        persist(force: true)
+        guard let target, budget().translateRecordingLive else { return }
         Task { await translate(segment.id, text: text, target: target) }
     }
 
@@ -157,5 +228,55 @@ final class RecordingSessionModel {
               let index = segments.firstIndex(where: { $0.id == id }) else { return }
         segments[index].translation = output
         segments[index].engine = engine.description
+        persist(force: false)
+    }
+
+    // MARK: Interruptions
+
+    private func observeAudioSession() {
+        let center = NotificationCenter.default
+        observers.append(center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil,
+                                            queue: .main) { [weak self] note in
+            let type = (note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt)
+                .flatMap(AVAudioSession.InterruptionType.init)
+            let shouldResume = ((note.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt)
+                .map(AVAudioSession.InterruptionOptions.init)?.contains(.shouldResume)) ?? false
+            MainActor.assumeIsolated { self?.handleInterruption(type, shouldResume: shouldResume) }
+        })
+        observers.append(center.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil,
+                                            queue: .main) { [weak self] note in
+            let reason = (note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt)
+                .flatMap(AVAudioSession.RouteChangeReason.init)
+            MainActor.assumeIsolated { self?.handleRouteChange(reason) }
+        })
+    }
+
+    private func stopObserving() {
+        observers.forEach(NotificationCenter.default.removeObserver)
+        observers.removeAll()
+    }
+
+    /// Calls and Siri take the microphone; pick up again when they are done.
+    private func handleInterruption(_ type: AVAudioSession.InterruptionType?, shouldResume: Bool) {
+        switch type {
+        case .began where state == .recording:
+            pausedByInterruption = true
+            pause()
+        case .ended where pausedByInterruption:
+            pausedByInterruption = false
+            // Resume even without the hint: a recording the user did not pause should keep going.
+            _ = shouldResume
+            resume()
+        default:
+            break
+        }
+    }
+
+    /// Unplugging headphones switches to the built-in mic; restart listening on the new route.
+    private func handleRouteChange(_ reason: AVAudioSession.RouteChangeReason?) {
+        guard state == .recording, reason == .oldDeviceUnavailable || reason == .newDeviceAvailable else { return }
+        if recorder?.isRecording == false { recorder?.record() }
+        dictation.stop()
+        listen()
     }
 }

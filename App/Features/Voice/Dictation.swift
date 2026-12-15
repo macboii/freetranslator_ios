@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 import FTCore
 
 /// One listening session: live transcript, automatic end after silence, single completion callback.
@@ -24,14 +25,31 @@ final class Dictation {
         case recognizer(String)
     }
 
+    /// How a one-shot session ends (user decision 2026-12-15).
+    enum Ending: Equatable {
+        /// A pause ends it. Conversation mode: people take turns.
+        case onSilence
+        /// Only Stop ends it, so pauses while thinking never cut the user off. Pauses do not end it;
+        /// `startTimeout` (30 s) still ends a session where nothing at all was said.
+        case manual
+    }
+
     private(set) var state: State = .idle
+    let ending: Ending
+    /// When listening began, for the elapsed time next to the Stop button.
+    private(set) var listeningSince: Date?
     private(set) var text = ""
     private(set) var failure: Failure?
     private(set) var language: Language?
+    /// True when the last continuous session ended because the recognizer failed.
+    private(set) var lastEndedWithError = false
+    var recognizerName: String { SpeechRecognizerFactory.describe(recognizer) }
 
     var silenceTimeout: Duration
     /// How long to wait for the first words. People take a moment to start talking after tapping.
     var startTimeout: Duration
+    /// Longest wait for final words after stopping.
+    var finalizeGrace: Duration = .milliseconds(1500)
 
     private let recognizer: any SpeechRecognizing
     private let requestPermission: () async -> Bool
@@ -40,15 +58,29 @@ final class Dictation {
     @ObservationIgnored private var onEnd: (() -> Void)?
     @ObservationIgnored private var listenTask: Task<Void, Never>?
     @ObservationIgnored private var silenceTask: Task<Void, Never>?
+    @ObservationIgnored private var stopRequested = false
+    @ObservationIgnored private var backgroundObserver: NSObjectProtocol?
+    /// A recognizer that ends by itself mid-session (the older one stops after about a minute) is
+    /// restarted and the new words are appended, up to this many times.
+    static let maxRestarts = 20
 
     init(recognizer: any SpeechRecognizing,
+         ending: Ending = .onSilence,
          silenceTimeout: Duration = .milliseconds(1500),
-         startTimeout: Duration = .seconds(5),
+         startTimeout: Duration? = nil,
          requestPermission: @escaping () async -> Bool = SpeechPermissions.request) {
         self.recognizer = recognizer
+        self.ending = ending
         self.silenceTimeout = silenceTimeout
-        self.startTimeout = startTimeout
+        self.startTimeout = startTimeout ?? (ending == .manual ? .seconds(30) : .seconds(5))
         self.requestPermission = requestPermission
+        if ending == .manual {
+            // Leaving the app (or locking the screen) ends a manual session with what was heard.
+            backgroundObserver = NotificationCenter.default.addObserver(
+                forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.stop() }
+            }
+        }
     }
 
     var isActive: Bool { state != .idle }
@@ -63,17 +95,30 @@ final class Dictation {
         self.language = language
         self.onFinish = onFinish
         self.onEnd = onEnd
+        lastEndedWithError = false
+        stopRequested = false
         text = ""
         failure = nil
         state = .starting
         listenTask = Task { await run(language) }
     }
 
-    /// Ends listening and delivers what was heard.
+    /// Ends listening and delivers what was heard. The recognizer gets a moment to finalize the last
+    /// words (SpeechAnalyzer delivers them after the input ends); the stream ending calls `finish()`.
     func stop() {
         guard isActive else { return }
+        stopRequested = true
         recognizer.stop()
-        finish()
+        guard state == .listening, finalizeGrace > .zero else {
+            finish()
+            return
+        }
+        silenceTask?.cancel()
+        silenceTask = Task {
+            try? await Task.sleep(for: finalizeGrace)
+            guard !Task.isCancelled, isActive else { return }
+            finish()
+        }
     }
 
     /// Ends listening without delivering anything.
@@ -84,6 +129,7 @@ final class Dictation {
         listenTask?.cancel()
         silenceTask?.cancel()
         state = .idle
+        listeningSince = nil
     }
 
     func clearFailure() {
@@ -113,17 +159,30 @@ final class Dictation {
         guard !Task.isCancelled else { return }
 
         do {
-            let stream = try await recognizer.start(language: language)
-            guard !Task.isCancelled else { return }
-            state = .listening
-            // Before the first words only the longer start window applies; after that, a short pause ends it.
-            armSilenceTimer(startTimeout)
-            for try await transcript in stream {
+            var committed = ""
+            var restarts = 0
+            while true {
+                let stream = try await recognizer.start(language: language)
                 guard !Task.isCancelled else { return }
-                text = transcript
-                if !transcript.trimmingCharacters(in: .whitespaces).isEmpty {
-                    armSilenceTimer(silenceTimeout)
+                if state != .listening {
+                    state = .listening
+                    listeningSince = .now
+                    // Before the first words only the start window applies.
+                    armSilenceTimer(startTimeout)
                 }
+                for try await transcript in stream {
+                    guard !Task.isCancelled else { return }
+                    text = Self.join(committed, transcript)
+                    if !transcript.trimmingCharacters(in: .whitespaces).isEmpty {
+                        // On silence: a short pause ends it. Manual: no timer once words arrive.
+                        if ending == .onSilence { armSilenceTimer(silenceTimeout) } else { silenceTask?.cancel() }
+                    }
+                }
+                // Manual sessions outlast a recognizer that ends by itself: continue, appending.
+                guard ending == .manual, onEnd == nil, !stopRequested, !Task.isCancelled,
+                      restarts < Self.maxRestarts else { break }
+                restarts += 1
+                committed = text
             }
             finish()
         } catch SpeechRecognitionError.unsupported {
@@ -131,13 +190,23 @@ final class Dictation {
         } catch SpeechRecognitionError.audioUnavailable {
             fail(.audio)
         } catch {
-            if text.isEmpty {
+            if onEnd != nil {
+                // Continuous mode: keep what was heard and let the owner start the next sentence.
+                lastEndedWithError = true
+                finish()
+            } else if text.isEmpty {
                 let ns = error as NSError
                 fail(.recognizer("\(ns.domain) \(ns.code)"))
             } else {
                 finish()
             }
         }
+    }
+
+    static func join(_ committed: String, _ next: String) -> String {
+        let next = next.trimmingCharacters(in: .whitespaces)
+        if committed.isEmpty { return next }
+        return next.isEmpty ? committed : committed + " " + next
     }
 
     private func armSilenceTimer(_ timeout: Duration) {
@@ -154,6 +223,7 @@ final class Dictation {
         listenTask?.cancel()
         recognizer.stop()
         state = .idle
+        listeningSince = nil
         let callback = onFinish
         let ended = onEnd
         onFinish = nil
@@ -175,5 +245,6 @@ final class Dictation {
         onEnd = nil
         failure = reason
         state = .idle
+        listeningSince = nil
     }
 }

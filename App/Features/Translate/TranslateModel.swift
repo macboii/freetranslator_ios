@@ -63,6 +63,11 @@ final class TranslateModel {
     private let history: HistoryStore?
     private let detector: LanguageDetector
     private let debounce: Duration
+    /// Device budget; comparison runs at most `maxComparisonEngines` other engines.
+    @ObservationIgnored var budget: () -> DeviceBudget = {
+        DeviceBudget(memoryBytes: ProcessInfo.processInfo.physicalMemory, heat: .nominal)
+    }
+
     /// Called after language data is downloaded, so caches can refresh.
     @ObservationIgnored var onDataChanged: (() -> Void)?
 
@@ -85,18 +90,24 @@ final class TranslateModel {
         self.detector = LanguageDetector(candidates: catalog.languages)
         self.debounce = debounce
         self.source = preferences.source
-        self.target = preferences.target
-            ?? Preferences.defaultTarget(deviceLanguage: Locale.current.language.languageCode?.identifier)
+        self.target = preferences.target ?? Preferences.defaultTarget(uiLanguage: Bundle.main.preferredLocalizations.first)
     }
+
+    /// The user's own language; set by tests.
+    var userLanguage: Language = Preferences.userLanguage()
+
+    /// Where this translation actually goes. In auto detect, text already in the target language
+    /// (a Korean user typing Korean) goes to the other language instead, for this translation only.
+    var resultTarget: Language { currentPair?.target ?? target }
 
     /// The source actually used: the chosen one, or the detected one in auto mode.
     var effectiveSource: Language? { source ?? detected }
 
     var isAutoDetect: Bool { source == nil }
 
-    var canCompare: Bool { !(plan?.alternatives.isEmpty ?? true) }
+    var canCompare: Bool { compareCount > 0 }
 
-    var compareCount: Int { plan?.alternatives.count ?? 0 }
+    var compareCount: Int { min(plan?.alternatives.count ?? 0, budget().maxComparisonEngines) }
 
     var canFavorite: Bool { currentRecord != nil }
 
@@ -251,6 +262,10 @@ final class TranslateModel {
 
     private var currentPair: LanguagePair? {
         guard let source = effectiveSource else { return nil }
+        if isAutoDetect, source == target {
+            let other = target == userLanguage ? Preferences.partner(of: userLanguage) : userLanguage
+            return LanguagePair(source: source, target: other)
+        }
         return LanguagePair(source: source, target: target)
     }
 
@@ -334,12 +349,13 @@ final class TranslateModel {
     private func runComparison() {
         guard let plan, let pair = currentPair else { return }
         let text = inputText.trimmingCharacters(in: .whitespacesAndNewlines)
-        alternatives = plan.alternatives.map { Alternative(engine: $0, state: .loading) }
+        let engines = Array(plan.alternatives.prefix(budget().maxComparisonEngines))
+        alternatives = engines.map { Alternative(engine: $0, state: .loading) }
         let current = generation
         comparisonTask?.cancel()
         comparisonTask = Task {
             // One engine at a time keeps only one model in memory (F14).
-            for engine in plan.alternatives {
+            for engine in engines {
                 guard !Task.isCancelled, current == generation else { return }
                 let state: Alternative.State
                 do {

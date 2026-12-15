@@ -188,6 +188,24 @@ private struct Harness {
         _ = container
     }
 
+    /// Device bug 2026-12-15: "Perjury → 거짓" saved twice. The same text and pair moves to the top instead.
+    @Test func sameTextLaterMovesExistingRecordToTop() throws {
+        let (store, container) = try makeStore()
+        let start = Date()
+        let first = try #require(store.save(source: "Perjury", translation: "거짓", pair: pair, engine: .appleStandard, now: start))
+        store.breakMerge()
+        store.save(source: "Station", translation: "역", pair: pair, engine: .appleStandard, now: start.addingTimeInterval(5))
+        store.breakMerge()
+        let again = store.save(source: "Perjury", translation: "위증", pair: pair, engine: .appleStandard,
+                               now: start.addingTimeInterval(300))
+        let records = store.recent(limit: 10)
+        #expect(records.count == 2)
+        #expect(again === first)
+        #expect(records.first?.sourceText == "Perjury")
+        #expect(records.first?.translatedText == "위증")
+        _ = container
+    }
+
     @Test func limitDropsOldestNonFavorites() throws {
         let (store, container) = try makeStore(limit: 2)
         let first = try #require(store.save(source: "하나", translation: "One", pair: pair, engine: .appleStandard))
@@ -230,9 +248,14 @@ private struct Harness {
 @MainActor
 @Suite struct PreferencesTests {
     @Test func defaultTargetFollowsDeviceLanguage() {
-        #expect(Preferences.defaultTarget(deviceLanguage: "ko") == .english)
-        #expect(Preferences.defaultTarget(deviceLanguage: "ja") == .korean)
-        #expect(Preferences.defaultTarget(deviceLanguage: nil) == .korean)
+        // User decision 2026-12-15: translate into the user's own language by default.
+        #expect(Preferences.defaultTarget(uiLanguage: "ko") == .korean)
+        #expect(Preferences.defaultTarget(uiLanguage: "ja") == Language("ja"))
+        #expect(Preferences.defaultTarget(uiLanguage: "zh-Hant") == Language("zh-Hant"))
+        #expect(Preferences.defaultTarget(uiLanguage: "pt-BR") == Language("pt"))
+        #expect(Preferences.defaultTarget(uiLanguage: nil) == .english)
+        #expect(Preferences.partner(of: .korean) == .english)
+        #expect(Preferences.partner(of: Language("ja")) == .korean)
     }
 
     @Test func appearanceDefaultsToDark() throws {
@@ -273,6 +296,38 @@ private struct Harness {
         model.translateNow()
         await model.waitForTranslation()
         #expect(!model.canFavorite)
+    }
+}
+
+@MainActor
+@Suite struct OwnLanguageDirectionTests {
+    /// A Korean user on auto detect → Korean: Korean input goes to English for that translation only.
+    @Test func inputAlreadyInTheTargetGoesToThePartnerLanguage() async throws {
+        let preferences = Preferences(defaults: try #require(UserDefaults(suiteName: "test-\(UUID().uuidString)")))
+        preferences.target = .korean
+        let model = TranslateModel(registry: EngineRegistry(engines: [FakeTranslationEngine(.appleStandard, delay: .milliseconds(1))]),
+                                   preferences: preferences, history: nil, debounce: .milliseconds(1))
+        model.userLanguage = .korean
+        model.inputText = "가까운 지하철역이 어디예요"
+        model.translateNow()
+        await model.waitForTranslation()
+        #expect(model.resultTarget == .english)
+        #expect(model.target == .korean)
+        #expect(model.result?.hasPrefix("[STD] en:") == true)
+        model.inputText = "Where is the station"
+        model.translateNow()
+        await model.waitForTranslation()
+        #expect(model.resultTarget == .korean)
+    }
+
+    /// Older installs stored the default target without a "chosen" mark; it no longer sticks.
+    @Test func onlyAChosenTargetIsRemembered() throws {
+        let defaults = try #require(UserDefaults(suiteName: "test-\(UUID().uuidString)"))
+        defaults.set("en", forKey: "pair.target")
+        let preferences = Preferences(defaults: defaults)
+        #expect(preferences.target == nil)
+        preferences.target = .english
+        #expect(preferences.target == .english)
     }
 }
 

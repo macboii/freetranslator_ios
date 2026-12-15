@@ -14,7 +14,8 @@ private let koEn = LanguagePair(source: .korean, target: .english)
             .foundationModels: .ready,
         ])
         #expect(plan.primary == .appleHighFidelity)
-        #expect(plan.alternatives == [.appleStandard, .mlKit, .foundationModels])
+        // Foundation Models never translates by default.
+        #expect(plan.alternatives == [.appleStandard, .mlKit])
     }
 
     @Test func olderDeviceFallsBackToStandard() {

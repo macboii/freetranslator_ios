@@ -58,4 +58,15 @@ final class CameraFlowUITests: XCTestCase {
         app.buttons["camera.close"].tap()
         XCTAssertTrue(app.buttons["entry.camera"].waitForExistence(timeout: 15))
     }
+
+    // IT-97: first launch with tips showing — the voice button still opens the language sheet on the first tap.
+    func testVoiceButtonWorksWhileTipIsShowing() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing", "-ui-testing-tips", "-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
+        app.launch()
+        sleep(2)  // let the tip popover appear, as it does for a new user
+        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "/tmp/ft_voicetip.png"))
+        app.buttons["entry.voice"].tap()
+        XCTAssertTrue(app.buttons["language.ko"].waitForExistence(timeout: 15))
+    }
 }

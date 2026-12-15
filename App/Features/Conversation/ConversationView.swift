@@ -1,4 +1,5 @@
 import SwiftUI
+import TipKit
 import FTCore
 
 struct ConversationView: View {
@@ -11,6 +12,8 @@ struct ConversationView: View {
             ConversationHalf(model: model, side: .partner)
                 .rotationEffect(model.layout == .faceToFace ? .degrees(180) : .zero)
             controlBar
+            TipView(ConversationTip())
+                .padding(.bottom, Spacing.xs)
             ConversationHalf(model: model, side: .me)
         }
         .padding(.horizontal, Spacing.s)

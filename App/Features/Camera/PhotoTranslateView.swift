@@ -8,6 +8,7 @@ struct PhotoTranslateView: View {
     @Environment(TranslateModel.self) private var translate
     @Environment(SpeechSynthesizer.self) private var speech
     @State private var selected: Int?
+    @State private var picked: PickedText?
 
     var body: some View {
         NavigationStack {
@@ -27,6 +28,7 @@ struct PhotoTranslateView: View {
                 }
             }
             .task { await model.run() }
+            .sheet(item: $picked) { CameraWordPicker(text: $0.text) }
         }
     }
 
@@ -75,7 +77,15 @@ struct PhotoTranslateView: View {
                 .frame(width: 22, height: 22)
                 .background(selected == block.id ? Color.orange : Color.accentColor, in: Circle())
             VStack(alignment: .leading, spacing: Spacing.xxs) {
-                Text(block.original).font(.footnote).foregroundStyle(.secondary)
+                Button { picked = PickedText(text: block.original) } label: {
+                    HStack(spacing: Spacing.xxs) {
+                        Text(block.original)
+                        Image(systemName: "character.book.closed").font(.caption2)
+                    }
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
                 if let translation = block.translation {
                     Text(translation)
                         .font(.body.weight(.semibold))

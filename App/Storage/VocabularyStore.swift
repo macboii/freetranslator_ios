@@ -37,6 +37,36 @@ final class VocabularyStore {
         return item
     }
 
+    /// Remembers a lookup; looking the same word up again moves it to the top instead of duplicating it.
+    func recordLookup(term: String, meaning: String, pair: LanguagePair, limit: Int = 500) {
+        let trimmed = term.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        let source = pair.source.code
+        let target = pair.target.code
+        var descriptor = FetchDescriptor<LookupRecord>(predicate: #Predicate {
+            $0.term == trimmed && $0.sourceLanguage == source && $0.targetLanguage == target
+        })
+        descriptor.fetchLimit = 1
+        if let existing = try? context.fetch(descriptor).first {
+            existing.meaning = meaning
+            existing.lookedUpAt = .now
+        } else {
+            context.insert(LookupRecord(term: trimmed, meaning: meaning, sourceLanguage: source, targetLanguage: target))
+            var oldest = FetchDescriptor<LookupRecord>(sortBy: [SortDescriptor(\.lookedUpAt, order: .forward)])
+            let count = (try? context.fetchCount(FetchDescriptor<LookupRecord>())) ?? 0
+            if count > limit {
+                oldest.fetchLimit = count - limit
+                for record in (try? context.fetch(oldest)) ?? [] { context.delete(record) }
+            }
+        }
+        try? context.save()
+    }
+
+    func deleteLookup(_ record: LookupRecord) {
+        context.delete(record)
+        try? context.save()
+    }
+
     func contains(term: String, pair: LanguagePair) -> Bool {
         let trimmed = term.trimmingCharacters(in: .whitespacesAndNewlines)
         let source = pair.source.code

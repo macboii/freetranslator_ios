@@ -71,6 +71,11 @@ final class CameraTranslateModel {
         self.languages = languages
     }
 
+    func apply(_ budget: DeviceBudget) {
+        stabilizer.maxItems = budget.cameraMaxLines
+        stabilizer.requiredDuration = budget.cameraSettleSeconds
+    }
+
     func ingest(_ items: [RecognizedText], now: Date = .now) {
         guard !isPaused else { return }
         let stable = stabilizer.update(items, now: now)

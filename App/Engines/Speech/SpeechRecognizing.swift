@@ -91,14 +91,33 @@ enum AudioSessionController {
     }
 }
 
+/// Recognizers that can say what happened in their last session (counts only).
+@MainActor
+protocol DiagnosticReporting {
+    var diagnosticSummary: String { get }
+}
+
 /// Picks the best on-device recognizer for this OS.
 @MainActor
 enum SpeechRecognizerFactory {
     static func make() -> any SpeechRecognizing {
         if #available(iOS 26, *) {
-            return AnalyzerSpeechRecognizer()
+            return FallbackSpeechRecognizer(primary: AnalyzerSpeechRecognizer(), fallback: LegacySpeechRecognizer())
         }
         return LegacySpeechRecognizer()
+    }
+
+    /// "SpeechAnalyzer" / "SFSpeechRecognizer", for the developer row in Settings.
+    static func describe(_ recognizer: any SpeechRecognizing) -> String {
+        if let fallback = recognizer as? FallbackSpeechRecognizer {
+            let name = fallback.lastUsed.map(readable) ?? "SpeechAnalyzer → SFSpeechRecognizer"
+            return fallback.diagnostics.map { "\(name) (\($0))" } ?? name
+        }
+        return readable(String(describing: type(of: recognizer)))
+    }
+
+    private static func readable(_ typeName: String) -> String {
+        typeName.contains("Analyzer") ? "SpeechAnalyzer" : typeName.contains("Legacy") ? "SFSpeechRecognizer" : typeName
     }
 }
 
@@ -106,6 +125,8 @@ enum SpeechRecognizerFactory {
 @MainActor
 final class FakeSpeechRecognizer: SpeechRecognizing {
     var supported: Set<String> = ["ko", "en", "ja"]
+    /// Makes the next `start` stream end with an error after this many words (simulates a dropped task).
+    var failAfterWords: Int?
     var script: [String: String] = ["ko": "역이 어디에 있나요", "en": "It is five minutes away", "ja": "駅はどこですか"]
     var wordDelay: Duration = .milliseconds(120)
     /// Silence before the first word, to simulate someone who takes a moment to start talking.
@@ -126,10 +147,16 @@ final class FakeSpeechRecognizer: SpeechRecognizing {
         self.continuation = continuation
         let delay = wordDelay
         let initial = initialDelay
+        let failAfter = failAfterWords
+        failAfterWords = nil
         feeder = Task {
             try? await Task.sleep(for: initial)
             var text = ""
-            for word in words {
+            for (index, word) in words.enumerated() {
+                if let failAfter, index == failAfter {
+                    continuation.finish(throwing: NSError(domain: "kAFAssistantErrorDomain", code: 1110))
+                    return
+                }
                 try? await Task.sleep(for: delay)
                 guard !Task.isCancelled else { return }
                 text += text.isEmpty ? word : " " + word

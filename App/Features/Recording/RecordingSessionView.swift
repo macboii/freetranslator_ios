@@ -6,6 +6,7 @@ struct RecordingSessionView: View {
     @State var model: RecordingSessionModel
     let onSaved: (RecordingItem) -> Void
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
     @State private var confirmStop = false
     @State private var title = ""
 
@@ -18,6 +19,16 @@ struct RecordingSessionView: View {
                         ForEach(model.segments) { segment in
                             SegmentRow(segment: segment, showsTranslation: model.isTranslating)
                                 .id(segment.id)
+                        }
+                        if model.pastGuaranteedLength {
+                            Label("recording.pastHour", systemImage: "clock.badge.exclamationmark")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+                        if model.transcriptionStopped {
+                            Label("recording.transcriptionStopped", systemImage: "exclamationmark.triangle")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
                         }
                         if !model.liveText.isEmpty {
                             Text(model.liveText)
@@ -42,7 +53,10 @@ struct RecordingSessionView: View {
                     }
                 }
             }
-            .task { await model.start() }
+            .task { await model.start(title: defaultTitle) }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active, model.budget().translateRecordingLive { model.catchUpTranslations() }
+            }
             .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
             .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
             .alert("recording.stop.title", isPresented: $confirmStop) {

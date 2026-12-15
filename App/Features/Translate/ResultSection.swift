@@ -1,4 +1,5 @@
 import SwiftUI
+import TipKit
 import FTCore
 
 /// Main result card plus the engine comparison list under it (F1, F14).
@@ -77,7 +78,8 @@ struct ResultSection: View {
         }
     }
 
-    private var targetLanguage: Language { model.target }
+    /// The actual direction, which differs from the target chip when the input is already in it.
+    private var targetLanguage: Language { model.resultTarget }
 
     private func resultCard(_ text: String, engine: Engine) -> some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
@@ -119,8 +121,11 @@ struct ResultSection: View {
                 .accessibilityIdentifier("expand")
                 Spacer(minLength: 0)
                 if RefineModel.isAvailable(for: targetLanguage) {
-                    IconButton(systemImage: "wand.and.stars", label: "refine.title") { refining = true }
-                        .accessibilityIdentifier("refine")
+                    IconButton(systemImage: "wand.and.stars", label: "refine.title") {
+                        RefineTip().invalidate(reason: .actionPerformed)
+                        refining = true
+                    }
+                    .accessibilityIdentifier("refine")
                 }
                 Menu {
                     ShareLink(item: text) { Label("action.share", systemImage: "square.and.arrow.up") }
@@ -160,12 +165,18 @@ struct ResultSection: View {
                 }
             }
             .accessibilityElement(children: .contain)
+            if model.canCompare, let tip = HomeTips.group.currentTip as? CompareTip {
+                TipView(tip)
+            } else if RefineModel.isAvailable(for: targetLanguage) {
+                TipView(RefineTip())
+            }
         }
         .card()
     }
 
     private var compareButton: some View {
         Button {
+            CompareTip().invalidate(reason: .actionPerformed)
             model.toggleComparison()
         } label: {
             HStack(spacing: Spacing.xxs) {

@@ -160,7 +160,7 @@ protocol TranslationEngine: Sendable {
    - Apple Intelligence 모델이 가용하면(iOS 26.4+) `preferredStrategy: .highFidelity`. 시스템이 모델을 못 쓰면 자동으로 `lowLatency`로 내려간다(Apple 문서).
 2. 아니면 ML Kit(영어를 거쳐 번역). 양쪽 언어 모델이 필요(영어 제외).
 3. 둘 다 안 되면 "지원하지 않는 조합" 안내.
-4. Apple Intelligence 기기에서 Foundation Models를 1순위로 둘지는 **S3 비교 결과**로 결정. 라우터는 순서 배열을 돌려주므로 결과에 따라 표 하나만 바꾸면 된다.
+4. **Foundation Models는 번역 경로에 넣지 않는다(2026-12-15 사용자 결정)**: `EngineRouter.defaultPriority`는 Apple 고품질 → Apple 일반 → (추가 AI 모델) → ML Kit. `FoundationModelsTranslationEngine`은 등록하지 않고 S3 비교용으로만 코드에 남긴다. Foundation Models는 다듬기(F2)·회의록 요약(F27)·AI 뜻풀이(F7)에만 쓴다.
 
 ### 4.1.1 Apple 번역 모드 선택 (highFidelity / lowLatency)
 
@@ -253,6 +253,14 @@ Apple 번역은 "언어가 목록에 있다"와 "그 조합이 번역된다"가 
 - 음성은 메모리 버퍼로만 처리하고 파일로 저장하지 않는다. 예외는 녹음·회의록(F27)에서 사용자가 녹음을 시작한 경우뿐이다.
 - 녹음·회의록(F27): `AVAudioEngine` 입력 탭 하나에서 오디오를 두 갈래로 보낸다(인식기 + `AVAudioFile` AAC 모노 기록). 인식 결과는 시간 범위와 함께 SwiftData에 문장 단위로 바로 저장해 강제 종료에도 남게 한다. 백그라운드 녹음은 `audio` 배경 모드가 필요하다(`project.yml`, 심사 시 사용 이유 설명). 요약은 `FoundationModelsService`가 구간별로 요약 후 합친다. PDF는 `UIGraphicsPDFRenderer`(또는 `ImageRenderer`)로 기기 안에서 만든다.
 
+### 5.1 인식기 선택과 대체 경로 (2026-12-15)
+
+- iOS 26+는 `FallbackSpeechRecognizer`: 언어마다 `SpeechAnalyzer`(준비됨) → 기기 내 `SFSpeechRecognizer`(준비됨) → `SpeechAnalyzer`(모델 받기 필요) 순으로 고른다. 일부 기기·언어(예: iPhone 12 Pro)는 SpeechTranscriber를 못 쓰므로 기존 인식기로 넘어간다. iOS 18~25는 기존 인식기만.
+- `SpeechAnalyzer`는 시작 전에 `AssetInventory.reserve(locale:)`로 언어 모델을 예약한다.
+- 첫 말 전에는 5초 시작 대기, 그 뒤에는 1.5초(녹음은 1.2초) 무음이면 문장을 끝낸다. 아무것도 못 들으면 "아무 말도 듣지 못했어요" 안내. 인식기 오류는 "음성 인식을 시작하지 못했어요 + 오류 코드"로 표시해 실기기 문제를 좁힌다.
+- 연속 받아쓰기(녹음): 문장마다 새 세션. 인식기가 중간에 오류로 끝나면 들은 부분을 문장으로 남기고 0.5초 뒤 새 세션을 시작한다(중복 없음: 세션마다 새 텍스트). 연속 5번 실패하면 받아쓰기만 멈추고 녹음은 계속한다.
+- 설정 > 정보 "음성 인식 방식"에 마지막으로 쓴 인식기(SpeechAnalyzer / SFSpeechRecognizer)를 보여준다(실기기 확인용).
+
 ## 6. 카메라
 
 - VisionKit `DataScannerViewController`, `recognizedDataTypes: [.text(languages:)]`, 연속 인식. `UIViewControllerRepresentable`로 감싼다.
@@ -280,6 +288,13 @@ Apple 번역은 "언어가 목록에 있다"와 "그 조합이 번역된다"가 
 - 다운로드 중단·이어받기·저장 공간 부족·무결성(해시)·버전 불일치를 모두 처리한다.
 - 추가 AI 모델(F12)도 같은 경로로 배포한다. 모델 팩은 크므로 Wi-Fi 기본, 받기 전 용량·기기 조건 안내.
 - 확인할 것 **[검증: S11]**: 팩 하나의 최대 크기, iOS 26.4~26.6 대용량 다운로드 실패 보고 재현, TestFlight 동작, 심사 시 유의점, iOS 18~25에서 ODR 한도.
+
+## 6.1 기기별 작업량 (DeviceBudget)
+
+`FTCore.DeviceBudget(memoryBytes:heat:)`가 카메라 줄 수·안정화 시간, 비교 엔진 수, 문서 파트 쪽수, 녹음 중 실시간 번역 여부, 기기 안 AI 허용을 정한다(표는 `01` F29). `AppEnvironment.budget`이 `ProcessInfo.thermalStateDidChangeNotification`으로 갱신되고 각 기능이 읽는다. 문서 번역(F16)은 `environment.budget.documentPagesPerPart`를 파트 크기로 쓴다.
+
+- 시험: 단위 테스트 `DeviceBudgetTests`(FTCore)가 메모리·발열 조합별 값을 고정한다. 화면은 `-heat serious`/`-heat critical` 실행 인자로 강제해 확인한다. 실제 발열은 실기기에서만 확인된다.
+- 메모리 기준 4GB 미만 판정은 `physicalMemory < 5GB`(iOS가 보고하는 값이 표기보다 조금 작음).
 
 ## 7. 저장소
 
@@ -395,6 +410,7 @@ xcodebuild -workspace ZeroTranslator.xcworkspace -scheme ZeroTranslator \
 | ML Kit 한국어 품질(영어 경유) | 40개 언어 품질 | S3에 포함, 결과를 언어 목록에 "기본 품질"로 정직하게 표시 |
 | 이어폰 경로에서 입력·출력 분리가 안 됨 | F15 방식 변경 | S9. 안 되면 이어폰 마이크 입력으로 대체하거나 F15 연기 |
 | 장시간 인식 발열·배터리 | F20 사용 시간 제한 | S8 측정값으로 시간 상한·경고 |
+| 무거운 기능 동시 실행으로 발열·메모리 부족·강제 종료(2026-12-15 사용자 우려) | 버벅임, 배터리 급감, 앱 종료로 녹음·번역 손실 | `DeviceBudget`(§6.1)으로 메모리·발열 단계별 작업량 자동 축소, 녹음 5초 저장·비정상 종료 복구, ML Kit 번역기 1개만 유지, 12 Pro 실측(`05` §13·§14) |
 | 공개 사전 데이터 라이선스·품질 | F18 범위 축소 | S10. 결정 전까지 Apple 내장 사전 경로 |
 | Apple 호스팅 에셋 팩의 대용량 다운로드 불안정, ODR 사용 중단 | F12·F18 배포 지연 | S11. 공통 인터페이스로 격리, iOS 18~25는 작은 기본 데이터 포함 |
 | 추가 AI 모델 재배포 라이선스 | F12 모델 후보 축소 | S7에서 재배포 허용 여부까지 확인 |

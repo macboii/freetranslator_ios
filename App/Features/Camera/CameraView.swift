@@ -1,5 +1,6 @@
 import SwiftUI
 import PhotosUI
+import TipKit
 import FTCore
 
 /// Live camera translation with the results listed below the preview (no AR overlay), plus photos.
@@ -17,6 +18,7 @@ struct CameraView: View {
     @State private var photoItem: PhotosPickerItem?
     @State private var photo: PhotoTranslateModel?
     @State private var copiedTrigger = 0
+    @State private var picked: PickedText?
 
     private let isLiveAvailable = LiveTextScanner.isAvailable
 
@@ -26,14 +28,26 @@ struct CameraView: View {
                 Color.black.ignoresSafeArea()
                 if isLiveAvailable, let model {
                     LiveTextScanner(isPaused: model.isPaused, zoom: zoom, torchOn: torchOn,
-                                    onItems: { model.ingest($0) }, controller: controller)
+                                    onItems: { model.ingest($0) }, onTap: { picked = PickedText(text: $0) },
+                                    controller: controller)
                         .ignoresSafeArea()
                 }
                 // A plain vertical stack: controls, messages and the list never overlap.
                 VStack(spacing: 0) {
                     topBar
+                    if environment.budget.isThrottled {
+                        Label("device.hot", systemImage: "thermometer.high")
+                            .font(.footnote.weight(.semibold))
+                            .padding(.horizontal, Spacing.s)
+                            .frame(minHeight: 32)
+                            .background(.orange.opacity(0.85), in: Capsule())
+                            .foregroundStyle(.white)
+                            .padding(.top, Spacing.xs)
+                    }
                     Spacer(minLength: Spacing.m)
                     if isLiveAvailable {
+                        TipView(CameraTip())
+                            .padding(.horizontal, Spacing.m)
                         controls
                         resultPanel(height: geometry.size.height * (expanded ? 0.7 : 0.34))
                     } else {
@@ -47,11 +61,13 @@ struct CameraView: View {
         .preferredColorScheme(.dark)
         .statusBarHidden()
         .onAppear(perform: makeModel)
+        .onChange(of: environment.budget) { _, budget in model?.apply(budget) }
         .onChange(of: translate.target) { _, _ in model?.languagesChanged() }
         .onChange(of: translate.effectiveSource) { _, _ in model?.languagesChanged() }
         .onChange(of: photoItem) { _, item in loadPhoto(item) }
         .sheet(item: $picker) { side in LanguagePickerView(side: side) }
         .fullScreenCover(item: $photo) { photo in PhotoTranslateView(model: photo) }
+        .sheet(item: $picked) { CameraWordPicker(text: $0.text) }
         .sensoryFeedback(.success, trigger: copiedTrigger)
     }
 
@@ -146,7 +162,8 @@ struct CameraView: View {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {
                         ForEach(model.lines) { line in
-                            CameraLineRow(line: line, target: translate.target) { text in
+                            CameraLineRow(line: line, target: translate.target,
+                                          onPickWords: { picked = PickedText(text: line.original) }) { text in
                                 UIPasteboard.general.string = text
                                 copiedTrigger += 1
                             }
@@ -196,6 +213,7 @@ struct CameraView: View {
         model = CameraTranslateModel(translator: ScanTranslator(registry: environment.registry)) {
             (translateModel.isAutoDetect ? nil : translateModel.effectiveSource, translateModel.target)
         }
+        model?.apply(environment.budget)
     }
 
     private func loadPhoto(_ item: PhotosPickerItem?) {
@@ -234,15 +252,24 @@ private struct CameraCircle: View {
 private struct CameraLineRow: View {
     let line: CameraTranslateModel.Line
     let target: Language
+    let onPickWords: () -> Void
     let onCopy: (String) -> Void
     @Environment(SpeechSynthesizer.self) private var speech
 
     var body: some View {
         HStack(alignment: .center, spacing: Spacing.xs) {
             VStack(alignment: .leading, spacing: Spacing.xxs) {
-                Text(line.original)
+                // Tapping the original opens its words for dictionary lookup.
+                Button(action: onPickWords) {
+                    HStack(spacing: Spacing.xxs) {
+                        Text(line.original)
+                        Image(systemName: "character.book.closed").font(.caption2)
+                    }
                     .font(.footnote)
                     .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(Text("translate.words.hint"))
                 if let translation = line.translation {
                     Text(translation)
                         .font(.body.weight(.semibold))

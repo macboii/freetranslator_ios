@@ -104,6 +104,12 @@ final class MLKitTranslationEngine: TranslationEngine {
         #endif
     }
 
+    func releaseMemory() {
+        #if canImport(MLKitTranslate) && !targetEnvironment(simulator)
+        cached = nil
+        #endif
+    }
+
     func delete(_ language: Language) async throws {
         #if canImport(MLKitTranslate) && !targetEnvironment(simulator)
         cached = nil

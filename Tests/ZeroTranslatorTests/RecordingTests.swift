@@ -1,5 +1,6 @@
 import Testing
 import Foundation
+import SwiftData
 import FTCore
 @testable import ZeroTranslator
 
@@ -45,6 +46,25 @@ import FTCore
         #expect(String(decoding: data.prefix(5), as: UTF8.self) == "%PDF-")
     }
 
+    /// A recording left "in progress" by a crash keeps its saved sentences and is closed on next launch.
+    @Test func interruptedRecordingIsRecoveredOnLaunch() async throws {
+        let container = try Persistence.makeContainer(inMemory: true)
+        let store = RecordingStore(container: container)
+        let item = RecordingItem(title: "회의", duration: 42, sourceLanguage: "en", targetLanguage: "ko",
+                                 audioFileName: nil, segments: [RecordingSegment(start: 3, original: "Hello")])
+        item.inProgress = true
+        store.save(item)
+        await store.recoverInterrupted()
+        #expect(item.inProgress == false)
+        #expect(item.segments.map(\.original) == ["Hello"])
+        #expect(item.duration == 42)
+    }
+
+    @Test func storageCheckReportsRoom() {
+        // The simulator always has room; this guards against the check throwing or crashing.
+        #expect(RecordingStore.hasRoomForLongRecording)
+    }
+
     @Test func longTranscriptsAreChunked() {
         let text = (0..<500).map { "Sentence number \($0) in a long lecture." }.joined(separator: "\n")
         let chunks = RecordingSummarizer.chunks(of: text, size: 2_000)
@@ -64,7 +84,9 @@ import FTCore
             FakeTranslationEngine(.appleStandard, delay: .milliseconds(1)),
             FakeTranslationEngine(.mlKit, delay: .milliseconds(1)),
         ])
-        return (WordLookupModel(registry: registry, vocabulary: store) { (source, target) }, store)
+        let model = WordLookupModel(registry: registry, vocabulary: store) { (source, target) }
+        model.userLanguage = .korean
+        return (model, store)
     }
 
     @Test func showsCandidatesFromEveryEngineAndPreselectsTheFirst() async throws {
@@ -102,6 +124,22 @@ import FTCore
         #expect(model.pair == LanguagePair(source: .korean, target: .english))
     }
 
+    /// Device bug 2026-12-15: auto detect + target English + "Perjury" showed "Perjury" (en→en or ko→en).
+    @Test func meaningIsInTheUsersLanguageNotTheTranslateTarget() throws {
+        let (model, _) = try makeModel(source: nil, target: .english)
+        #expect(model.resolvePair(for: "Perjury") == LanguagePair(source: .english, target: .korean))
+        #expect(model.resolvePair(for: "위증") == LanguagePair(source: .korean, target: .english))
+        // Document or camera context with a known source: still explained in the user's language.
+        let (document, _) = try makeModel(source: Language("de"), target: .english)
+        #expect(document.resolvePair(for: "Meineid") == LanguagePair(source: Language("de"), target: .korean))
+    }
+
+    @Test func meaningLanguageChosenOnTheLookupWins() throws {
+        let (model, _) = try makeModel(source: nil, target: .english)
+        model.meaningOverride = Language("ja")
+        #expect(model.resolvePair(for: "Perjury").target == Language("ja"))
+    }
+
     @Test func definitionFormatsLikeADictionary() {
         #expect(WordLookupModel.format(partOfSpeech: "명사", senses: ["위증(죄)", "거짓말"]) == "명사 1. 위증(죄) 2. 거짓말")
     }
@@ -114,5 +152,28 @@ import FTCore
         if !FoundationModelsTranslationEngine.isModelAvailable {
             #expect(model.definition == .hidden)
         }
+    }
+}
+
+@MainActor
+@Suite struct SourceWordsTests {
+    @Test func splitsSpacedAndUnspacedLanguagesIntoDistinctWords() {
+        #expect(SourceWordsStrip.words(in: "The station, the STATION!", language: .english) == ["The", "station"])
+        let japanese = SourceWordsStrip.words(in: "駅はどこですか", language: Language("ja"))
+        #expect(japanese.contains("駅"))
+        #expect(SourceWordsStrip.words(in: "123 , .", language: .english).isEmpty)
+    }
+
+    @Test func lookupsAreRememberedOnceAndMoveToTop() throws {
+        let container = try Persistence.makeContainer(inMemory: true)
+        let store = VocabularyStore(container: container)
+        let pair = LanguagePair(source: .english, target: .korean)
+        store.recordLookup(term: "station", meaning: "역", pair: pair)
+        store.recordLookup(term: "train", meaning: "기차", pair: pair)
+        store.recordLookup(term: "station", meaning: "정거장", pair: pair)
+        let records = try container.mainContext.fetch(
+            FetchDescriptor<LookupRecord>(sortBy: [SortDescriptor(\.lookedUpAt, order: .reverse)]))
+        #expect(records.map(\.term) == ["station", "train"])
+        #expect(records.first?.meaning == "정거장")
     }
 }

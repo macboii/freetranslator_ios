@@ -4,12 +4,14 @@ import FTCore
 
 /// Saved words and phrases (F7). Phrases are "my phrasebook": tap to show large and speak.
 struct VocabularyView: View {
-    enum Kind: String, CaseIterable { case phrases, words }
+    enum Kind: String, CaseIterable { case phrases, words, lookups }
 
     @Environment(AppEnvironment.self) private var environment
     @Environment(SpeechSynthesizer.self) private var speech
     @Query(sort: \VocabItem.createdAt, order: .reverse) private var items: [VocabItem]
     @Query(sort: \VocabFolder.createdAt) private var folders: [VocabFolder]
+    @Query(sort: \LookupRecord.lookedUpAt, order: .reverse) private var lookups: [LookupRecord]
+    @State private var popup: WordLookupModel?
     @State private var kind: Kind = .phrases
     @State private var folder: VocabFolder?
     @State private var query = ""
@@ -31,6 +33,7 @@ struct VocabularyView: View {
                 ReviewView(items: deck.items)
             }
             .fullScreenCover(item: $expanded) { ExpandedTextView(item: $0) }
+            .sheet(item: $popup) { WordPopupSheet(model: $0) }
 
             .alert("vocabulary.folder.new", isPresented: $showNewFolder) {
                 TextField("vocabulary.folder.name", text: $newFolderName)
@@ -50,6 +53,51 @@ struct VocabularyView: View {
                 && (folder == nil || item.folder?.id == folder?.id)
                 && (query.isEmpty || item.term.localizedCaseInsensitiveContains(query)
                     || item.meaning.localizedCaseInsensitiveContains(query))
+        }
+    }
+
+    /// Every word looked up (lookup field or word tap), newest first; tap to reopen, swipe to save.
+    @ViewBuilder
+    private var lookupRows: some View {
+        let rows = lookups.filter { query.isEmpty || $0.term.localizedCaseInsensitiveContains(query)
+            || $0.meaning.localizedCaseInsensitiveContains(query) }
+        if rows.isEmpty {
+            Text("vocabulary.noLookups").foregroundStyle(.secondary)
+        }
+        ForEach(rows) { record in
+            let pair = LanguagePair(source: Language(record.sourceLanguage), target: Language(record.targetLanguage))
+            let saved = environment.vocabulary.contains(term: record.term, pair: pair)
+            Button {
+                popup = WordLookupModel(term: record.term, registry: environment.registry,
+                                        vocabulary: environment.vocabulary) { (pair.source, pair.target) }
+            } label: {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(record.term).font(.body.weight(.semibold))
+                        Text(record.meaning).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+                    }
+                    Spacer()
+                    Image(systemName: saved ? "bookmark.fill" : "bookmark")
+                        .foregroundStyle(saved ? Color.accentColor : Color.secondary)
+                        .accessibilityLabel(Text(saved ? "vocabulary.saved" : "vocabulary.save"))
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .swipeActions(edge: .leading) {
+                if !saved {
+                    Button("vocabulary.save", systemImage: "bookmark") {
+                        environment.vocabulary.save(term: record.term, meaning: record.meaning, pair: pair, isPhrase: false)
+                    }
+                    .tint(.accentColor)
+                }
+            }
+            .swipeActions(edge: .trailing) {
+                Button("action.delete", systemImage: "trash", role: .destructive) {
+                    environment.vocabulary.deleteLookup(record)
+                }
+            }
         }
     }
 
@@ -82,16 +130,19 @@ struct VocabularyView: View {
                 Picker("vocabulary.kind", selection: $kind) {
                     Text("vocabulary.kind.phrases").tag(Kind.phrases)
                     Text("vocabulary.kind.words").tag(Kind.words)
+                    Text("vocabulary.kind.lookups").tag(Kind.lookups)
                 }
                 .pickerStyle(.segmented)
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
             }
-            if visible.isEmpty {
+            if kind == .lookups {
+                lookupRows
+            } else if visible.isEmpty {
                 Text(kind == .phrases ? "vocabulary.noPhrases" : "vocabulary.noWords")
                     .foregroundStyle(.secondary)
             }
-            ForEach(visible) { item in
+            ForEach(kind == .lookups ? [] : visible) { item in
                 Button {
                     expanded = ExpandedText(text: item.meaning, language: Language(item.targetLanguage))
                 } label: {
@@ -117,7 +168,63 @@ struct VocabularyView: View {
             }
             }
         }
-        .searchable(text: $query, prompt: Text("vocabulary.search"))
+        .scrollDismissesKeyboard(.interactively)
+        // Saved-word search stays tucked away (pull down to reveal) so it is not confused with
+        // the lookup field at the top.
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic),
+                    prompt: Text("vocabulary.search"))
+        // Matches drop down while typing; when nothing is saved under that word, say so and offer a lookup.
+        .searchSuggestions { suggestions }
+    }
+
+    private struct Match: Identifiable {
+        let id: String
+        let term: String
+        let meaning: String
+        let language: Language
+    }
+
+    private var matches: [Match] {
+        let saved = items.filter { $0.term.localizedCaseInsensitiveContains(query) || $0.meaning.localizedCaseInsensitiveContains(query) }
+            .map { Match(id: "v\($0.id)", term: $0.term, meaning: $0.meaning, language: Language($0.targetLanguage)) }
+        let lookedUp = lookups.filter { $0.term.localizedCaseInsensitiveContains(query) || $0.meaning.localizedCaseInsensitiveContains(query) }
+            .filter { record in !saved.contains { $0.term.caseInsensitiveCompare(record.term) == .orderedSame } }
+            .map { Match(id: "l\($0.id)", term: $0.term, meaning: $0.meaning, language: Language($0.targetLanguage)) }
+        return Array((saved + lookedUp).prefix(8))
+    }
+
+    @ViewBuilder
+    private var suggestions: some View {
+        let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !term.isEmpty {
+            let found = matches
+            ForEach(found) { match in
+                Button {
+                    expanded = ExpandedText(text: match.meaning, language: match.language)
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(match.term).font(.body.weight(.semibold))
+                        Text(match.meaning).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                }
+                .accessibilityIdentifier("vocabulary.match")
+            }
+            if found.isEmpty {
+                Label(items.isEmpty && lookups.isEmpty ? "vocabulary.search.empty" : "vocabulary.search.none \(term)",
+                      systemImage: "magnifyingglass")
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("vocabulary.search.none")
+            }
+            Button {
+                let translate = environment.translate
+                let model = WordLookupModel(term: term, registry: environment.registry,
+                                            vocabulary: environment.vocabulary) { (nil, translate.target) }
+                popup = model
+            } label: {
+                Label("vocabulary.search.lookup \(term)", systemImage: "character.book.closed")
+            }
+            .accessibilityIdentifier("vocabulary.search.lookup")
+        }
     }
 
     private var reviewButton: some View {
@@ -145,6 +252,11 @@ struct VocabularyView: View {
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .topBarTrailing) {
+            if folders.isEmpty {
+                // No folders yet: one tap makes the first one.
+                Button("vocabulary.folder.new", systemImage: "folder.badge.plus") { showNewFolder = true }
+                    .accessibilityIdentifier("vocabulary.folder.new")
+            } else {
             Menu {
                 Picker("vocabulary.folder", selection: $folder) {
                     Text("vocabulary.folder.all").tag(VocabFolder?.none)
@@ -152,7 +264,8 @@ struct VocabularyView: View {
                 }
                 Button("vocabulary.folder.new", systemImage: "folder.badge.plus") { showNewFolder = true }
             } label: {
-                Label(folder?.name ?? String(localized: "vocabulary.folder.all"), systemImage: "folder")
+                Label(folder?.name ?? String(localized: "vocabulary.folder.all"), systemImage: "folder.badge.plus")
+            }
             }
         }
     }

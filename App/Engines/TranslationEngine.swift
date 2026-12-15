@@ -9,6 +9,12 @@ protocol TranslationEngine: AnyObject {
     func translate(_ text: String, pair: LanguagePair) async throws -> String
     /// Downloads whatever the pair needs. May present system UI (Apple Translation).
     func prepare(_ pair: LanguagePair) async throws
+    /// Frees memory that can be rebuilt on the next use (iOS memory warning).
+    func releaseMemory()
+}
+
+extension TranslationEngine {
+    func releaseMemory() {}
 }
 
 enum TranslationEngineError: Error, Equatable {
@@ -24,6 +30,10 @@ final class EngineRegistry {
 
     init(engines: [any TranslationEngine]) {
         self.engines = engines
+    }
+
+    func releaseMemory() {
+        engines.forEach { $0.releaseMemory() }
     }
 
     func engine(_ kind: Engine) -> (any TranslationEngine)? {

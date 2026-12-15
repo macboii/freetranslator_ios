@@ -1,4 +1,5 @@
 import Foundation
+import AVFoundation
 import SwiftData
 import FTCore
 
@@ -34,9 +35,57 @@ final class RecordingStore {
         URL.applicationSupportDirectory.appending(path: "Recordings", directoryHint: .isDirectory)
     }
 
+    /// Recording goes to CAF while in progress: unlike M4A it stays readable if the app is killed.
     static func newAudioURL(id: UUID) throws -> URL {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        return directory.appending(path: "\(id.uuidString).m4a")
+        return directory.appending(path: "\(id.uuidString).caf")
+    }
+
+    /// Free space check before a long recording (about 15 MB per hour plus headroom).
+    static var hasRoomForLongRecording: Bool {
+        let values = try? URL.applicationSupportDirectory.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
+        guard let available = values?.volumeAvailableCapacityForImportantUsage else { return true }
+        return available > 300 * 1_000_000
+    }
+
+    /// Converts the in-progress CAF to a compact, shareable M4A and points the item at it.
+    func finalizeAudio(of recording: RecordingItem) async {
+        guard let name = recording.audioFileName, name.hasSuffix(".caf") else { return }
+        let source = Self.directory.appending(path: name)
+        let target = Self.directory.appending(path: name.replacingOccurrences(of: ".caf", with: ".m4a"))
+        guard FileManager.default.fileExists(atPath: source.path) else { return }
+        if await Self.export(source, to: target) {
+            try? FileManager.default.removeItem(at: source)
+            recording.audioFileName = target.lastPathComponent
+            try? context.save()
+        }
+    }
+
+    @concurrent
+    private nonisolated static func export(_ source: URL, to target: URL) async -> Bool {
+        try? FileManager.default.removeItem(at: target)
+        guard let session = AVAssetExportSession(asset: AVURLAsset(url: source), presetName: AVAssetExportPresetAppleM4A)
+        else { return false }
+        do {
+            try await session.export(to: target, as: .m4a)
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    /// Recordings interrupted by a crash or force quit: keep what was saved and finish the file.
+    func recoverInterrupted() async {
+        let descriptor = FetchDescriptor<RecordingItem>(predicate: #Predicate { $0.inProgress })
+        for item in (try? context.fetch(descriptor)) ?? [] {
+            item.inProgress = false
+            if let url = audioURL(for: item),
+               let duration = try? await AVURLAsset(url: url).load(.duration).seconds, duration.isFinite {
+                item.duration = max(item.duration, duration)
+            }
+            try? context.save()
+            await finalizeAudio(of: item)
+        }
     }
 
     func audioURL(for recording: RecordingItem) -> URL? {

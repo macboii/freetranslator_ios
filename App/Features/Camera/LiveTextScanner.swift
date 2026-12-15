@@ -9,6 +9,7 @@ struct LiveTextScanner: UIViewControllerRepresentable {
     let zoom: Double
     let torchOn: Bool
     let onItems: ([RecognizedText]) -> Void
+    var onTap: (String) -> Void = { _ in }
     let controller: ScannerController
 
     static var isAvailable: Bool {
@@ -31,6 +32,7 @@ struct LiveTextScanner: UIViewControllerRepresentable {
 
     func updateUIViewController(_ scanner: DataScannerViewController, context: Context) {
         context.coordinator.onItems = onItems
+        context.coordinator.onTap = onTap
         if isPaused, scanner.isScanning {
             scanner.stopScanning()
         } else if !isPaused, !scanner.isScanning {
@@ -46,14 +48,20 @@ struct LiveTextScanner: UIViewControllerRepresentable {
         ScannerController.setTorch(false)
     }
 
-    func makeCoordinator() -> Coordinator { Coordinator(onItems: onItems) }
+    func makeCoordinator() -> Coordinator { Coordinator(onItems: onItems, onTap: onTap) }
 
     @MainActor
     final class Coordinator: NSObject, DataScannerViewControllerDelegate {
         var onItems: ([RecognizedText]) -> Void
+        var onTap: (String) -> Void
 
-        init(onItems: @escaping ([RecognizedText]) -> Void) {
+        init(onItems: @escaping ([RecognizedText]) -> Void, onTap: @escaping (String) -> Void) {
             self.onItems = onItems
+            self.onTap = onTap
+        }
+
+        func dataScanner(_ scanner: DataScannerViewController, didTapOn item: RecognizedItem) {
+            if case .text(let text) = item { onTap(text.transcript) }
         }
 
         func dataScanner(_ scanner: DataScannerViewController, didAdd added: [RecognizedItem], allItems: [RecognizedItem]) {

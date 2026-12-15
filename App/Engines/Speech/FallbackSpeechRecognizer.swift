@@ -1,0 +1,85 @@
+import Foundation
+import FTCore
+
+/// Picks a recognizer per language: SpeechAnalyzer where the OS supports it, otherwise the on-device
+/// SFSpeechRecognizer. Some devices and languages only have the older one (e.g. iPhone 12 Pro).
+@MainActor
+final class FallbackSpeechRecognizer: SpeechRecognizing {
+    private let primary: any SpeechRecognizing
+    private let fallback: any SpeechRecognizing
+    private var active: (any SpeechRecognizing)?
+    /// Which recognizer the last session used, for the developer row in Settings (docs/10 12-8).
+    private(set) var lastUsed: String?
+    /// Diagnostic counts of the last newer-recognizer session (Settings), if it reports them.
+    var diagnostics: String? { (active as? DiagnosticReporting)?.diagnosticSummary }
+    /// Languages where the newer recognizer returned nothing twice in a row (device bug 2026-12-15:
+    /// iPhone 17 heard "안녕" as nothing). The older one is used for them until the app restarts.
+    private var silentStreak: [String: Int] = [:]
+    private var demoted: Set<String> = []
+
+    init(primary: any SpeechRecognizing, fallback: any SpeechRecognizing) {
+        self.primary = primary
+        self.fallback = fallback
+    }
+
+    func availability(for language: Language) async -> SpeechAvailability {
+        let first = await primary.availability(for: language)
+        if first == .ready { return .ready }
+        let second = await fallback.availability(for: language)
+        if second == .ready { return .ready }
+        // Only the newer recognizer can download its model; offer that before giving up.
+        return first == .needsDownload ? .needsDownload : second
+    }
+
+    func prepare(_ language: Language) async throws {
+        try await choose(for: language).prepare(language)
+    }
+
+    func start(language: Language) async throws -> AsyncThrowingStream<String, Error> {
+        let recognizer = await choose(for: language)
+        active = recognizer
+        lastUsed = String(describing: type(of: recognizer))
+        let stream = try await recognizer.start(language: language)
+        guard recognizer === primary else { return stream }
+        // Watch whether the newer recognizer produced anything this time.
+        return AsyncThrowingStream { continuation in
+            let task = Task { @MainActor in
+                var heard = false
+                do {
+                    for try await text in stream {
+                        if !text.trimmingCharacters(in: .whitespaces).isEmpty { heard = true }
+                        continuation.yield(text)
+                    }
+                    self.record(heard: heard, language: language)
+                    continuation.finish()
+                } catch {
+                    self.record(heard: heard, language: language)
+                    continuation.finish(throwing: error)
+                }
+            }
+            continuation.onTermination = { _ in task.cancel() }
+        }
+    }
+
+    private func record(heard: Bool, language: Language) {
+        if heard {
+            silentStreak[language.code] = 0
+        } else {
+            silentStreak[language.code, default: 0] += 1
+            if silentStreak[language.code, default: 0] >= 2 { demoted.insert(language.code) }
+        }
+    }
+
+    func stop() {
+        active?.stop()
+    }
+
+    /// Ready beats needs-download: an installed older model works offline right now.
+    private func choose(for language: Language) async -> any SpeechRecognizing {
+        if demoted.contains(language.code), await fallback.availability(for: language) == .ready { return fallback }
+        let first = await primary.availability(for: language)
+        if first == .ready { return primary }
+        if await fallback.availability(for: language) == .ready { return fallback }
+        return first == .needsDownload ? primary : fallback
+    }
+}

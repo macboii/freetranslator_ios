@@ -41,6 +41,17 @@ final class HistoryStore {
             return last
         }
 
+        // The same text and pair translated again (after the merge window, a relaunch, or switching
+        // languages back) moves the existing record to the top instead of adding a duplicate.
+        if let existing = existingRecord(text: trimmed, pair: pair) {
+            existing.translatedText = translation
+            existing.engine = engine.description
+            existing.updatedAt = now
+            lastRecord = existing
+            try? context.save()
+            return existing
+        }
+
         let record = TranslationRecord(sourceText: trimmed, translatedText: translation,
                                        sourceLanguage: pair.source.code, targetLanguage: pair.target.code,
                                        engine: engine.description, inputMode: inputMode)
@@ -68,6 +79,15 @@ final class HistoryStore {
         try? context.delete(model: TranslationRecord.self, where: #Predicate { !$0.isFavorite })
         lastRecord = nil
         try? context.save()
+    }
+
+    private func existingRecord(text: String, pair: LanguagePair) -> TranslationRecord? {
+        let source = pair.source.code, target = pair.target.code
+        var descriptor = FetchDescriptor<TranslationRecord>(predicate: #Predicate {
+            $0.sourceText == text && $0.sourceLanguage == source && $0.targetLanguage == target
+        })
+        descriptor.fetchLimit = 1
+        return try? context.fetch(descriptor).first
     }
 
     private func shouldMerge(_ last: TranslationRecord, with text: String, pair: LanguagePair, now: Date) -> Bool {

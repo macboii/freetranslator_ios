@@ -7,6 +7,7 @@ struct SettingsView: View {
     @Environment(\.modelContext) private var context
     @State private var saveHistory = true
     @State private var confirmReset = false
+    @State private var tipsResetPending = false
     @State private var autoSpeak = false
     @State private var speakSlowly = false
 
@@ -49,8 +50,18 @@ struct SettingsView: View {
                             .listRowBackground(Color.clear)
                     }
                 }
+                Section {
+                    Button("settings.tips.reset") {
+                        AppTips.showAgainOnNextLaunch()
+                        tipsResetPending = true
+                    }
+                } footer: {
+                    if tipsResetPending { Text("settings.tips.reset.done") }
+                }
                 Section("settings.about") {
                     LabeledContent("settings.version", value: Self.version)
+                    // Which speech recognizer this device uses; helps when voice input misbehaves.
+                    LabeledContent("settings.speechEngine", value: environment.dictation.recognizerName)
                     Label("settings.privacy", systemImage: "lock.shield")
                         .foregroundStyle(.secondary)
                         .font(.footnote)

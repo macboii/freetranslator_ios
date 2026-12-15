@@ -10,6 +10,15 @@ import FoundationModels
 enum RecordingSummarizer {
     static var isAvailable: Bool { FoundationModelsTranslationEngine.isModelAvailable }
 
+    /// The summary is written in the UI language, which the model must support; otherwise hide it.
+    static var canSummarize: Bool {
+        guard isAvailable, RefineModel.budgetAllowsAI else { return false }
+        let code = Locale.current.language.languageCode?.identifier ?? "en"
+        let script = Locale.current.language.script?.identifier
+        let language = code == "zh" ? (script == "Hant" ? "zh-Hant" : "zh-Hans") : code
+        return LanguageCatalog.planned.entry(for: Language(language))?.plannedFoundationModels == true
+    }
+
     /// Characters per chunk; a conservative fit for the on-device model's context window.
     static let chunkSize = 6_000
 

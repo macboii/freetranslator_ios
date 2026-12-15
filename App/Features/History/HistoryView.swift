@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import TipKit
 import FTCore
 
 /// On-device translation history with favorites and search (F8).
@@ -71,6 +72,9 @@ struct HistoryView: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
                 .accessibilityIdentifier("history.filter")
+                TipView(SwipeTip())
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
             }
             if visible.isEmpty {
                 Section {
@@ -92,7 +96,7 @@ struct HistoryView: View {
                                target: Language(record.targetLanguage))
                     onOpen()
                 } label: {
-                    HistoryRow(record: record)
+                    HistoryRow(record: record) { record.isFavorite.toggle() }
                 }
                 .buttonStyle(.plain)
                 .swipeActions(edge: .trailing) {
@@ -116,12 +120,14 @@ struct HistoryView: View {
                 }
             }
         }
+        .scrollDismissesKeyboard(.interactively)
         .searchable(text: $query, prompt: Text("history.search"))
     }
 }
 
 private struct HistoryRow: View {
     let record: TranslationRecord
+    let onToggleFavorite: () -> Void
 
     var body: some View {
         HStack(alignment: .top, spacing: Spacing.s) {
@@ -148,11 +154,19 @@ private struct HistoryRow: View {
                 }
             }
             Spacer(minLength: 0)
-            if record.isFavorite {
-                Image(systemName: "star.fill")
-                    .foregroundStyle(.yellow)
-                    .accessibilityLabel(Text("action.favorite"))
+            // Always visible so favoriting does not depend on discovering the swipe.
+            Button(action: onToggleFavorite) {
+                Image(systemName: record.isFavorite ? "star.fill" : "star")
+                    .font(.title3)
+                    .foregroundStyle(record.isFavorite ? Color.yellow : Color.secondary)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
+            // Borderless keeps this tap separate from the row's own button.
+            .buttonStyle(.borderless)
+            .sensoryFeedback(.selection, trigger: record.isFavorite)
+            .accessibilityLabel(Text(record.isFavorite ? "action.unfavorite" : "action.favorite"))
+            .accessibilityIdentifier("history.favorite")
         }
         .frame(minHeight: 44)
         .contentShape(Rectangle())

@@ -56,3 +56,50 @@ struct ListeningIndicator: View {
         .accessibilityIdentifier("voice.listening")
     }
 }
+
+/// The mic button: a mic while idle; while listening, a red "Stop" with the elapsed time, since a
+/// manual session only ends when the user taps it.
+struct MicStopButton: View {
+    let dictation: Dictation
+    var idleSize: CGFloat = 44
+    var idleTint: Color = .accentColor
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            if dictation.isActive {
+                HStack(spacing: Spacing.xxs) {
+                    Image(systemName: "stop.fill")
+                    Text("voice.stop")
+                    if let since = dictation.listeningSince {
+                        TimelineView(.periodic(from: since, by: 1)) { context in
+                            Text(verbatim: Self.elapsed(from: since, to: context.date))
+                                .monospacedDigit()
+                        }
+                    }
+                }
+                .font(.subheadline.weight(.semibold))
+                .padding(.horizontal, Spacing.s)
+                .frame(minHeight: idleSize)
+                .background(Color.red, in: Capsule())
+                .foregroundStyle(.white)
+            } else {
+                Image(systemName: "mic.fill")
+                    .font(.title3)
+                    .frame(width: idleSize, height: idleSize)
+                    .background(idleTint, in: Circle())
+                    .foregroundStyle(.white)
+            }
+        }
+        .buttonStyle(.plain)
+        .sensoryFeedback(.impact(weight: .light), trigger: dictation.isActive)
+        .accessibilityLabel(Text(dictation.isActive ? "voice.stop" : "voice.title"))
+        .animation(.snappy, value: dictation.isActive)
+    }
+
+    static func elapsed(from start: Date, to now: Date) -> String {
+        let seconds = max(0, Int(now.timeIntervalSince(start)))
+        return String(format: "%d:%02d", seconds / 60, seconds % 60)
+    }
+}
+

@@ -13,6 +13,7 @@ final class Preferences {
     private enum Key {
         static let source = "pair.source"
         static let target = "pair.target"
+        static let targetChosen = "pair.target.chosen"
         static let recent = "languages.recent"
         static let preferredEngines = "engines.preferred"
         static let saveHistory = "history.enabled"
@@ -39,9 +40,17 @@ final class Preferences {
         set { defaults.set(newValue?.code, forKey: Key.source) }
     }
 
+    /// Only a target the user picked is remembered over the default. Older installs stored the
+    /// default too; without the "chosen" mark it is ignored, which moves them to the new default once.
     var target: Language? {
-        get { defaults.string(forKey: Key.target).map(Language.init) }
-        set { defaults.set(newValue?.code, forKey: Key.target) }
+        get {
+            guard defaults.bool(forKey: Key.targetChosen) else { return nil }
+            return defaults.string(forKey: Key.target).map(Language.init)
+        }
+        set {
+            defaults.set(newValue?.code, forKey: Key.target)
+            defaults.set(newValue != nil, forKey: Key.targetChosen)
+        }
     }
 
     var recentLanguages: [Language] {
@@ -101,9 +110,21 @@ final class Preferences {
         set { defaults.set(newValue, forKey: Key.autoSpeak) }
     }
 
-    /// First-launch target from the device language: Korean devices translate into English,
-    /// everyone else (mostly visitors to Korea) into Korean. The source starts on auto detect.
-    static func defaultTarget(deviceLanguage: String?) -> Language {
-        deviceLanguage == "ko" ? .english : .korean
+    /// Default target = the user's own language (user decision 2026-12-15): the app's UI language,
+    /// one of the 12 it ships in; English otherwise. The source starts on auto detect.
+    static func defaultTarget(uiLanguage: String?) -> Language {
+        userLanguage(uiLanguage: uiLanguage)
+    }
+
+    static func userLanguage(uiLanguage: String? = Bundle.main.preferredLocalizations.first) -> Language {
+        guard let ui = uiLanguage else { return .english }
+        let code = ui.hasPrefix("zh") ? (ui.contains("Hant") || ui.contains("TW") || ui.contains("HK") ? "zh-Hant" : "zh-Hans")
+            : String(ui.prefix { $0 != "-" && $0 != "_" })
+        return LanguageCatalog.planned.languages.first { $0.code == code } ?? .english
+    }
+
+    /// The language a user's own-language input goes to: Korean users → English, everyone else → Korean.
+    static func partner(of user: Language) -> Language {
+        user == .korean ? .english : .korean
     }
 }

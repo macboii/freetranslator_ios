@@ -13,6 +13,8 @@ struct RecordingsView: View {
     @State private var showNotice = false
     @State private var translateWhileRecording = true
     @State private var picker: LanguagePickerView.Side?
+    @State private var showLowStorage = false
+
     @AppStorage("recording.noticeShown") private var noticeShown = false
 
     var body: some View {
@@ -30,7 +32,13 @@ struct RecordingsView: View {
                     }
                     Toggle("recording.translate", isOn: $translateWhileRecording)
                     Button {
-                        if noticeShown { begin() } else { showNotice = true }
+                        if !RecordingStore.hasRoomForLongRecording {
+                            showLowStorage = true
+                        } else if noticeShown {
+                            begin()
+                        } else {
+                            showNotice = true
+                        }
                     } label: {
                         Label("recording.start", systemImage: "record.circle")
                             .font(.headline)
@@ -71,6 +79,14 @@ struct RecordingsView: View {
             .fullScreenCover(item: $session) { model in
                 RecordingSessionView(model: model) { _ in }
             }
+            .alert("recording.lowStorage.title", isPresented: $showLowStorage) {
+                Button("action.cancel", role: .cancel) {}
+                Button("recording.lowStorage.continue") {
+                    if noticeShown { begin() } else { showNotice = true }
+                }
+            } message: {
+                Text("recording.lowStorage.detail")
+            }
             .alert("recording.notice.title", isPresented: $showNotice) {
                 Button("action.ok") {
                     noticeShown = true
@@ -92,9 +108,12 @@ struct RecordingsView: View {
     private func begin() {
         let source = sourceLanguage
         let target: Language? = translateWhileRecording && translate.target != source ? translate.target : nil
-        session = RecordingSessionModel(source: source, target: target,
-                                        dictation: environment.makeDictation(silenceTimeout: .milliseconds(1200)),
-                                        registry: environment.registry, store: environment.recordings)
+        let model = RecordingSessionModel(source: source, target: target,
+                                          dictation: environment.makeDictation(silenceTimeout: .milliseconds(1200)),
+                                          registry: environment.registry, store: environment.recordings)
+        let environment = environment
+        model.budget = { environment.budget }
+        session = model
     }
 }
 
@@ -187,6 +206,13 @@ struct RecordingDetailView: View {
             Text("recording.deleteAudio.detail")
         }
         .onDisappear { player?.stop() }
+        .task {
+            // Summaries are made in the foreground after recording ends, including recordings that
+            // finished while the app was in the background.
+            if item.summary == nil, !item.inProgress, RecordingSummarizer.canSummarize, !item.segments.isEmpty {
+                summarize()
+            }
+        }
     }
 
     @ViewBuilder
@@ -211,7 +237,7 @@ struct RecordingDetailView: View {
             } footer: {
                 Text("recording.summary.source")
             }
-        } else if RecordingSummarizer.isAvailable, !item.segments.isEmpty {
+        } else if RecordingSummarizer.canSummarize, !item.segments.isEmpty {
             Section {
                 Button {
                     summarize()

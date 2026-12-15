@@ -40,8 +40,20 @@ final class WordLookupModel {
     private let router = EngineRouter()
     private let detector = LanguageDetector(candidates: LanguageCatalog.planned.languages)
     private let languages: () -> (source: Language?, target: Language)
+    /// Meanings are shown in the user's own language (the app's UI language), not the translate
+    /// screen's target: a Korean user looking up "perjury" wants "위증" even when translating into English.
+    @ObservationIgnored var userLanguage: Language = Preferences.userLanguage()
+    /// Set when the user picks the meaning language on the lookup itself; it then wins.
+    @ObservationIgnored var meaningOverride: Language?
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var meaningEdited = false
+
+    /// Starts with a term already filled in, e.g. a word tapped in a translated sentence.
+    convenience init(term: String, registry: EngineRegistry, vocabulary: VocabularyStore?,
+                     languages: @escaping () -> (source: Language?, target: Language)) {
+        self.init(registry: registry, vocabulary: vocabulary, languages: languages)
+        self.term = term
+    }
 
     init(registry: EngineRegistry, vocabulary: VocabularyStore?,
          languages: @escaping () -> (source: Language?, target: Language)) {
@@ -132,7 +144,10 @@ final class WordLookupModel {
             results.append((engine, output))
             candidates = ResultMerger.merge(results).map { Candidate(text: $0.text, engines: $0.engines) }
             if !meaningEdited, let first = candidates.first { meaning = first.text }
-            if phase == .looking { phase = .done }
+            if phase == .looking {
+                phase = .done
+                vocabulary?.recordLookup(term: text, meaning: output, pair: resolved)
+            }
         }
         if candidates.isEmpty {
             phase = .failed
@@ -141,19 +156,31 @@ final class WordLookupModel {
         await define(text, pair: resolved)
     }
 
-    /// A word usually arrives in the user's foreign language; if it already is the target language,
-    /// look it up into the user's other language instead of translating it into itself.
-    private func resolvePair(for text: String) -> LanguagePair {
-        let (source, target) = languages()
-        let from = source ?? detector.detect(text) ?? (target == .korean ? .english : .korean)
-        if from == target {
-            return LanguagePair(source: from, target: from == .korean ? .english : .korean)
+    /// Meaning language = the user's language (or their explicit choice). A word already in that
+    /// language is explained in the translate screen's other language instead (else English).
+    /// `languages()` gives the surrounding context: the translate screen, camera or document pair.
+    func resolvePair(for text: String) -> LanguagePair {
+        let (contextSource, contextTarget) = languages()
+        let meaning = meaningOverride ?? userLanguage
+        let word = contextSource ?? detectWord(text, meaning: meaning, context: [contextTarget, contextSource])
+        if word != meaning { return LanguagePair(source: word, target: meaning) }
+        let other = [contextTarget, contextSource, Preferences.partner(of: meaning)].compactMap { $0 }.first { $0 != meaning } ?? .english
+        return LanguagePair(source: word, target: other)
+    }
+
+    /// Single words are too short for open-ended detection ("Perjury" came back unknown), so fall back
+    /// to choosing among the few languages in play, which also respects the script.
+    private func detectWord(_ text: String, meaning: Language, context: [Language?]) -> Language {
+        if let detected = detector.detect(text) { return detected }
+        var candidates: [Language] = []
+        for language in context.compactMap({ $0 }) + [.english, meaning] where !candidates.contains(language) {
+            candidates.append(language)
         }
-        return LanguagePair(source: from, target: target)
+        return LanguageDetector(candidates: candidates, minimumConfidence: 0).detect(text) ?? .english
     }
 
     static func canDefine(_ pair: LanguagePair) -> Bool {
-        FoundationModelsTranslationEngine.isModelAvailable
+        RefineModel.budgetAllowsAI && FoundationModelsTranslationEngine.isModelAvailable
             && LanguageCatalog.planned.entry(for: pair.source)?.plannedFoundationModels == true
             && LanguageCatalog.planned.entry(for: pair.target)?.plannedFoundationModels == true
     }

@@ -4,7 +4,7 @@ import SwiftData
 enum SchemaV1: VersionedSchema {
     static let versionIdentifier = Schema.Version(1, 0, 0)
     static var models: [any PersistentModel.Type] {
-        [TranslationRecord.self, VocabItem.self, VocabFolder.self, RecordingItem.self]
+        [TranslationRecord.self, VocabItem.self, VocabFolder.self, RecordingItem.self, LookupRecord.self]
     }
 
     @Model
@@ -84,6 +84,8 @@ enum SchemaV1: VersionedSchema {
         var audioFileName: String?
         var segmentsData: Data
         var summaryData: Data?
+        /// True while recording; still true at launch means the app was killed mid-recording.
+        var inProgress: Bool = false
 
         init(id: UUID = UUID(), title: String, duration: TimeInterval, sourceLanguage: String,
              targetLanguage: String, audioFileName: String?, segments: [RecordingSegment]) {
@@ -108,6 +110,26 @@ enum SchemaV1: VersionedSchema {
         }
     }
 
+    /// A word the user looked up (word tap or lookup field), kept so it can be found and saved later.
+    @Model
+    final class LookupRecord {
+        var id: UUID
+        var term: String
+        var meaning: String
+        var sourceLanguage: String
+        var targetLanguage: String
+        var lookedUpAt: Date
+
+        init(term: String, meaning: String, sourceLanguage: String, targetLanguage: String) {
+            self.id = UUID()
+            self.term = term
+            self.meaning = meaning
+            self.sourceLanguage = sourceLanguage
+            self.targetLanguage = targetLanguage
+            self.lookedUpAt = .now
+        }
+    }
+
     @Model
     final class VocabFolder {
         var id: UUID
@@ -127,6 +149,7 @@ typealias TranslationRecord = SchemaV1.TranslationRecord
 typealias VocabItem = SchemaV1.VocabItem
 typealias VocabFolder = SchemaV1.VocabFolder
 typealias RecordingItem = SchemaV1.RecordingItem
+typealias LookupRecord = SchemaV1.LookupRecord
 
 enum Persistence {
     static func makeContainer(inMemory: Bool) throws -> ModelContainer {

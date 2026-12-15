@@ -43,8 +43,11 @@ final class RefineModel {
         self.target = target
     }
 
+    /// Set by the app from the device budget; AI pauses while the device is hot.
+    static var budgetAllowsAI = true
+
     static func isAvailable(for language: Language) -> Bool {
-        FoundationModelsTranslationEngine.isModelAvailable
+        budgetAllowsAI && FoundationModelsTranslationEngine.isModelAvailable
             && LanguageCatalog.planned.entry(for: language)?.plannedFoundationModels == true
     }
 

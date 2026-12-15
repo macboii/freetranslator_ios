@@ -128,3 +128,35 @@
 | IT-78 | 화면 잠금·다른 앱 전환 중에도 녹음이 이어진다(받아쓰기는 화면이 켜져 있을 때 보장) | — | — | ⏳ |
 | IT-79 | 비행기 모드에서 10분 녹음·받아쓰기·번역이 끊기지 않는다 | — | — | ⏳ |
 
+## 음성 대체 경로·팁·단어 사전·단어 누르기 (2026-12-15 추가)
+
+| ID | 시나리오 | 자동 | 자동 결과 | 실기기 |
+| --- | --- | --- | --- | --- |
+| IT-84 | 음성 버튼 → 3초쯤 뒤에 말을 시작해도 끊기지 않고 번역 / 아무 말도 안 하면 "아무 말도 듣지 못했어요" | 단위 `firstWordsLaterThanSilenceTimeoutAreNotCutOff`, `hearingNothingTellsTheUser` | ✅ | ⏳ |
+| IT-85 | SpeechTranscriber를 못 쓰는 기기·언어는 기존 인식기로 받아쓰기(설정 > 정보에 표시) | 단위 `usesLegacyWhenAnalyzerCannotHandleTheLanguage` | ✅ | ⏳ (iPhone 12 Pro) |
+| IT-86 | 녹음 중 인식기가 끊겨도 받아쓰기가 이어지고 문장이 중복되지 않는다 | 단위 `continuousListeningSurvivesARecognizerDrop` | ✅ | ⏳ |
+| IT-87 | 비교 목록에 Apple Intelligence가 없다 | 단위(FTCore 라우터) | ✅ | ⏳ |
+| IT-80 | 단어장 사전: 뜻 후보를 탭해서 고른다(엔진 이름·Google 배지) | UI `testLookUpAndSaveWord` | ⏳ | ⏳ |
+| IT-81 | 고른 뜻을 직접 고친 뒤 저장하면 고친 뜻이 "단어" 칸에 저장된다 | 단위 `choosingAndEditingTheMeaningIsWhatGetsSaved` | ⏳ | ⏳ |
+| IT-88 | Apple Intelligence 미지원 기기: AI 뜻풀이 구역이 없다 / 지원 기기: 품사 + 번호 뜻, 탭하면 뜻으로 선택 | 단위 `aiDefinitionHiddenWithoutAppleIntelligence` | ⏳ | ⏳ (12 Pro: 없음, 17: 있음) |
+| IT-83 | 번역 후 원문 단어를 누르면 사전 팝업 → 저장 → 단어장 "찾아본 단어"에 남는다 | UI `testTapWordInOriginalShowsMeaningAndIsKept` | ⏳ | ⏳ |
+| IT-89 | 카메라: 화면 글자·아래 목록 원문·사진 원문을 누르면 단어 목록 → 단어 누르면 사전 카드 | — | — | ⏳ |
+| IT-90 | 사용 팁: 각 기능을 처음 만날 때 한 번만, 번역 홈은 한 번에 하나, 설정 "사용 팁 다시 보기" 후 다시 실행하면 다시 보임 | UI 테스트는 팁을 숨김 | — | ⏳ |
+| IT-91 | 키보드 팁: 처음 입력할 때 "완료" 또는 아래로 쓸어내리기 안내, 단어장·기록에서도 쓸어내리면 키보드가 내려간다 | — | — | ⏳ |
+| IT-82 | 네 탭 위 간격이 같고 제목이 모두 작은 인라인 제목이다 | UI `testTabTopsLineUp` 스크린샷 | ✅ | ⏳ |
+| IT-92 | 60분 화면 꺼짐 녹음(iPhone 12 Pro): 배터리 소모·발열·누락 문장 기록, 60분 이후에도 계속 녹음 | — | — | ⏳ |
+| IT-93 | 기기별 작업량: 메모리·발열 조합마다 카메라 줄 수·비교 엔진 수·문서 파트·녹음 중 번역·AI 허용이 표대로 | 단위 `DeviceBudgetTests` | ✅ | — |
+| IT-94 | 뜨거울 때(`-heat serious`) 카메라 안내가 보이고 비교 버튼이 숨는다 | — | — | ⏳ |
+| IT-95 | 녹음 중 앱이 강제 종료돼도 다음 실행에서 녹음과 문장이 남는다 | 단위 `interruptedRecordingIsRecoveredOnLaunch` | ⏳ | ⏳ |
+| IT-96 | 실기기 발열 시험(카메라 5분·녹음 60분)에서 앱 종료·고온 경고 없음 | — | — | ⏳ (`05` §14) |
+
+| IT-97 | 첫 설치(팁 보임)·자동 감지 상태에서 음성 버튼 첫 탭에 언어 선택 시트가 뜬다. 팁은 모두 화면 안 인라인(팝오버 없음) | UI `testVoiceButtonWorksWhileTipIsShowing` (`-ui-testing-tips`) | ✅ | ⏳ (iPhone 17에서 재현됐던 버그) |
+| IT-100 | 번역 홈·단어 찾기 음성은 멈추기를 누를 때만 끝난다(긴 침묵에도 계속), 빨간 멈추기 + 경과 시간 | 단위 `manualListeningOutlastsLongPauses` | ✅ | ⏳ |
+| IT-101 | 수동 음성에서 30초 동안 아무 말 없으면 "아무 말도 듣지 못했어요"로 종료 | 단위 `manualListeningWithNothingSaidEnds` | ✅ | ⏳ |
+| IT-102 | 인식기가 중간에 스스로 끝나도 이어 붙여 계속 듣는다 | 단위 `manualListeningContinuesAfterTheRecognizerEnds` | ✅ | ⏳ |
+| IT-103 | 듣는 중 홈으로 나가거나 화면을 끄면 들은 데까지 끝나고 번역 | — | — | ⏳ |
+| IT-104 | 같은 언어에서 SpeechAnalyzer가 두 번 연속 아무것도 못 들으면 SFSpeechRecognizer로 전환, 설정에 buffers·results 표시 | 단위 `silentNewerRecognizerHandsOverToTheOlderOne` | ✅ | ⏳ (iPhone 17) |
+| IT-105 | 단어 뜻은 사용자 언어로(한국어 기기 "Perjury" → 위증), 기본 도착 언어 = 사용자 언어, 한국어 입력은 그 번역만 영어로 | 단위 `meaningIsInTheUsersLanguageNotTheTranslateTarget`, `inputAlreadyInTheTargetGoesToThePartnerLanguage` | ✅ | ⏳ |
+| IT-106 | 같은 문장을 다시 번역하면 기록이 두 건이 되지 않고 맨 위로 올라온다 | 단위 `sameTextLaterMovesExistingRecordToTop` | ✅ | ⏳ |
+| IT-98 | 입력 칸 글자 선택 시 복사 메뉴, 복사 버튼 | UI `testInputCanBeCopied` | ✅ | ⏳ |
+| IT-99 | 단어장 검색: 입력 중 결과가 자동으로 펼쳐지고, 없으면 "단어장에 없어요" + 사전에서 찾기 | UI `testVocabularySearchSaysWhenNothingIsSaved` | ✅ | ⏳ |

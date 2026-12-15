@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import TipKit
 import FTCore
 
 struct TranslateView: View {
@@ -8,6 +9,9 @@ struct TranslateView: View {
     @Environment(AppEnvironment.self) private var environment
     @FocusState private var inputFocused: Bool
     @State private var picker: LanguagePickerView.Side?
+    /// Frame of the input card, so a tap there never puts the keyboard away.
+    @State private var inputFrame: CGRect = .zero
+    private static let space = "translate.scroll"
     @State private var expandedText: ExpandedText?
     @State private var launchSeconds: Double?
 
@@ -17,7 +21,7 @@ struct TranslateView: View {
             ScrollView {
                 VStack(spacing: Spacing.m) {
                     LanguageBar(model: model, picker: $picker)
-                    InputCard(text: $model.inputText, focused: $inputFocused,
+                    InputCard(text: $model.inputText, focused: $inputFocused, picker: $picker,
                               isListening: environment.dictation.isActive && model.inputText.isEmpty,
                               detected: model.isAutoDetect ? model.detected : nil,
                               language: model.effectiveSource,
@@ -26,7 +30,18 @@ struct TranslateView: View {
                                   inputFocused = false
                                   model.translateNow()
                               })
+                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { inputFrame = $0 }
+                    // Inline, never a popover: a popover over a button swallows the first tap.
+                    if !inputFocused, let tip = HomeTips.group.currentTip as? VoiceTip {
+                        TipView(tip)
+                    }
+                    if inputFocused {
+                        TipView(KeyboardTip())
+                    }
                     ResultSection(expandedText: $expandedText)
+                    if model.phase == .done, let source = model.effectiveSource, !inputFocused {
+                        SourceWordsStrip(text: model.inputText, source: source, target: model.target)
+                    }
                     if model.inputText.isEmpty {
                         RecentTranslations()
                     }
@@ -38,15 +53,23 @@ struct TranslateView: View {
                 .animation(.default, value: model.isComparisonOpen)
             }
             .scrollDismissesKeyboard(.interactively)
+            // Tapping outside the input (empty space, result text) puts the keyboard away.
+            // Simultaneous, so text selection and the Copy menu keep working; taps inside the input are ignored.
+            .simultaneousGesture(SpatialTapGesture(coordinateSpace: .named(Self.space)).onEnded { tap in
+                if !inputFrame.contains(tap.location) { inputFocused = false }
+            })
+            .coordinateSpace(.named(Self.space))
             // Entry buttons stay pinned above the tab bar so long results never push them away.
             // While typing they step aside for the keyboard.
             .safeAreaInset(edge: .bottom) {
                 if !inputFocused {
-                    EntryButtons(picker: $picker)
-                        .padding(.vertical, Spacing.xs)
-                        .frame(maxWidth: .infinity)
-                        .background(.bar)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                    VStack(spacing: Spacing.xs) {
+                        EntryButtons(onTranslate: { inputFocused = true })
+                    }
+                    .padding(.vertical, Spacing.xs)
+                    .frame(maxWidth: .infinity)
+                    .background(.bar)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
             .animation(.snappy, value: inputFocused)
@@ -139,11 +162,15 @@ private struct LanguageBar: View {
 private struct InputCard: View {
     @Binding var text: String
     var focused: FocusState<Bool>.Binding
+    @Binding var picker: LanguagePickerView.Side?
     let isListening: Bool
     let detected: Language?
     let language: Language?
     let onClear: () -> Void
     let onDone: () -> Void
+    @State private var copied = 0
+    /// Paste shows only when there is text to paste. `hasStrings` does not trigger the paste permission prompt.
+    @State private var canPaste = UIPasteboard.general.hasStrings
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
@@ -161,23 +188,13 @@ private struct InputCard: View {
                 .focused(focused)
                 .environment(\.layoutDirection, language?.layoutDirection ?? .leftToRight)
                 .accessibilityIdentifier("input")
-            HStack {
-                if text.isEmpty {
-                    Button {
-                        if let pasted = UIPasteboard.general.string { text = pasted }
-                    } label: {
-                        Label("action.paste", systemImage: "doc.on.clipboard")
-                            .font(.subheadline.weight(.semibold))
-                            .padding(.horizontal, Spacing.s)
-                            .frame(minHeight: 36)
-                            .background(Color(.tertiarySystemFill), in: Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("paste")
-                }
+            HStack(spacing: Spacing.s) {
                 Spacer()
                 if focused.wrappedValue {
-                    Button(action: onDone) {
+                    Button {
+                        KeyboardTip().invalidate(reason: .actionPerformed)
+                        onDone()
+                    } label: {
                         Text("action.done")
                             .font(.subheadline.weight(.semibold))
                             .padding(.horizontal, Spacing.m)
@@ -189,6 +206,20 @@ private struct InputCard: View {
                     .accessibilityIdentifier("keyboard.done")
                 }
                 if !text.isEmpty {
+                    Button {
+                        UIPasteboard.general.string = text
+                        copied += 1
+                    } label: {
+                        Image(systemName: "doc.on.doc")
+                            .font(.title3)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Color.accentColor)
+                    .sensoryFeedback(.success, trigger: copied)
+                    .accessibilityLabel(Text("action.copy"))
+                    .accessibilityIdentifier("input.copy")
                     Button(action: onClear) {
                         Image(systemName: "xmark.circle.fill")
                             .font(.title3)
@@ -200,11 +231,36 @@ private struct InputCard: View {
                     .accessibilityLabel(Text("action.clear"))
                     .accessibilityIdentifier("clear")
                 }
+                // Only for an empty input with text on the clipboard; labeled so it is not mistaken for Copy.
+                if canPaste, text.isEmpty {
+                    Button {
+                        if let pasted = UIPasteboard.general.string { text = pasted }
+                    } label: {
+                        Label("action.paste", systemImage: "doc.on.clipboard")
+                            .font(.subheadline.weight(.semibold))
+                            .padding(.horizontal, Spacing.s)
+                            .frame(height: 44)   // same height as the mic next to it
+                            .background(Color(.tertiarySystemFill), in: Capsule())
+                            .foregroundStyle(Color.accentColor)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("action.paste"))
+                    .accessibilityIdentifier("paste")
+                }
+                MicButton(picker: $picker)
             }
         }
         .card()
+        .onAppear { canPaste = UIPasteboard.general.hasStrings }
+        .onReceive(NotificationCenter.default.publisher(for: UIPasteboard.changedNotification)) { _ in
+            canPaste = UIPasteboard.general.hasStrings
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            canPaste = UIPasteboard.general.hasStrings
+        }
         .contentShape(Rectangle())
-        .onTapGesture { focused.wrappedValue = true }
+        // A plain onTapGesture here swallowed taps on selected text, so the Copy menu never showed.
+        .simultaneousGesture(TapGesture().onEnded { if !focused.wrappedValue { focused.wrappedValue = true } })
     }
 }
 

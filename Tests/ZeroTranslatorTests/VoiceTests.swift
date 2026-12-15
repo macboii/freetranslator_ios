@@ -54,6 +54,50 @@ import FTCore
         #expect(dictation.failure == .noSpeech)
     }
 
+    /// Manual (translate screen, word lookup): long pauses never end it; only Stop does.
+    @Test func manualListeningOutlastsLongPauses() async throws {
+        let recognizer = FakeSpeechRecognizer()
+        recognizer.wordDelay = .milliseconds(5)
+        let dictation = Dictation(recognizer: recognizer, ending: .manual, silenceTimeout: .milliseconds(30),
+                                  startTimeout: .seconds(2), requestPermission: { true })
+        var delivered: String?
+        dictation.start(language: .korean) { delivered = $0 }
+        try await Task.sleep(for: .milliseconds(400))   // far past the silence timeout
+        #expect(dictation.isActive)
+        #expect(dictation.listeningSince != nil)
+        #expect(delivered == nil)
+        dictation.stop()
+        await waitUntilIdle(dictation)
+        #expect(delivered == "역이 어디에 있나요")
+    }
+
+    /// Manual: saying nothing at all still ends after the start window (30 s in the app), with the notice.
+    @Test func manualListeningWithNothingSaidEnds() async {
+        let recognizer = FakeSpeechRecognizer()
+        recognizer.script = ["ko": ""]
+        let dictation = Dictation(recognizer: recognizer, ending: .manual, startTimeout: .milliseconds(100),
+                                  requestPermission: { true })
+        #expect(Dictation(recognizer: recognizer, ending: .manual).startTimeout == .seconds(30))
+        var delivered: String?
+        dictation.start(language: .korean) { delivered = $0 }
+        await waitUntilIdle(dictation)
+        #expect(delivered == nil)
+        #expect(dictation.failure == .noSpeech)
+    }
+
+    /// Manual: a recognizer that ends on its own mid-session is restarted and the words are appended.
+    @Test func manualListeningContinuesAfterTheRecognizerEnds() async throws {
+        let recognizer = EndingRecognizer(parts: ["가까운 역", "어디예요"])
+        let dictation = Dictation(recognizer: recognizer, ending: .manual, startTimeout: .seconds(2),
+                                  requestPermission: { true })
+        var delivered: String?
+        dictation.start(language: .korean) { delivered = $0 }
+        try await Task.sleep(for: .milliseconds(200))
+        dictation.stop()
+        await waitUntilIdle(dictation)
+        #expect(delivered == "가까운 역 어디예요")
+    }
+
     @Test func permissionDeniedReportsFailure() async {
         let (dictation, _) = makeDictation(granted: false)
         var delivered: String?
@@ -150,3 +194,103 @@ import FTCore
         #expect(PartnerPrompt.autonym(Language("es")) == "Español")
     }
 }
+
+@MainActor
+@Suite struct FallbackRecognizerTests {
+    @Test func usesLegacyWhenAnalyzerCannotHandleTheLanguage() async throws {
+        let analyzer = FakeSpeechRecognizer()
+        analyzer.supported = ["en"]
+        analyzer.script = ["en": "analyzer words"]
+        let legacy = FakeSpeechRecognizer()
+        legacy.script = ["ko": "레거시 인식"]
+        legacy.wordDelay = .milliseconds(1)
+        let fallback = FallbackSpeechRecognizer(primary: analyzer, fallback: legacy)
+        #expect(await fallback.availability(for: .korean) == .ready)
+        let stream = try await fallback.start(language: .korean)
+        var last = ""
+        for try await text in stream {
+            last = text
+            if last == "레거시 인식" { fallback.stop() }
+        }
+        #expect(last == "레거시 인식")
+        #expect(fallback.lastUsed?.contains("FakeSpeechRecognizer") == true)
+    }
+
+    /// Device bug 2026-12-15 (iPhone 17): SpeechAnalyzer returned nothing for "안녕". After two silent
+    /// sessions in a language, the on-device SFSpeechRecognizer takes over for it.
+    @Test func silentNewerRecognizerHandsOverToTheOlderOne() async throws {
+        let analyzer = FakeSpeechRecognizer()
+        analyzer.script = ["ko": ""]
+        let legacy = FakeSpeechRecognizer()
+        legacy.script = ["ko": "안녕"]
+        legacy.wordDelay = .milliseconds(1)
+        let fallback = FallbackSpeechRecognizer(primary: analyzer, fallback: legacy)
+        for _ in 0..<2 {
+            let stream = try await fallback.start(language: .korean)
+            fallback.stop()
+            for try await _ in stream {}
+        }
+        let stream = try await fallback.start(language: .korean)
+        var last = ""
+        for try await text in stream {
+            last = text
+            fallback.stop()
+        }
+        #expect(last == "안녕")
+    }
+
+    @Test func unsupportedEverywhereIsUnsupported() async {
+        let analyzer = FakeSpeechRecognizer()
+        analyzer.supported = []
+        let legacy = FakeSpeechRecognizer()
+        legacy.supported = []
+        let fallback = FallbackSpeechRecognizer(primary: analyzer, fallback: legacy)
+        #expect(await fallback.availability(for: .korean) == .unsupported)
+    }
+
+    /// A long recording keeps going when the recognizer drops mid-sentence: the words heard so far
+    /// become a sentence and the next session continues without duplicating them.
+    @Test func continuousListeningSurvivesARecognizerDrop() async throws {
+        let recognizer = FakeSpeechRecognizer()
+        recognizer.wordDelay = .milliseconds(5)
+        recognizer.failAfterWords = 2
+        let dictation = Dictation(recognizer: recognizer, silenceTimeout: .milliseconds(60),
+                                  startTimeout: .milliseconds(500), requestPermission: { true })
+        var sentences: [String] = []
+        var restarts = 0
+        func listen() {
+            dictation.start(language: .korean, onEnd: {
+                restarts += 1
+                if restarts < 2 { listen() }
+            }) { sentences.append($0) }
+        }
+        listen()
+        for _ in 0..<200 where restarts < 2 {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(sentences == ["역이 어디에", "역이 어디에 있나요"])
+    }
+}
+
+/// Each session says one part and ends by itself, like the older recognizer timing out.
+@MainActor
+final class EndingRecognizer: SpeechRecognizing {
+    var parts: [String]
+    init(parts: [String]) { self.parts = parts }
+    func availability(for language: Language) async -> SpeechAvailability { .ready }
+    func prepare(_ language: Language) async throws {}
+    func start(language: Language) async throws -> AsyncThrowingStream<String, Error> {
+        let part = parts.isEmpty ? nil : parts.removeFirst()
+        return AsyncThrowingStream { continuation in
+            if let part { continuation.yield(part) }
+            if part != nil {
+                continuation.finish()
+            } else {
+                // Out of parts: stay open until stopped.
+                Task { try? await Task.sleep(for: .seconds(5)); continuation.finish() }
+            }
+        }
+    }
+    func stop() {}
+}
+

@@ -20,6 +20,11 @@ final class AppEnvironment {
     let recordings: RecordingStore
     private let recognizer: any SpeechRecognizing
 
+    /// What this device can take right now (memory and heat); features scale themselves by it.
+    private(set) var budget: DeviceBudget
+    @ObservationIgnored private var thermalObserver: NSObjectProtocol?
+    @ObservationIgnored private var memoryObserver: NSObjectProtocol?
+
     var appearance: Preferences.Appearance {
         didSet { preferences.appearance = appearance }
     }
@@ -36,6 +41,7 @@ final class AppEnvironment {
         LaunchMetrics.trace("environment.begin")
         defer { LaunchMetrics.trace("environment.end") }
         self.isUITesting = isUITesting
+        self.budget = Self.currentBudget()
 
         let defaults: UserDefaults
         if isUITesting, let suite = UserDefaults(suiteName: "ui-testing") {
@@ -51,6 +57,7 @@ final class AppEnvironment {
         }
         self.preferences = preferences
         self.appearance = preferences.appearance
+
 
         let container: ModelContainer
         do {
@@ -68,8 +75,8 @@ final class AppEnvironment {
             ? FakeTranslationEngine.uiTestingSet()
             : [AppleTranslationEngine(highFidelity: true, bridge: bridge),
                AppleTranslationEngine(highFidelity: false, bridge: bridge),
-               MLKitTranslationEngine(defaults: defaults),
-               FoundationModelsTranslationEngine()]
+               MLKitTranslationEngine(defaults: defaults)]
+        // FoundationModelsTranslationEngine stays in the codebase for the S3 comparison only.
         let registry = EngineRegistry(engines: engines)
         self.registry = registry
         let readiness = LanguageReadiness(registry: registry)
@@ -92,16 +99,22 @@ final class AppEnvironment {
 
         let recognizer: any SpeechRecognizing = isUITesting ? FakeSpeechRecognizer() : SpeechRecognizerFactory.make()
         self.recognizer = recognizer
+        // Translate-screen voice ends only on Stop (user decision 2026-12-15).
         self.dictation = isUITesting
-            ? Dictation(recognizer: recognizer, silenceTimeout: .milliseconds(800), requestPermission: { true })
-            : Dictation(recognizer: recognizer)
+            ? Dictation(recognizer: recognizer, ending: .manual, silenceTimeout: .milliseconds(800), requestPermission: { true })
+            : Dictation(recognizer: recognizer, ending: .manual)
+
+        // Wired after every stored property is set.
+        let initialBudget = budget
+        translate.budget = { [weak self] in self?.budget ?? initialBudget }
+        RefineModel.budgetAllowsAI = initialBudget.allowsOnDeviceAI
     }
 
     /// A listening session for screens other than the translate home (word lookup, recordings).
-    func makeDictation(silenceTimeout: Duration = .milliseconds(1500)) -> Dictation {
+    func makeDictation(ending: Dictation.Ending = .onSilence, silenceTimeout: Duration = .milliseconds(1500)) -> Dictation {
         isUITesting
-            ? Dictation(recognizer: recognizer, silenceTimeout: .milliseconds(800), requestPermission: { true })
-            : Dictation(recognizer: recognizer, silenceTimeout: silenceTimeout)
+            ? Dictation(recognizer: recognizer, ending: ending, silenceTimeout: .milliseconds(800), requestPermission: { true })
+            : Dictation(recognizer: recognizer, ending: ending, silenceTimeout: silenceTimeout)
     }
 
     /// A fresh conversation between the translate screen's two languages.
@@ -119,6 +132,9 @@ final class AppEnvironment {
 
     /// Fills caches the first screens need, after the first frame so launch stays instant.
     func warmUp() async {
+        observeThermalState()
+        observeMemoryWarnings()
+        await recordings.recoverInterrupted()
         await speech.preloadVoices()
         let target = translate.target
         let source = translate.effectiveSource ?? (target == .korean ? .english : .korean)
@@ -133,8 +149,42 @@ final class AppEnvironment {
         speech.preferredVoices = voices
     }
 
+    /// Memory from the device; heat from iOS. UI tests can force heat with `-heat serious`.
+    static func currentBudget() -> DeviceBudget {
+        let arguments = ProcessInfo.processInfo.arguments
+        if let index = arguments.firstIndex(of: "-heat"), index + 1 < arguments.count {
+            let forced: DeviceBudget.Heat = arguments[index + 1] == "critical" ? .critical : .serious
+            return DeviceBudget(memoryBytes: ProcessInfo.processInfo.physicalMemory, heat: forced)
+        }
+        return DeviceBudget(memoryBytes: ProcessInfo.processInfo.physicalMemory,
+                            heat: DeviceBudget.heat(from: ProcessInfo.processInfo.thermalState))
+    }
+
+    /// On a memory warning, drop what can be rebuilt (the loaded ML Kit model) so iOS does not end the app.
+    func observeMemoryWarnings() {
+        guard memoryObserver == nil else { return }
+        memoryObserver = NotificationCenter.default.addObserver(
+            forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.registry.releaseMemory() }
+        }
+    }
+
+    func observeThermalState() {
+        guard thermalObserver == nil else { return }
+        thermalObserver = NotificationCenter.default.addObserver(
+            forName: ProcessInfo.thermalStateDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                let budget = Self.currentBudget()
+                self?.budget = budget
+                RefineModel.budgetAllowsAI = budget.allowsOnDeviceAI
+            }
+        }
+    }
+
     static func live() -> AppEnvironment {
-        AppEnvironment(isUITesting: ProcessInfo.processInfo.arguments.contains("-ui-testing"))
+        let isUITesting = ProcessInfo.processInfo.arguments.contains("-ui-testing")
+        AppTips.configure(isUITesting: isUITesting)
+        return AppEnvironment(isUITesting: isUITesting)
     }
 
     private static func unrecoverableContainer() -> ModelContainer {

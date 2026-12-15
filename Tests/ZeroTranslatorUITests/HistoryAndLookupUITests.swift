@@ -21,7 +21,8 @@ final class HistoryAndLookupUITests: XCTestCase {
         app.buttons["keyboard.done"].tap()
         XCTAssertTrue(app.staticTexts["result.primary"].waitForExistence(timeout: wait))
         app.tabBars.buttons.element(boundBy: 1).tap()
-        let favorites = app.buttons["즐겨찾기"]
+        // The segmented filter, not the star on each row (same label).
+        let favorites = app.segmentedControls["history.filter"].buttons["즐겨찾기"]
         XCTAssertTrue(favorites.waitForExistence(timeout: wait))
         favorites.tap()
         XCTAssertTrue(app.staticTexts["즐겨찾기한 번역이 없어요"].waitForExistence(timeout: wait))
@@ -70,5 +71,45 @@ final class HistoryAndLookupUITests: XCTestCase {
             sleep(1)
             try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "/tmp/ft_tab_\(name).png"))
         }
+    }
+
+    // IT-83: translate → tap a word of the original → dictionary popup → save → it appears under "Looked up".
+    func testTapWordInOriginalShowsMeaningAndIsKept() {
+        let app = launch()
+        let input = app.textViews["input"].exists ? app.textViews["input"] : app.textFields["input"]
+        XCTAssertTrue(input.waitForExistence(timeout: wait))
+        input.tap()
+        input.typeText("가까운 지하철역")
+        app.buttons["keyboard.done"].tap()
+        let word = app.buttons["word.지하철역"]
+        XCTAssertTrue(word.waitForExistence(timeout: wait))
+        if !word.isHittable { app.swipeUp() }
+        word.tap()
+        XCTAssertTrue(app.buttons["lookup.candidate"].firstMatch.waitForExistence(timeout: wait))
+        app.buttons["lookup.save"].tap()
+        XCTAssertTrue(app.buttons["단어장에 저장했어요"].waitForExistence(timeout: wait))
+        app.buttons["닫기"].tap()
+        app.tabBars.buttons.element(boundBy: 2).tap()
+        let lookedUp = app.buttons["찾아본 단어"]
+        XCTAssertTrue(lookedUp.waitForExistence(timeout: wait))
+        lookedUp.tap()
+        XCTAssertTrue(app.staticTexts["지하철역"].waitForExistence(timeout: wait))
+    }
+
+    // IT-99: vocabulary search drops down matches while typing; with nothing saved it says so and offers a lookup.
+    func testVocabularySearchSaysWhenNothingIsSaved() {
+        let app = launch()
+        app.tabBars.buttons.element(boundBy: 2).tap()
+        XCTAssertTrue(app.buttons["vocabulary.folder.new"].waitForExistence(timeout: wait))
+        let search = app.searchFields.firstMatch
+        if !search.exists { app.swipeDown() }
+        XCTAssertTrue(search.waitForExistence(timeout: wait))
+        search.tap()
+        search.typeText("perjury")
+        XCTAssertTrue(app.descendants(matching: .any)["vocabulary.search.none"].waitForExistence(timeout: wait))
+        let lookup = app.buttons["vocabulary.search.lookup"]
+        XCTAssertTrue(lookup.exists)
+        lookup.tap()
+        XCTAssertTrue(app.buttons["lookup.candidate"].firstMatch.waitForExistence(timeout: wait))
     }
 }
