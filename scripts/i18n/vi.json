@@ -331,7 +331,10 @@
   "player.speed": "Tốc độ phát",
   "player.position": "Vị trí phát",
   "player.noAudio": "Bản ghi này không có âm thanh",
-  "action.less": "Thu gọn"
+  "action.less": "Thu gọn",
+  "language.autoTarget %@": "%@ (tự động)",
+  "recording.noTranslation": "Không dịch",
+  "recording.auto %@": "Tự động · %@"
  },
  "infoPlist": {
   "CFBundleDisplayName": "Zero Translator",

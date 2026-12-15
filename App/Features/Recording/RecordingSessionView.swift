@@ -73,6 +73,11 @@ struct RecordingSessionView: View {
         .interactiveDismissDisabled()
     }
 
+    private var languageLine: String {
+        let pair = "\(model.source.displayName) → \(model.target?.displayName ?? String(localized: "recording.noTranslation"))"
+        return model.detectsLanguage ? String(localized: "recording.auto \(pair)") : pair
+    }
+
     private var defaultTitle: String {
         String(localized: "recording.defaultTitle \(Date.now.formatted(date: .abbreviated, time: .shortened))")
     }
@@ -89,9 +94,18 @@ struct RecordingSessionView: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
             Spacer()
-            Text(verbatim: "\(model.source.displayName)\(model.target.map { " → \($0.displayName)" } ?? "")")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
+            // "Auto · English → Korean"; tap to pin the spoken language by hand.
+            Menu {
+                ForEach(model.dictation.autoLanguageCandidates.isEmpty ? [model.source]
+                        : model.dictation.autoLanguageCandidates, id: \.self) { language in
+                    Button(language.displayName) { model.pin(language) }
+                }
+            } label: {
+                Text(verbatim: languageLine)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.primary)
+            }
+            .accessibilityIdentifier("recording.languages")
         }
         .padding(Spacing.m)
         .accessibilityElement(children: .combine)

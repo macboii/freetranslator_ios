@@ -128,7 +128,7 @@ import FTCore
         let stream = try await fallback.start(language: .korean)
         var last = ""
         for try await text in stream {
-            last = text
+            last = text.text
             if last == "기존 인식기" { fallback.stop() }
         }
         #expect(last == "기존 인식기")
@@ -245,7 +245,7 @@ import FTCore
         let stream = try await fallback.start(language: .korean)
         var last = ""
         for try await text in stream {
-            last = text
+            last = text.text
             if last == "레거시 인식" { fallback.stop() }
         }
         #expect(last == "레거시 인식")
@@ -269,7 +269,7 @@ import FTCore
         let stream = try await fallback.start(language: .korean)
         var last = ""
         for try await text in stream {
-            last = text
+            last = text.text
             fallback.stop()
         }
         #expect(last == "안녕")
@@ -315,10 +315,10 @@ final class EndingRecognizer: SpeechRecognizing {
     init(parts: [String]) { self.parts = parts }
     func availability(for language: Language) async -> SpeechAvailability { .ready }
     func prepare(_ language: Language) async throws {}
-    func start(language: Language) async throws -> AsyncThrowingStream<String, Error> {
+    func start(language: Language) async throws -> AsyncThrowingStream<Transcript, Error> {
         let part = parts.isEmpty ? nil : parts.removeFirst()
         return AsyncThrowingStream { continuation in
-            if let part { continuation.yield(part) }
+            if let part { continuation.yield(Transcript(volatile: part)) }
             if part != nil {
                 continuation.finish()
             } else {

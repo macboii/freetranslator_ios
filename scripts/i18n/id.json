@@ -331,7 +331,10 @@
   "player.speed": "Kecepatan putar",
   "player.position": "Posisi putar",
   "player.noAudio": "Rekaman ini tidak punya audio",
-  "action.less": "Lebih sedikit"
+  "action.less": "Lebih sedikit",
+  "language.autoTarget %@": "%@ (otomatis)",
+  "recording.noTranslation": "Tanpa terjemahan",
+  "recording.auto %@": "Otomatis · %@"
  },
  "infoPlist": {
   "CFBundleDisplayName": "Zero Translator",

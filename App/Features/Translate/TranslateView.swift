@@ -140,8 +140,16 @@ private struct LanguageBar: View {
             .accessibilityLabel(Text("action.swap"))
             .accessibilityIdentifier("swap")
             .sensoryFeedback(.selection, trigger: model.target)
-            chip(title: model.target.displayName, id: "chip.target") { picker = .target }
+            chip(title: targetTitle, id: "chip.target") { picker = .target }
         }
+    }
+
+    /// Shows where this translation actually goes: input already in the target language is sent
+    /// to the other language for that translation only ("English (auto)").
+    private var targetTitle: String {
+        let actual = model.resultTarget
+        guard actual != model.target, model.result != nil else { return model.target.displayName }
+        return String(localized: "language.autoTarget \(actual.displayName)")
     }
 
     private var sourceTitle: String {

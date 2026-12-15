@@ -331,7 +331,10 @@
   "player.speed": "Velocidade",
   "player.position": "Posição da reprodução",
   "player.noAudio": "Esta gravação não tem áudio",
-  "action.less": "Menos"
+  "action.less": "Menos",
+  "language.autoTarget %@": "%@ (auto)",
+  "recording.noTranslation": "Sem tradução",
+  "recording.auto %@": "Auto · %@"
  },
  "infoPlist": {
   "CFBundleDisplayName": "Zero Translator",

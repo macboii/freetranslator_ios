@@ -331,7 +331,10 @@
   "player.speed": "播放速度",
   "player.position": "播放位置",
   "player.noAudio": "此录音没有音频",
-  "action.less": "收起"
+  "action.less": "收起",
+  "language.autoTarget %@": "%@（自动）",
+  "recording.noTranslation": "不翻译",
+  "recording.auto %@": "自动・%@"
  },
  "infoPlist": {
   "CFBundleDisplayName": "Zero翻译",

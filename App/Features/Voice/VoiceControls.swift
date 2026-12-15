@@ -122,7 +122,6 @@ struct MicButton: View {
     @Environment(TranslateModel.self) private var model
     @Environment(SpeechSynthesizer.self) private var speech
     @Binding var picker: LanguagePickerView.Side?
-    @State private var waitingForSourceToListen = false
     @State private var voiceSupported = true
 
     private var dictation: Dictation { environment.dictation }
@@ -136,11 +135,6 @@ struct MicButton: View {
         }
         .onChange(of: dictation.text) { _, text in
             if dictation.isActive { model.inputText = text }
-        }
-        .onChange(of: picker) { _, side in
-            guard side == nil, waitingForSourceToListen else { return }
-            waitingForSourceToListen = false
-            if !model.isAutoDetect { startListening() }
         }
         .task(id: model.effectiveSource) {
             guard let source = model.effectiveSource, !model.isAutoDetect else {
@@ -161,17 +155,13 @@ struct MicButton: View {
             dictation.stop()
             return
         }
-        // Speech needs a known language; auto detect asks first, then listens right away.
-        if model.isAutoDetect {
-            waitingForSourceToListen = true
-            picker = .source
-            return
-        }
+        // Auto detect listens at once (device bug 2026-12-15: asking first looked like a dead button):
+        // in the last detected language or the user's own, switching if the speech is another language.
         startListening()
     }
 
     private func startListening() {
-        guard let source = model.effectiveSource else { return }
+        let source = model.effectiveSource ?? Preferences.userLanguage()
         speech.stop()
         model.clear()
         dictation.start(language: source) { text in

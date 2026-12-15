@@ -39,8 +39,17 @@ final class Dictation {
     /// When listening began, for the elapsed time next to the Stop button.
     private(set) var listeningSince: Date?
     private(set) var text = ""
+    /// The settled part of `text` (no later revisions); sentence splitting uses only this.
+    private(set) var finalizedText = ""
     private(set) var failure: Failure?
     private(set) var language: Language?
+    /// Languages the speaker may switch to (device language, recent ones, English). When set and the
+    /// speech is clearly in one of them, listening restarts in that language (`switchedFrom` is set).
+    var autoLanguageCandidates: [Language] = []
+    /// The language listening started in, if it was switched automatically; for "switched · undo".
+    private(set) var switchedFrom: Language?
+    @ObservationIgnored private var requestedLanguage: Language?
+    @ObservationIgnored private var languageChecked = false
     /// True when the last continuous session ended because the recognizer failed.
     private(set) var lastEndedWithError = false
     /// How many times in a row the same failure happened; the alert then leads with "switch method".
@@ -101,7 +110,11 @@ final class Dictation {
         (recognizer as? FallbackSpeechRecognizer)?.countsSilence = onEnd == nil
         lastEndedWithError = false
         stopRequested = false
+        switchedFrom = nil
+        requestedLanguage = nil
+        languageChecked = false
         text = ""
+        finalizedText = ""
         failure = nil
         state = .starting
         listenTask = Task { await run(language) }
@@ -186,8 +199,9 @@ final class Dictation {
         do {
             var committed = ""
             var restarts = 0
+            var current = language
             while true {
-                let stream = try await recognizer.start(language: language)
+                let stream = try await recognizer.start(language: current)
                 guard !Task.isCancelled else { return }
                 if state != .listening {
                     state = .listening
@@ -195,13 +209,26 @@ final class Dictation {
                     // Before the first words only the start window applies.
                     armSilenceTimer(startTimeout)
                 }
+                let sessionStart = committed
                 for try await transcript in stream {
                     guard !Task.isCancelled else { return }
-                    text = Self.join(committed, transcript)
-                    if !transcript.trimmingCharacters(in: .whitespaces).isEmpty {
+                    text = Self.join(committed, transcript.text)
+                    finalizedText = Self.join(committed, transcript.finalized)
+                    if !transcript.text.trimmingCharacters(in: .whitespaces).isEmpty {
                         // On silence: a short pause ends it. Manual: no timer once words arrive.
                         if ending == .onSilence { armSilenceTimer(silenceTimeout) } else { silenceTask?.cancel() }
                     }
+                    checkLanguage(listening: current, transcript: transcript.text)
+                }
+                // Listening in the wrong language: drop what it misheard and continue in the right one.
+                if let next = requestedLanguage, !stopRequested, !Task.isCancelled {
+                    requestedLanguage = nil
+                    switchedFrom = switchedFrom ?? current
+                    current = next
+                    self.language = next
+                    text = sessionStart
+                    finalizedText = sessionStart
+                    continue
                 }
                 // Manual sessions outlast a recognizer that ends by itself: continue, appending.
                 guard ending == .manual, onEnd == nil, !stopRequested, !Task.isCancelled,
@@ -226,6 +253,26 @@ final class Dictation {
                 finish()
             }
         }
+    }
+
+    /// Once a few words are in, checks once whether the speech is in another candidate language.
+    private func checkLanguage(listening: Language, transcript: String) {
+        guard !languageChecked, !autoLanguageCandidates.isEmpty, requestedLanguage == nil,
+              transcript.count >= 12 else { return }
+        languageChecked = true
+        guard let better = SpeechLanguageGuess.better(than: listening, transcript: transcript,
+                                                      candidates: autoLanguageCandidates) else { return }
+        requestedLanguage = better
+        recognizer.stop()   // ends this stream; the loop restarts in `better`
+    }
+
+    /// "Undo" for an automatic switch, or picking a language by hand: listen in `language` from now on.
+    func pin(_ language: Language) {
+        guard isActive, language != self.language else { return }
+        autoLanguageCandidates = []
+        switchedFrom = nil
+        requestedLanguage = language
+        recognizer.stop()
     }
 
     static func join(_ committed: String, _ next: String) -> String {

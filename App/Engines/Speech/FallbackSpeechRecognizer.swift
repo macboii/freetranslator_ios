@@ -42,7 +42,7 @@ final class FallbackSpeechRecognizer: SpeechRecognizing {
         try await choose(for: language).prepare(language)
     }
 
-    func start(language: Language) async throws -> AsyncThrowingStream<String, Error> {
+    func start(language: Language) async throws -> AsyncThrowingStream<Transcript, Error> {
         let recognizer = await choose(for: language)
         active = recognizer
         lastUsed = String(describing: type(of: recognizer))
@@ -53,9 +53,9 @@ final class FallbackSpeechRecognizer: SpeechRecognizing {
             let task = Task { @MainActor in
                 var heard = false
                 do {
-                    for try await text in stream {
-                        if !text.trimmingCharacters(in: .whitespaces).isEmpty { heard = true }
-                        continuation.yield(text)
+                    for try await transcript in stream {
+                        if !transcript.text.trimmingCharacters(in: .whitespaces).isEmpty { heard = true }
+                        continuation.yield(transcript)
                     }
                     self.record(heard: heard, language: language)
                     continuation.finish()

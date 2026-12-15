@@ -15,13 +15,31 @@ enum SpeechRecognitionError: Error, Equatable {
     case audioUnavailable
 }
 
+/// A live transcript: words the recognizer has settled (`finalized`, only ever grows within a
+/// session) and words it may still revise (`volatile`).
+struct Transcript: Sendable, Equatable {
+    var finalized: String = ""
+    var volatile: String = ""
+
+    var text: String {
+        [finalized, volatile].filter { !$0.isEmpty }.joined(separator: " ")
+    }
+
+    /// Everything still open to revision (recognizers without mid-session finalization).
+    init(volatile: String) { self.volatile = volatile }
+    init(finalized: String, volatile: String) {
+        self.finalized = finalized
+        self.volatile = volatile
+    }
+}
+
 /// On-device speech-to-text. Implementations must never fall back to server recognition.
 @MainActor
 protocol SpeechRecognizing: AnyObject {
     func availability(for language: Language) async -> SpeechAvailability
     func prepare(_ language: Language) async throws
     /// Streams the cumulative transcript (finalized + in-progress text) until `stop()` or an error.
-    func start(language: Language) async throws -> AsyncThrowingStream<String, Error>
+    func start(language: Language) async throws -> AsyncThrowingStream<Transcript, Error>
     func stop()
 }
 
@@ -131,7 +149,7 @@ final class FakeSpeechRecognizer: SpeechRecognizing {
     var wordDelay: Duration = .milliseconds(120)
     /// Silence before the first word, to simulate someone who takes a moment to start talking.
     var initialDelay: Duration = .zero
-    private var continuation: AsyncThrowingStream<String, Error>.Continuation?
+    private var continuation: AsyncThrowingStream<Transcript, Error>.Continuation?
     private var feeder: Task<Void, Never>?
 
     func availability(for language: Language) async -> SpeechAvailability {
@@ -140,10 +158,10 @@ final class FakeSpeechRecognizer: SpeechRecognizing {
 
     func prepare(_ language: Language) async throws {}
 
-    func start(language: Language) async throws -> AsyncThrowingStream<String, Error> {
+    func start(language: Language) async throws -> AsyncThrowingStream<Transcript, Error> {
         guard supported.contains(language.code) else { throw SpeechRecognitionError.unsupported }
         let words = (script[language.code] ?? "").split(separator: " ").map(String.init)
-        let (stream, continuation) = AsyncThrowingStream.makeStream(of: String.self, throwing: Error.self)
+        let (stream, continuation) = AsyncThrowingStream.makeStream(of: Transcript.self, throwing: Error.self)
         self.continuation = continuation
         let delay = wordDelay
         let initial = initialDelay
@@ -160,7 +178,7 @@ final class FakeSpeechRecognizer: SpeechRecognizing {
                 try? await Task.sleep(for: delay)
                 guard !Task.isCancelled else { return }
                 text += text.isEmpty ? word : " " + word
-                continuation.yield(text)
+                continuation.yield(Transcript(volatile: text))
             }
         }
         return stream

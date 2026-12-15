@@ -167,8 +167,7 @@ final class TranslateModel {
         source = newSource
         target = newTarget
         detected = nil
-        preferences.source = newSource
-        preferences.target = newTarget
+        // Not remembered: next launch starts again on auto detect → the user's own language.
         history?.breakMerge()
         if let carried, !carried.isEmpty {
             inputText = carried
@@ -193,8 +192,7 @@ final class TranslateModel {
         history?.breakMerge()
         self.source = source
         self.target = target
-        preferences.source = source
-        preferences.target = target
+        // Opening a history item shows its pair for now but does not replace the remembered defaults.
         let unchanged = inputText == sourceText
         inputText = sourceText
         if unchanged { translateNow() }

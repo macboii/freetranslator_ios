@@ -107,13 +107,32 @@ struct RecordingsView: View {
 
     private func begin() {
         let source = sourceLanguage
-        let target: Language? = translateWhileRecording && translate.target != source ? translate.target : nil
-        let model = RecordingSessionModel(source: source, target: target,
-                                          dictation: environment.makeDictation(ending: .manual),
-                                          registry: environment.registry, store: environment.recordings)
+        let detects = translate.isAutoDetect
+        // Auto detect: translate into the user's language (or its partner when that is spoken);
+        // never "Korean → Korean".
+        let target: Language? = !translateWhileRecording ? nil
+            : detects ? RecordingSessionModel.translationTarget(for: source, user: Preferences.userLanguage())
+            : (translate.target != source ? translate.target : nil)
+        let dictation = environment.makeDictation(ending: .manual)
+        if detects { dictation.autoLanguageCandidates = Self.candidates(source: source, translate: translate) }
+        let model = RecordingSessionModel(source: source, target: target, dictation: dictation,
+                                          registry: environment.registry, store: environment.recordings,
+                                          detectsLanguage: detects)
         let environment = environment
         model.budget = { environment.budget }
         session = model
+    }
+}
+
+extension RecordingsView {
+    /// Languages a speaker is likely to use: what we start with, the user's own, recent ones, English.
+    static func candidates(source: Language, translate: TranslateModel) -> [Language] {
+        var result: [Language] = []
+        for language in [source, Preferences.userLanguage(), translate.detected, translate.target, .english, .korean]
+            .compactMap({ $0 }) where !result.contains(language) {
+            result.append(language)
+        }
+        return Array(result.prefix(4))
     }
 }
 

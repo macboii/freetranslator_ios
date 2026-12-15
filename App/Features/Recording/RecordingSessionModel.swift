@@ -13,8 +13,13 @@ final class RecordingSessionModel {
     enum State: Equatable { case ready, recording, paused, saving, failed(String) }
 
     let id = UUID()
-    let source: Language
-    let target: Language?
+    /// The spoken language; follows the recognizer when it switches automatically.
+    private(set) var source: Language
+    private(set) var target: Language?
+    /// True when the spoken language is detected rather than chosen.
+    let detectsLanguage: Bool
+    /// Translate into this when translating is on (the user's language, or its partner).
+    @ObservationIgnored private let wantsTranslation: Bool
     private(set) var state: State = .ready
     private(set) var segments: [RecordingSegment] = []
     private(set) var elapsed: TimeInterval = 0
@@ -26,7 +31,7 @@ final class RecordingSessionModel {
     var pastGuaranteedLength: Bool { elapsed > 60 * 60 }
 
     /// What is being said now: the transcript after the last sentence already split off.
-    var liveText: String { dictation.isActive ? Self.remainder(of: dictation.text, after: committed) : "" }
+    var liveText: String { dictation.isActive ? Self.words(dictation.text, after: usedWords) : "" }
     var isTranslating: Bool { target != nil }
 
     let dictation: Dictation
@@ -45,20 +50,25 @@ final class RecordingSessionModel {
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
     @ObservationIgnored private var pausedByInterruption = false
     @ObservationIgnored private var lastSave = Date.distantPast
-    /// Transcript of the current listening session already turned into sentences.
-    private var committed = ""
+    /// Words of the current listening session already turned into sentences.
+    private var usedWords = 0
     @ObservationIgnored private var lastHeard = ""
     @ObservationIgnored private var lastChange = Date()
     /// A pause this long ends a sentence. The recognizer keeps running, so no words are lost
     /// between sentences (restarting it per sentence dropped words at the boundaries).
     static let sentencePause: TimeInterval = 1.2
+    /// Recognizers that never settle words mid-session (the older one) split on a longer pause.
+    static let unsettledPause: TimeInterval = 2.4
     static let maxConsecutiveErrors = 5
     static let saveInterval: TimeInterval = 5
 
     /// `target == nil` records a same-language transcript without translation.
-    init(source: Language, target: Language?, dictation: Dictation, registry: EngineRegistry, store: RecordingStore) {
+    init(source: Language, target: Language?, dictation: Dictation, registry: EngineRegistry, store: RecordingStore,
+         detectsLanguage: Bool = false) {
         self.source = source
         self.target = target
+        self.detectsLanguage = detectsLanguage
+        self.wantsTranslation = target != nil
         self.dictation = dictation
         self.registry = registry
         self.store = store
@@ -125,7 +135,7 @@ final class RecordingSessionModel {
         recorder?.stop()
         recorder = nil
         // Keep a sentence still being spoken.
-        let pending = Self.remainder(of: dictation.text, after: committed)
+        let pending = Self.words(dictation.text, after: usedWords)
         if !pending.isEmpty {
             segments.append(RecordingSegment(start: segmentStart, original: pending))
         }
@@ -180,6 +190,7 @@ final class RecordingSessionModel {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .milliseconds(250))
                 if let recorder { elapsed = recorder.currentTime }
+                followLanguageSwitch()
                 splitOnPause()
                 persist(force: false)
             }
@@ -200,7 +211,7 @@ final class RecordingSessionModel {
     private func listen() {
         guard state == .recording, !transcriptionStopped else { return }
         segmentStart = recorder?.currentTime ?? elapsed
-        committed = ""
+        usedWords = 0
         lastHeard = ""
         dictation.start(language: source, onEnd: { [weak self] in
             guard let self, self.state == .recording else { return }
@@ -221,52 +232,66 @@ final class RecordingSessionModel {
             }
         }) { [weak self] text in
             guard let self else { return }
-            let rest = Self.remainder(of: text, after: self.committed)
-            self.committed = ""
+            let rest = Self.words(text, after: self.usedWords)
+            self.usedWords = 0
             if !rest.isEmpty { self.append(rest) }
         }
     }
 
     /// Turns the words heard since the last sentence into a sentence once the speaker pauses.
+    /// Only settled (finalized) words are split off, so a later revision ("Hows" → "How's") never
+    /// cuts a word or repeats one. Recognizers that settle nothing until the end use a longer pause.
     private func splitOnPause(now: Date = .now) {
         guard dictation.isActive else { return }
         let heard = dictation.text
         if heard != lastHeard {
             lastHeard = heard
             lastChange = now
-            return
         }
-        guard now.timeIntervalSince(lastChange) >= Self.sentencePause else { return }
-        let sentence = Self.remainder(of: heard, after: committed)
-        guard !sentence.isEmpty else { return }
-        committed = heard
+        let paused = now.timeIntervalSince(lastChange)
+        guard let source = Self.sentenceSource(finalized: dictation.finalizedText, whole: heard,
+                                               usedWords: usedWords, paused: paused) else { return }
+        let sentence = Self.words(source, after: usedWords)
+        usedWords = Self.wordCount(source)
         append(sentence)
         segmentStart = recorder?.currentTime ?? elapsed
     }
 
-    /// The part of a cumulative transcript after what was already used.
-    static func remainder(of text: String, after used: String) -> String {
-        let rest = text.hasPrefix(used) ? String(text.dropFirst(used.count)) : String(text.dropFirst(min(used.count, text.count)))
-        return rest.trimmingCharacters(in: .whitespacesAndNewlines)
+    /// The recognizer switched to the language actually spoken: new sentences use it, and the
+    /// translation goes to the user's language (or its partner when that is what is spoken).
+    private func followLanguageSwitch() {
+        guard let heard = dictation.language, heard != source else { return }
+        source = heard
+        usedWords = 0
+        lastHeard = ""
+        guard wantsTranslation else { return }
+        target = Self.translationTarget(for: heard, user: Preferences.userLanguage())
     }
 
-    private func append(_ text: String) {
-        let segment = RecordingSegment(start: segmentStart, original: text)
-        segments.append(segment)
-        persist(force: true)
-        guard let target, budget().translateRecordingLive else { return }
-        Task { await translate(segment.id, text: text, target: target) }
+    /// Spoken language → translation language: the user's own, or its partner if that is what is spoken.
+    static func translationTarget(for spoken: Language, user: Language) -> Language {
+        spoken == user ? Preferences.partner(of: user) : user
     }
 
-    private func translate(_ id: UUID, text: String, target: Language) async {
-        let pair = LanguagePair(source: source, target: target)
-        let plan = router.route(pair, statuses: await registry.statuses(for: pair), context: .conversation)
-        guard let engine = plan.primary,
-              let output = try? await registry.translate(text, pair: pair, with: engine),
-              let index = segments.firstIndex(where: { $0.id == id }) else { return }
-        segments[index].translation = output
-        segments[index].engine = engine.description
-        persist(force: false)
+    /// Picks the spoken language by hand ("undo" for an automatic switch).
+    func pin(_ language: Language) {
+        dictation.pin(language)
+    }
+
+    /// Which transcript a sentence may be cut from right now, or nil to keep waiting.
+    static func sentenceSource(finalized: String, whole: String, usedWords: Int, paused: TimeInterval) -> String? {
+        if paused >= sentencePause, wordCount(finalized) > usedWords { return finalized }
+        if paused >= unsettledPause, finalized.isEmpty, wordCount(whole) > usedWords { return whole }
+        return nil
+    }
+
+    static func wordCount(_ text: String) -> Int {
+        text.split(whereSeparator: \.isWhitespace).count
+    }
+
+    /// The words of `text` after the first `count`, joined by spaces.
+    static func words(_ text: String, after count: Int) -> String {
+        text.split(whereSeparator: \.isWhitespace).dropFirst(count).joined(separator: " ")
     }
 
     // MARK: Interruptions

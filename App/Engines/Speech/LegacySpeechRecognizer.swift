@@ -17,7 +17,7 @@ final class LegacySpeechRecognizer: SpeechRecognizing {
 
     func prepare(_ language: Language) async throws {}
 
-    func start(language: Language) async throws -> AsyncThrowingStream<String, Error> {
+    func start(language: Language) async throws -> AsyncThrowingStream<Transcript, Error> {
         stop()
         guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: SpeechLocale.identifier(for: language))),
               recognizer.supportsOnDeviceRecognition, recognizer.isAvailable else {
@@ -43,7 +43,7 @@ final class LegacySpeechRecognizer: SpeechRecognizing {
             throw SpeechRecognitionError.audioUnavailable
         }
 
-        let (stream, continuation) = AsyncThrowingStream.makeStream(of: String.self, throwing: Error.self)
+        let (stream, continuation) = AsyncThrowingStream.makeStream(of: Transcript.self, throwing: Error.self)
         task = recognizer.recognitionTask(with: request, resultHandler: Self.handler(continuation))
         return stream
     }
@@ -68,11 +68,13 @@ final class LegacySpeechRecognizer: SpeechRecognizing {
     }
 
     private nonisolated static func handler(
-        _ continuation: AsyncThrowingStream<String, Error>.Continuation
+        _ continuation: AsyncThrowingStream<Transcript, Error>.Continuation
     ) -> @Sendable (SFSpeechRecognitionResult?, Error?) -> Void {
         { result, error in
             if let result {
-                continuation.yield(result.bestTranscription.formattedString)
+                // The older recognizer may revise any word until the very end.
+                let text = result.bestTranscription.formattedString
+                continuation.yield(result.isFinal ? Transcript(finalized: text, volatile: "") : Transcript(volatile: text))
                 if result.isFinal { continuation.finish() }
             } else if error != nil {
                 // Cancellation after stop() also lands here; the consumer keeps the text it has.

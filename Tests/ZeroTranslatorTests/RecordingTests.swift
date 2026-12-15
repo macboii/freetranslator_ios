@@ -65,12 +65,20 @@ import FTCore
         #expect(RecordingStore.hasRoomForLongRecording)
     }
 
-    /// Sentences are cut from one running transcript, so nothing is lost or repeated at the joins.
-    @Test func sentencesAreTheNewWordsAfterThePreviousOnes() {
-        #expect(RecordingSessionModel.remainder(of: "오늘 회의 시작합니다 첫 번째 안건은", after: "오늘 회의 시작합니다") == "첫 번째 안건은")
-        #expect(RecordingSessionModel.remainder(of: "안녕하세요", after: "") == "안녕하세요")
-        // The recognizer revised an earlier word: fall back to position, never repeat the old sentence.
-        #expect(RecordingSessionModel.remainder(of: "오늘 회의를 시작합니다 다음", after: "오늘 회의 시작합니다") == "다음")
+    /// Sentences are cut from settled words only, by word, so a recognizer revising earlier words
+    /// ("Hows the wither" → "How's the weather") never cuts a word or repeats one.
+    @Test func sentencesComeFromSettledWords() {
+        // Settled words grew after a pause: they become the sentence.
+        #expect(RecordingSessionModel.sentenceSource(finalized: "How's the weather", whole: "How's the weather is it",
+                                                     usedWords: 0, paused: 1.5) == "How's the weather")
+        // Only volatile words so far, newer recognizer: wait instead of cutting.
+        #expect(RecordingSessionModel.sentenceSource(finalized: "How's the weather", whole: "How's the weather is it sunny",
+                                                     usedWords: 3, paused: 1.5) == nil)
+        // Older recognizer (nothing settles until the end): a longer pause cuts the whole text.
+        #expect(RecordingSessionModel.sentenceSource(finalized: "", whole: "Hows the wither",
+                                                     usedWords: 0, paused: 2.5) == "Hows the wither")
+        // A revision of already-used words keeps the word count, so the next sentence starts cleanly.
+        #expect(RecordingSessionModel.words("How's the weather is it sunny", after: 3) == "is it sunny")
     }
 
     /// Pauses in a recording do not make the app give up on the newer recognizer.
@@ -92,7 +100,7 @@ import FTCore
         let stream = try await fallback.start(language: .korean)
         var last = ""
         for try await text in stream {
-            last = text
+            last = text.text
             fallback.stop()
         }
         #expect(last == "새")

@@ -331,7 +331,10 @@
   "player.speed": "ความเร็วการเล่น",
   "player.position": "ตำแหน่งการเล่น",
   "player.noAudio": "การบันทึกนี้ไม่มีเสียง",
-  "action.less": "ย่อ"
+  "action.less": "ย่อ",
+  "language.autoTarget %@": "%@ (อัตโนมัติ)",
+  "recording.noTranslation": "ไม่แปล",
+  "recording.auto %@": "อัตโนมัติ · %@"
  },
  "infoPlist": {
   "CFBundleDisplayName": "Zero Translator",

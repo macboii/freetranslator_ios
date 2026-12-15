@@ -171,9 +171,9 @@ struct OnboardingView: View {
     }
 
     private func finish() {
-        // Speak or type the first language; results come out in the second. Source stays on auto detect.
+        // The chosen languages are only downloaded here. Source stays on auto detect and the target stays
+        // the user's own language (docs/01 §1); picking a target on the home screen is what changes it.
         model.setSource(nil)
-        model.setTarget(second)
         environment.preferences.onboardingDone = true
         onFinish()
     }

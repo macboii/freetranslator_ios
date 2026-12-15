@@ -331,7 +331,10 @@
   "player.speed": "再生速度",
   "player.position": "再生位置",
   "player.noAudio": "この録音には音声がありません",
-  "action.less": "閉じる"
+  "action.less": "閉じる",
+  "language.autoTarget %@": "%@（自動）",
+  "recording.noTranslation": "翻訳なし",
+  "recording.auto %@": "自動・%@"
  },
  "infoPlist": {
   "CFBundleDisplayName": "Zero翻訳",

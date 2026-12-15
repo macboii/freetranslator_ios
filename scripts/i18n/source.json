@@ -36,6 +36,10 @@
    "ko": "즐겨찾기",
    "en": "Favorite"
   },
+  "action.less": {
+   "ko": "접기",
+   "en": "Less"
+  },
   "action.more": {
    "ko": "더 보기",
    "en": "More"
@@ -351,6 +355,10 @@
   "language.auto": {
    "ko": "자동 감지",
    "en": "Detect language"
+  },
+  "language.autoTarget %@": {
+   "ko": "%@ (자동)",
+   "en": "%@ (auto)"
   },
   "language.detected %@": {
    "ko": "%@ (감지됨)",
@@ -680,6 +688,10 @@
    "ko": "녹음 파일 크기",
    "en": "Audio size"
   },
+  "recording.auto %@": {
+   "ko": "자동 · %@",
+   "en": "Auto · %@"
+  },
   "recording.bookmark": {
    "ko": "중요 표시",
    "en": "Mark as important"
@@ -739,6 +751,10 @@
   "recording.name": {
    "ko": "제목",
    "en": "Title"
+  },
+  "recording.noTranslation": {
+   "ko": "번역 없음",
+   "en": "No translation"
   },
   "recording.notice.detail": {
    "ko": "주변 사람에게 녹음한다는 사실을 알려 주세요.",

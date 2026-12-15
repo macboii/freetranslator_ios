@@ -34,7 +34,7 @@ final class AnalyzerSpeechRecognizer: SpeechRecognizing, DiagnosticReporting {
         try await Self.install(identifier: SpeechLocale.identifier(for: language))
     }
 
-    func start(language: Language) async throws -> AsyncThrowingStream<String, Error> {
+    func start(language: Language) async throws -> AsyncThrowingStream<Transcript, Error> {
         stop()
         let identifier = SpeechLocale.identifier(for: language)
         guard let format = await Self.audioFormat(identifier: identifier) else {
@@ -60,7 +60,7 @@ final class AnalyzerSpeechRecognizer: SpeechRecognizing, DiagnosticReporting {
             throw SpeechRecognitionError.audioUnavailable
         }
 
-        let (output, outputContinuation) = AsyncThrowingStream.makeStream(of: String.self, throwing: Error.self)
+        let (output, outputContinuation) = AsyncThrowingStream.makeStream(of: Transcript.self, throwing: Error.self)
         let diagnostics = diagnostics
         session = Task {
             await Self.transcribe(identifier: identifier, inputs: inputs, output: outputContinuation,
@@ -113,7 +113,7 @@ final class AnalyzerSpeechRecognizer: SpeechRecognizing, DiagnosticReporting {
     @concurrent
     private nonisolated static func transcribe(identifier: String,
                                                inputs: AsyncStream<AnalyzerInput>,
-                                               output: AsyncThrowingStream<String, Error>.Continuation,
+                                               output: AsyncThrowingStream<Transcript, Error>.Continuation,
                                                diagnostics: SpeechDiagnostics) async {
         guard let locale = await SpeechTranscriber.supportedLocale(equivalentTo: Locale(identifier: identifier)) else {
             output.finish(throwing: SpeechRecognitionError.unsupported)
@@ -129,9 +129,9 @@ final class AnalyzerSpeechRecognizer: SpeechRecognizing, DiagnosticReporting {
                 let text = String(result.text.characters)
                 if result.isFinal {
                     finalized += finalized.isEmpty ? text : " " + text
-                    output.yield(finalized)
+                    output.yield(Transcript(finalized: finalized, volatile: ""))
                 } else {
-                    output.yield(finalized.isEmpty ? text : finalized + " " + text)
+                    output.yield(Transcript(finalized: finalized, volatile: text))
                 }
             }
         }
