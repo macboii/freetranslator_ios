@@ -17,6 +17,9 @@ struct TranslateView: View {
     /// The entry bar slides away while scrolling down so it never covers the word chips at the
     /// bottom, and comes back on any scroll up (the safe-area space stays, so nothing jumps).
     @State private var barTucked = false
+    /// The weekly app recommendation, while it is on screen (`HomePromo`).
+    @State private var promo: HouseAd?
+    @State private var online = OnlineStatus()
 
     var body: some View {
         @Bindable var model = model
@@ -76,6 +79,14 @@ struct TranslateView: View {
             .safeAreaInset(edge: .bottom) {
                 if !inputFocused {
                     VStack(spacing: Spacing.xs) {
+                        if let promo, promoAllowed {
+                            HomePromoBanner(ad: promo) {
+                                HomePromo.close()
+                                withAnimation(.snappy) { self.promo = nil }
+                            }
+                            .padding(.horizontal, Spacing.m)
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                        }
                         EntryButtons(onTranslate: { inputFocused = true })
                     }
                     .padding(.vertical, Spacing.xs)
@@ -88,6 +99,27 @@ struct TranslateView: View {
                 }
             }
             .animation(.snappy, value: inputFocused)
+            .animation(.snappy, value: promo)
+            .onChange(of: model.phase) { _, phase in
+                if phase == .done { HomePromo.recordTranslation() }
+            }
+            // On the idle home screen only, once it has settled: never over typing, listening or a result.
+            .task(id: promoAllowed) {
+                // `-show-promo` (debug builds) shows it at once to check the layout.
+                #if DEBUG
+                let forced = ProcessInfo.processInfo.arguments.contains("-show-promo")
+                #else
+                let forced = false
+                #endif
+                guard promoAllowed, promo == nil, HomePromo.isDue() || forced, let ad = HouseAds.all.first else { return }
+                try? await Task.sleep(for: .seconds(2))
+                guard !Task.isCancelled, promoAllowed else { return }
+                HomePromo.markShown()
+                promo = ad
+                try? await Task.sleep(for: .seconds(HomePromo.visibleSeconds))
+                promo = nil
+            }
+            .onChange(of: promoAllowed) { _, allowed in if !allowed { promo = nil } }
             .onAppear {
                 LaunchMetrics.markFirstScreen()
                 LaunchMetrics.trace("firstScreen")
@@ -112,6 +144,14 @@ struct TranslateView: View {
                 ExpandedTextView(item: item)
             }
         }
+    }
+}
+
+extension TranslateView {
+    /// The recommendation appears only on the idle, online home screen, outside tests and screenshots.
+    private var promoAllowed: Bool {
+        environment.preferences.onboardingDone && online.isOnline && model.inputText.isEmpty && !inputFocused && !environment.dictation.isActive
+            && !barTucked && !environment.isUITesting && !environment.isDemo
     }
 }
 

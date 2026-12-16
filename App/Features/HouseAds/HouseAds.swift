@@ -1,3 +1,4 @@
+import Network
 import SwiftUI
 import StoreKit
 import FTCore
@@ -110,6 +111,117 @@ struct HouseAdCard: View {
             }
         }
         .onAppear { ad = HouseAds.ad(for: placement) }
+    }
+}
+
+/// When the translate screen may recommend one of the developer's apps (user decision 2026-12-16):
+/// not before 5 finished translations, at most once a week, never for 30 days after the user closes it.
+/// Counted on the device only (UserDefaults); nothing is sent anywhere.
+enum HomePromo {
+    static let minimumTranslations = 5
+    static let interval: TimeInterval = 7 * 24 * 3600
+    static let hiddenAfterClose: TimeInterval = 30 * 24 * 3600
+    /// Shown this long, then it slides away by itself.
+    static let visibleSeconds = 8
+
+    private static let countKey = "homePromo.translations"
+    private static let shownKey = "homePromo.lastShown"
+    private static let hiddenKey = "homePromo.hiddenUntil"
+
+    static func recordTranslation(_ defaults: UserDefaults = .standard) {
+        defaults.set(defaults.integer(forKey: countKey) + 1, forKey: countKey)
+    }
+
+    static func isDue(_ defaults: UserDefaults = .standard, now: Date = .now) -> Bool {
+        guard defaults.integer(forKey: countKey) >= minimumTranslations else { return false }
+        let lastShown = defaults.object(forKey: shownKey) as? Date ?? .distantPast
+        let hiddenUntil = defaults.object(forKey: hiddenKey) as? Date ?? .distantPast
+        return now.timeIntervalSince(lastShown) >= interval && now >= hiddenUntil
+    }
+
+    static func markShown(_ defaults: UserDefaults = .standard, now: Date = .now) {
+        defaults.set(now, forKey: shownKey)
+    }
+
+    static func close(_ defaults: UserDefaults = .standard, now: Date = .now) {
+        defaults.set(now.addingTimeInterval(hiddenAfterClose), forKey: hiddenKey)
+    }
+}
+
+/// Whether the device is online, so the banner never offers an App Store page that cannot open.
+/// Reads the local network state only; makes no request.
+@MainActor
+@Observable
+final class OnlineStatus {
+    private(set) var isOnline = false
+    @ObservationIgnored private let monitor = NWPathMonitor()
+
+    init() {
+        monitor.pathUpdateHandler = { [weak self] path in
+            let online = path.status == .satisfied
+            Task { @MainActor in self?.isOnline = online }
+        }
+        monitor.start(queue: DispatchQueue(label: "online-status"))
+    }
+
+    deinit { monitor.cancel() }
+}
+
+/// A small card that slides up above the translate screen's buttons: marked "Ad", closable, and "Get"
+/// opens the App Store sheet over the app (StoreKit overlay, no SDK, nothing tracked).
+struct HomePromoBanner: View {
+    let ad: HouseAd
+    let onClose: () -> Void
+    @State private var showStore = false
+
+    var body: some View {
+        HStack(spacing: Spacing.s) {
+            if let icon = ad.icon {
+                Image(icon)
+                    .resizable()
+                    .frame(width: 44, height: 44)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: Spacing.xxs) {
+                    Text(ad.localized(ad.name)).font(.subheadline.weight(.semibold)).lineLimit(1)
+                    Text("houseAd.label")
+                        .font(.caption2.weight(.semibold))
+                        .padding(.horizontal, 4)
+                        .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 4))
+                        .foregroundStyle(.secondary)
+                }
+                Text(ad.localized(ad.tagline)).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+            }
+            Spacer(minLength: 0)
+            Button("houseAd.get") { showStore = true }
+                .font(.subheadline.weight(.bold))
+                .buttonStyle(.bordered)
+                .buttonBorderShape(.capsule)
+                .accessibilityIdentifier("homePromo.get")
+            Button(action: onClose) {
+                Image(systemName: "xmark")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 32, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("action.close"))
+            .accessibilityIdentifier("homePromo.close")
+        }
+        .padding(.horizontal, Spacing.s)
+        .padding(.vertical, Spacing.xs)
+        .background(Color(.secondarySystemGroupedBackground),
+                    in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+        .shadow(color: .black.opacity(0.08), radius: 8, y: 2)
+        // Anywhere on the card opens the App Store page, not only "Get".
+        .contentShape(Rectangle())
+        .onTapGesture { showStore = true }
+        .appStoreOverlay(isPresented: $showStore) {
+            SKOverlay.AppConfiguration(appIdentifier: ad.appStoreID, position: .bottom)
+        }
     }
 }
 
