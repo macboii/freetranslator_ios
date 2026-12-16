@@ -100,9 +100,6 @@ struct TranslateView: View {
             }
             .animation(.snappy, value: inputFocused)
             .animation(.snappy, value: promo)
-            .onChange(of: model.phase) { _, phase in
-                if phase == .done { HomePromo.recordTranslation() }
-            }
             // On the idle home screen only, once it has settled: never over typing, listening or a result.
             .task(id: promoAllowed) {
                 // `-show-promo` (debug builds) shows it at once to check the layout.

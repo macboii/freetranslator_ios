@@ -381,10 +381,24 @@ final class TranslateModel {
                 closeComparison()
             }
             saveToHistory(source: text, translation: output, pair: pair, engine: primary)
+            countForPromo(text)
         } catch {
             guard current == generation, !Task.isCancelled else { return }
             phase = .failed
         }
+    }
+
+    /// The text last counted toward the weekly app recommendation (`HomePromo`).
+    private var promoCountedText = ""
+
+    /// Counts a new sentence once: translations while it is still being typed ("hel" → "hello") or
+    /// heard by voice are the same sentence.
+    private func countForPromo(_ text: String) {
+        guard !isLive else { return }
+        let sameSentence = !promoCountedText.isEmpty
+            && (text.hasPrefix(promoCountedText) || promoCountedText.hasPrefix(text))
+        promoCountedText = text
+        if !sameSentence { HomePromo.recordTranslation() }
     }
 
     /// True while voice input is filling the input: translations update live but are not saved
