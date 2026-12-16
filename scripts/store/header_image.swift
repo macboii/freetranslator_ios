@@ -1,6 +1,7 @@
 // App Store product page header ("헤더 및 검색 결과"): icon, name and the first caption on the left,
 // three app screens on the right. Sizes 5244×2950 and 3840×1646.
 // Run: swift scripts/store/header_image.swift <raw dir> <captions.json> <listing.json> <icon.png> <out dir> [locale,locale]
+// SEARCH=1 makes the search result asset instead (5244×2950, 3840×2560, 1920×1280; bigger text, seen small).
 import AppKit
 
 let args = CommandLine.arguments
@@ -12,6 +13,9 @@ let names = (listing["locales"] as! [String: [String: String]]).mapValues { $0["
 let icon = NSImage(contentsOf: URL(fileURLWithPath: args[4]))!
 let out = URL(fileURLWithPath: args[5])
 let only = args.count > 6 ? Set(args[6].split(separator: ",").map(String.init)) : nil
+let isSearch = ProcessInfo.processInfo.environment["SEARCH"] != nil
+/// Search results show the asset small, so its words are larger.
+let textScale: CGFloat = isSearch ? 1.3 : 1
 
 let uiLanguages = ["ko", "en", "ja", "zh-Hans", "zh-Hant", "pt-BR", "es", "de", "fr", "vi", "th", "id"]
 func uiLanguage(_ locale: String) -> String {
@@ -97,15 +101,15 @@ func render(locale: String, width: Int, height canvasHeight: Int) -> NSBitmapIma
     let textX = rightToLeft ? W - W * 0.06 - textWidth : W * 0.06
     let iconSize = H * 0.16
     let caption = captions[locale]?.first ?? captions["en"]![0]
-    let name = text(names[locale] ?? "Zero Translator", size: H * 0.045, weight: .semibold,
+    let name = text(names[locale] ?? "Zero Translator", size: H * 0.045 * textScale, weight: .semibold,
                     color: NSColor.white.withAlphaComponent(0.9), width: textWidth, rightToLeft: rightToLeft)
-    var title = text(caption.title, size: H * 0.095, weight: .heavy, color: .white, width: textWidth, rightToLeft: rightToLeft)
-    var size = H * 0.095
-    while height(title, width: textWidth) > H * 0.095 * 1.25 * 3, size > H * 0.06 {
+    var title = text(caption.title, size: H * 0.095 * textScale, weight: .heavy, color: .white, width: textWidth, rightToLeft: rightToLeft)
+    var size = H * 0.095 * textScale
+    while height(title, width: textWidth) > H * 0.095 * textScale * 1.25 * 3, size > H * 0.06 {
         size -= H * 0.004
         title = text(caption.title, size: size, weight: .heavy, color: .white, width: textWidth, rightToLeft: rightToLeft)
     }
-    let sub = text(caption.sub, size: H * 0.042, weight: .medium, color: NSColor.white.withAlphaComponent(0.85),
+    let sub = text(caption.sub, size: H * 0.042 * textScale, weight: .medium, color: NSColor.white.withAlphaComponent(0.85),
                    width: textWidth, rightToLeft: rightToLeft)
     let block = iconSize + H * 0.04 + height(name, width: textWidth) + H * 0.03 + height(title, width: textWidth)
         + H * 0.03 + height(sub, width: textWidth)
@@ -131,9 +135,10 @@ var count = 0
 for locale in captions.keys.sorted() where only?.contains(locale) ?? true {
     let folder = out.appending(path: locale)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-    for (w, h) in [(5244, 2950), (3840, 1646)] {
+    let sizes = isSearch ? [(5244, 2950), (3840, 2560), (1920, 1280)] : [(5244, 2950), (3840, 1646)]
+    for (w, h) in sizes {
         let rep = render(locale: locale, width: w, height: h)
-        try rep.representation(using: .png, properties: [:])!.write(to: folder.appending(path: "header_\(w)x\(h).png"))
+        try rep.representation(using: .png, properties: [:])!.write(to: folder.appending(path: "\(isSearch ? "search" : "header")_\(w)x\(h).png"))
         count += 1
     }
 }
