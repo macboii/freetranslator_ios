@@ -211,5 +211,28 @@ Google Translate: https://cloud.google.com/translate
 - 홈 화면 이름은 UI 12개 언어 모두 `InfoPlist.xcstrings`에 넣는다(예: 일본어 `Zero翻訳`). 그 외 언어 기기는 `Zero Translator`.
 - 스크립트(minihouse `tools/store`와 같은 방식, 같은 API 키):
   - `python3 scripts/store/lint_listing.py` — 길이 제한, 이름·부제·키워드의 가격 단어, 경쟁사 이름, 광고 약속, 키워드 형식 검사(네트워크 없음)
-  - `uv run --with pyjwt --with cryptography python scripts/store/push_listing.py [빌드번호]` — 전 언어 이름·부제·설명·키워드·프로모션 텍스트, 심사 정보, 카테고리(유틸리티 / 여행), 저작권을 올린다
+  - `uv run --with pyjwt --with cryptography python scripts/store/push_listing.py [빌드번호]` — 전 언어 이름·부제·설명·키워드·프로모션 텍스트, 심사 정보, 카테고리(생산성 / 참고), 저작권을 올린다
 - 업로드 전에 필요한 것: App Store Connect에 앱 레코드 생성(API로는 만들 수 없음), 개인정보 처리방침·지원 페이지 주소(`site`), 심사 연락처.
+
+## 7. 스토어 마케팅 자산
+
+1.0(2026-12-16 심사 제출)에 들어간 것:
+
+| 자산 | 상태 | 만드는 법 |
+| --- | --- | --- |
+| 스크린샷 | 6장 × 39개 언어, 6.9인치(1320×2868) 한 크기만 올리면 작은 화면은 자동 축소 | iPhone 12 Pro에서 `AppStoreScreenshotUITests`로 찍고 `frame_screenshots.swift`로 문구 입힘 → `push_screenshots.py` |
+| 제품 페이지 헤더 | 35개 폴더(5244×2950, 3840×1646), 직접 업로드 | `header_image.swift` → `~/Desktop/ZeroTranslator_header/<언어>/` |
+| 검색 결과 이미지 | 35개 폴더(5244×2950, 3840×2560, 1920×1280), 직접 업로드 | `SEARCH=1 header_image.swift` → `~/Desktop/ZeroTranslator_search/<언어>/` |
+
+- 헤더·검색 결과는 API로 올리거나 조회할 수 없다. App Store Connect 화면에서 언어별로 올린다.
+- 화면을 못 찍은 언어(pt-BR: Apple 포르투갈어 번역 모델을 받지 못함)는 영어 화면을 쓴다. 기기에서 포르투갈어를 받은 뒤 다시 찍으면 바뀐다.
+
+1.0 이후에 할 것:
+
+- [ ] **앱 미리보기 영상(15~30초)** — 다음 업데이트에서 한다. 움직여야 장점이 보이는 기능을 보여 준다.
+  - 장면 후보: 카메라로 메뉴판 비추고 탭 → 바로 번역, 녹음하며 받아쓰기·번역이 줄마다 번갈아 나오는 화면, 마주보기 대화
+  - 실제 기기에서 화면 녹화(가짜 결과 금지, `-demo` 데이터는 써도 됨). 6.9인치 규격(886×1920 세로)으로 내보낸다.
+  - 첫 3초가 자동 재생 미리보기로 쓰이므로 첫 장면에 핵심(오프라인·무료)을 둔다. 소리는 꺼진 채 재생되므로 자막을 넣는다.
+  - 대표 언어(ko, en, ja)부터 만들고, 나머지는 영어 영상을 쓴다.
+- [ ] iPhone Duo 스크린샷 — 해당 기기 사용자가 늘면 추가(선택)
+- [ ] pt-BR 스크린샷·헤더 재촬영(포르투갈어 화면)

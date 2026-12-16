@@ -18,7 +18,7 @@
 - 언어: Swift 6(엄격한 동시성), UI: SwiftUI. UIKit은 `DataScannerViewController`·키보드 확장처럼 필요한 곳만.
 - 배포 타깃 iOS 18.0, iPhone 전용(`TARGETED_DEVICE_FAMILY = 1`).
 - 개발 팀 `C99FYNBPWW`, 번들 ID `com.appscape.translator`, 키보드 `com.appscape.translator.keyboard`, App Group `group.com.appscape.translator` (잠정, `01` §7).
-- Android는 현재 범위 밖이다. 다만 FTCore(라우팅 규칙, 언어 카탈로그, 복습 알고리즘)는 플랫폼 API에 의존하지 않게 유지해 나중에 규칙을 그대로 옮길 수 있게 한다.
+- Android 버전은 별도 저장소 `../ZeroTranslator_android`에서 만든다(2026-12-16). FTCore(라우팅 규칙, 언어 카탈로그, 복습 알고리즘)는 플랫폼 API에 의존하지 않게 유지해 나중에 규칙을 그대로 옮길 수 있게 한다.
 - iOS 18 화면·분기 확인은 iOS 18.6 시뮬레이터로 한다. Apple 번역·음성 등 실기기 전용 기능의 iOS 18 동작은 iOS 18 실기기가 필요하다.
 
 ## 2. 프로젝트 구성

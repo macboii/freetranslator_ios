@@ -85,7 +85,7 @@
 
 ### 넣지 않는 것 [확정]
 
-Apple Watch 앱, AR 카메라 덮어쓰기, 계정·로그인, 구독·인앱 결제, 제3자 광고, 자체 서버 번역, 자유 대화형 AI 챗. Android는 나중(현재 범위는 iPhone).
+Apple Watch 앱, AR 카메라 덮어쓰기, 계정·로그인, 구독·인앱 결제, 제3자 광고, 자체 서버 번역, 자유 대화형 AI 챗. Android 버전은 별도 저장소 `../ZeroTranslator_android`에서 이 명세를 원본으로 미러링한다(2026-12-16 사용자 결정, 대응표는 그 저장소 `docs/00-mirror.md`).
 iCloud 동기화, 조직 계정·SSO, 스마트 안경 연동, SharePlay도 넣지 않는다. 후순위·보류(웹사이트 전체 번역, 필기 입력, Siri 단축어, 기계식 키보드 테마 등)는 `07-feature-backlog.md` §7.
 
 ### 벤치마크 원칙 [확정]
