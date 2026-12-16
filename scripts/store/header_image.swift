@@ -61,7 +61,8 @@ func render(locale: String, width: Int, height canvasHeight: Int) -> NSBitmapIma
 
     // Phones on the right (left for right-to-left languages), tilted slightly apart.
     let rightToLeft = rtl.contains(locale)
-    let folder = raw.appending(path: uiLanguage(locale))
+    var folder = raw.appending(path: uiLanguage(locale))
+    if !FileManager.default.fileExists(atPath: folder.path) { folder = raw.appending(path: "en") }
     let screens = ["1_home", "2_recording"].compactMap { NSImage(contentsOf: folder.appending(path: "\($0).png")) }
     let phoneHeight = H * 0.84
     let phoneWidth = phoneHeight * 1170 / 2532
