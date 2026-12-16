@@ -129,7 +129,7 @@ struct ReadinessSection: View {
     @State private var model = ReadinessModel()
 
     var body: some View {
-        Section {
+        Section("settings.device") {
             ForEach(model.problems) { item in
                 ReadinessRow(item: item, model: model)
             }

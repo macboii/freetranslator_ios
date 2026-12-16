@@ -340,6 +340,10 @@
    "ko": "기록 검색",
    "en": "Search history"
   },
+  "houseAd.get": {
+   "ko": "받기",
+   "en": "Get"
+  },
   "houseAd.hide": {
    "ko": "30일 동안 숨기기",
    "en": "Hide for 30 days"
@@ -717,8 +721,8 @@
    "en": "Speech recognition method"
   },
   "readiness.title": {
-   "ko": "이 iPhone에서 준비 상태",
-   "en": "Ready on this iPhone"
+   "ko": "기기 준비 상태",
+   "en": "Device Readiness"
   },
   "readiness.unsupported": {
    "ko": "지원 안 됨",
@@ -1036,13 +1040,37 @@
    "ko": "번역 후 자동으로 읽어주기",
    "en": "Read translations aloud"
   },
+  "settings.contact": {
+   "ko": "문의 및 오류 신고",
+   "en": "Contact & Report a Problem"
+  },
+  "settings.data": {
+   "ko": "기록 및 데이터",
+   "en": "History & Data"
+  },
+  "settings.deleteHistory": {
+   "ko": "번역 기록 전체 삭제",
+   "en": "Delete All History"
+  },
+  "settings.deleteHistory.confirm": {
+   "ko": "모두 삭제",
+   "en": "Delete All"
+  },
+  "settings.deleteHistory.message": {
+   "ko": "즐겨찾기한 기록은 남아요.",
+   "en": "Favorites are kept."
+  },
+  "settings.device": {
+   "ko": "기기 상태",
+   "en": "Device"
+  },
   "settings.display": {
    "ko": "화면",
    "en": "Display"
   },
   "settings.engines": {
-   "ko": "번역 엔진과 Google 표기",
-   "en": "Engines & Google attribution"
+   "ko": "번역 엔진 및 라이선스",
+   "en": "Translation Engines & Licenses"
   },
   "settings.engines.apple": {
    "ko": "Apple 번역과 Apple Intelligence는 iPhone 안에서 동작해요. 번역할 글은 기기 밖으로 나가지 않아요.",
@@ -1056,21 +1084,37 @@
    "ko": "Apple 번역에 없는 언어는 Google Translate(ML Kit 기기 내 번역)로 번역해요. 번역할 글은 기기 밖으로 나가지 않지만, ML Kit 언어를 받은 뒤에는 Google이 사용 통계를 받아요.",
    "en": "Languages Apple doesn't cover are translated with Google Translate (ML Kit on-device translation). Your text stays on the device, but after you download an ML Kit language, Google receives usage statistics."
   },
+  "settings.freeNote": {
+   "ko": "모든 기능을 무료로 이용할 수 있어요. 구독이나 회원가입이 필요하지 않아요. 번역은 이 기기에서 처리돼요.",
+   "en": "Every feature is free. No subscription or sign-up needed. Translations are processed on this device."
+  },
+  "settings.languages": {
+   "ko": "언어",
+   "en": "Languages"
+  },
   "settings.otherApps": {
-   "ko": "만든 사람의 다른 앱",
-   "en": "More apps from the developer"
+   "ko": "Appscape의 다른 앱",
+   "en": "More Apps by Appscape"
   },
   "settings.privacy": {
    "ko": "번역은 이 기기 안에서 처리돼요. 로그인이 필요 없어요.",
    "en": "Translations are processed on this device. No sign-in needed."
   },
+  "settings.privacyPolicy": {
+   "ko": "개인정보 처리방침",
+   "en": "Privacy Policy"
+  },
+  "settings.rate": {
+   "ko": "앱 평가하기",
+   "en": "Rate the App"
+  },
   "settings.recordingAICorrection": {
-   "ko": "녹음 받아쓰기 AI 교정",
-   "en": "AI fixes for recording transcripts"
+   "ko": "AI 받아쓰기 교정",
+   "en": "AI Transcript Correction"
   },
   "settings.resetEngines": {
-   "ko": "엔진 선택 초기화",
-   "en": "Reset engine choices"
+   "ko": "번역 엔진 초기화",
+   "en": "Reset Translation Engines"
   },
   "settings.resetEngines.confirm": {
    "ko": "초기화",
@@ -1084,6 +1128,10 @@
    "ko": "번역 기록 저장",
    "en": "Save history"
   },
+  "settings.share": {
+   "ko": "친구에게 앱 공유하기",
+   "en": "Share with Friends"
+  },
   "settings.speakSlowly": {
    "ko": "천천히 읽기",
    "en": "Speak slowly"
@@ -1095,6 +1143,10 @@
   "settings.speechEngine": {
    "ko": "음성 인식 방식",
    "en": "Speech recognizer"
+  },
+  "settings.support": {
+   "ko": "도움말 및 지원",
+   "en": "Help & Support"
   },
   "settings.tips.reset": {
    "ko": "사용 팁 다시 보기",

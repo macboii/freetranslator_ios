@@ -8,6 +8,6 @@ import Testing
     @Test func bundledAppsAreShown() {
         #expect(HouseAds.all.contains { $0.id == "minihouse" && $0.appStoreID == "6835686054" })
         let far = Date.now.addingTimeInterval(400 * 86_400)
-        #expect(HouseAds.ad(for: .settings, now: far) != nil)
+        #expect(HouseAds.ad(for: .historyFooter, now: far) != nil)
     }
 }

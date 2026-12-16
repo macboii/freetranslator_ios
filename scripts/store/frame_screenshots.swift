@@ -35,6 +35,7 @@ func draw(_ text: String, font: NSFont, color: NSColor, in rect: CGRect, rightTo
     style.alignment = .center
     style.lineBreakMode = .byWordWrapping
     style.lineHeightMultiple = 1.05
+    style.lineBreakStrategy = [.hangulWordPriority, .pushOut]
     style.baseWritingDirection = rightToLeft ? .rightToLeft : .natural
     let string = NSAttributedString(string: text, attributes: [.font: font, .foregroundColor: color, .paragraphStyle: style])
     let bounds = string.boundingRect(with: CGSize(width: rect.width, height: .greatestFiniteMagnitude),

@@ -72,7 +72,13 @@ struct CameraView: View {
             // App Store screenshots: a menu photo translated, without the live camera.
             if environment.isDemo { scannerParked = true }
             makeModel()
-            if environment.isDemo { openPhoto(DemoContent.menuImage()) }
+            if environment.isDemo {
+                // A foreign menu read in the speaker's own language.
+                photo = PhotoTranslateModel(image: DemoContent.menuImage(),
+                                            translator: ScanTranslator(registry: environment.registry)) {
+                    (DemoContent.target, DemoContent.language)
+                }
+            }
         }
         .onChange(of: environment.budget) { _, budget in model?.apply(budget) }
         .onChange(of: translate.target) { _, _ in model?.languagesChanged() }

@@ -7,6 +7,7 @@ struct SettingsView: View {
     @Environment(\.modelContext) private var context
     @State private var saveHistory = true
     @State private var confirmReset = false
+    @State private var confirmDeleteHistory = false
     @State private var tipsResetPending = false
     @State private var autoSpeak = false
     @State private var speakSlowly = false
@@ -17,7 +18,7 @@ struct SettingsView: View {
             Form {
                 // Permissions, speech models and Apple Intelligence: problems first, fixable in place.
                 ReadinessSection()
-                Section {
+                Section("settings.languages") {
                     NavigationLink("languages.manage.title") { LanguageManagementView() }
                 }
                 Section("settings.display") {
@@ -45,34 +46,36 @@ struct SettingsView: View {
                 Section {
                     Toggle("settings.saveHistory", isOn: $saveHistory)
                         .onChange(of: saveHistory) { _, value in environment.preferences.saveHistory = value }
+                    Button("settings.deleteHistory", role: .destructive) { confirmDeleteHistory = true }
                     Button("settings.resetEngines") { confirmReset = true }
+                } header: {
+                    Text("settings.data")
                 } footer: {
                     Text("settings.resetEngines.footer")
-                }
-
-                if HouseAds.ad(for: .settings) != nil {
-                    Section("settings.otherApps") {
-                        HouseAdCard(placement: .settings)
-                            .listRowInsets(EdgeInsets())
-                            .listRowBackground(Color.clear)
-                    }
                 }
                 Section {
                     Button("settings.tips.reset") {
                         AppTips.showAgainOnNextLaunch()
                         tipsResetPending = true
                     }
+                    AppscapeSupportRows()
+                } header: {
+                    Text("settings.support")
                 } footer: {
                     if tipsResetPending { Text("settings.tips.reset.done") }
                 }
-                Section("settings.about") {
+                // The developer's other apps (F11): always here, never on translating screens.
+                MoreAppsSection()
+                Section {
                     LabeledContent("settings.version", value: Self.version)
-                    // Which speech recognizer this device uses; helps when voice input misbehaves.
-                    LabeledContent("settings.speechEngine", value: environment.dictation.recognizerName)
-                    Label("settings.privacy", systemImage: "lock.shield")
-                        .foregroundStyle(.secondary)
-                        .font(.footnote)
+                    Link(destination: AppStoreLinks.privacyURL) {
+                        Label("settings.privacyPolicy", systemImage: "hand.raised")
+                    }
                     NavigationLink("settings.engines") { EngineNoticeView() }
+                } header: {
+                    Text("settings.about")
+                } footer: {
+                    Text("settings.freeNote")
                 }
             }
             .navigationDestination(isPresented: $environment.showReadiness) { ReadinessView(model: ReadinessModel()) }
@@ -83,6 +86,11 @@ struct SettingsView: View {
                 saveHistory = environment.preferences.saveHistory
                 autoSpeak = environment.preferences.autoSpeak
                 speakSlowly = environment.preferences.speakSlowly
+            }
+            .confirmationDialog("settings.deleteHistory", isPresented: $confirmDeleteHistory, titleVisibility: .visible) {
+                Button("settings.deleteHistory.confirm", role: .destructive) { environment.history.deleteAll() }
+            } message: {
+                Text("settings.deleteHistory.message")
             }
             .confirmationDialog("settings.resetEngines", isPresented: $confirmReset, titleVisibility: .visible) {
                 Button("settings.resetEngines.confirm", role: .destructive) {

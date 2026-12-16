@@ -58,22 +58,33 @@ final class AppStoreScreenshotUITests: XCTestCase {
         save("2_recording")
 
         // 3. Tapping a word in the recording opens the dictionary.
-        let word = app.links.element(boundBy: 6)
+        let wanted = language == "en" ? "デザイン" : "design"
+        let word = app.links.matching(NSPredicate(format: "label == %@", wanted)).firstMatch
         if word.waitForExistence(timeout: 5) {
             word.tap()
             sleep(3)
             save("3_word")
-            app.swipeDown(velocity: .fast)
         }
         app.terminate()
 
-        // 4–5. Vocabulary and history (relaunch: the seed is in memory, so it is made again).
+        // 4. A menu photo translated (the demo opens it instead of the live camera).
+        app.launch()
+        XCTAssertTrue(app.staticTexts["result.primary"].waitForExistence(timeout: 120))
+        app.buttons["entry.camera"].tap()
+        sleep(8)
+        save("4_camera")
+        app.terminate()
+
+        // 5–6. Vocabulary and history (relaunch: the seed is in memory, so it is made again).
         app.launch()
         XCTAssertTrue(app.staticTexts["result.primary"].waitForExistence(timeout: 120))
         app.tabBars.buttons.element(boundBy: 2).tap()
-        save("4_vocabulary")
+        // Saved words are under "Words", the second segment.
+        let words = app.segmentedControls.buttons.element(boundBy: 1)
+        if words.waitForExistence(timeout: 5) { words.tap() }
+        save("5_vocabulary")
         app.tabBars.buttons.element(boundBy: 1).tap()
-        save("5_history")
+        save("6_history")
         app.terminate()
     }
 }

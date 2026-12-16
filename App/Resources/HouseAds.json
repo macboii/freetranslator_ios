@@ -3,21 +3,23 @@
     "id": "minihouse",
     "appStoreID": "6835686054",
     "name": {
-      "ko": "미니하우스", "ja": "ミニハウス", "en": "minihouse"
+      "ko": "미니하우스",
+      "ja": "ミニハウス",
+      "en": "minihouse"
     },
     "tagline": {
-      "ko": "나만의 아바타와 작은 방의 하루",
-      "en": "A tiny avatar, a cozy room",
-      "ja": "小さなアバターと、ちいさなお部屋",
-      "zh-Hans": "专属小头像与温馨小房间",
-      "zh-Hant": "專屬小頭像與溫馨小房間",
-      "es": "Un pequeño avatar, una habitación acogedora",
-      "fr": "Un petit avatar, une pièce douillette",
-      "de": "Ein kleiner Avatar, ein gemütliches Zimmer",
-      "pt": "Um pequeno avatar, um quarto aconchegante",
-      "vi": "Avatar nhỏ xinh và căn phòng ấm cúng",
-      "th": "อวตารตัวจิ๋วกับห้องแสนอบอุ่น",
-      "id": "Avatar mungil, kamar yang nyaman"
+      "ko": "나만의 작은 세상을 꾸며 보세요",
+      "en": "Decorate your own tiny world",
+      "ja": "自分だけの小さな世界を飾ろう",
+      "zh-Hans": "装扮属于你的小小世界",
+      "zh-Hant": "裝扮屬於你的小小世界",
+      "es": "Decora tu propio mundo en miniatura",
+      "fr": "Décorez votre petit monde à vous",
+      "de": "Gestalte deine eigene kleine Welt",
+      "pt": "Decore seu próprio mundinho",
+      "vi": "Trang trí thế giới nhỏ của riêng bạn",
+      "th": "แต่งโลกใบเล็กในแบบของคุณ",
+      "id": "Hias dunia kecilmu sendiri"
     },
     "icon": "HouseAdMinihouse"
   }

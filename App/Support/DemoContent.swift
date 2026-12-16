@@ -1,3 +1,4 @@
+import AVFoundation
 import UIKit
 import FTCore
 
@@ -17,6 +18,9 @@ enum DemoContent {
     static func seed(_ environment: AppEnvironment) async {
         let native = language, foreign = target
         let lines = phrases[native.code] ?? phrases["en"]!
+        // The home screen first: it is the first screenshot, and nothing below may hold it up.
+        environment.translate.inputText = lines.home
+        environment.translate.translateNow()
 
         // History: travel phrases translated earlier, oldest first so the newest is on top.
         for (index, text) in lines.history.enumerated() {
@@ -41,21 +45,55 @@ enum DemoContent {
             defer { start += Double(text.count) / 11 + 1.5 }
             return RecordingSegment(start: start, original: text)
         }
-        let item = RecordingItem(title: lines.recordingTitle, duration: start + 4, sourceLanguage: foreign.code,
-                                 targetLanguage: native.code, audioFileName: nil, segments: segments)
+        let id = UUID()
+        let item = RecordingItem(id: id, title: lines.recordingTitle, duration: start + 4, sourceLanguage: foreign.code,
+                                 targetLanguage: native.code, audioFileName: silentAudio(id: id, seconds: start + 4),
+                                 segments: segments)
         item.transcriptPass = 2
         environment.recordings.save(item)
-        _ = await RecordingTranslator.translateRemaining(item, registry: environment.registry,
-                                                         context: environment.recordings.context)
-
-        // The home screen shows a question being translated.
-        environment.translate.inputText = lines.home
-        environment.translate.translateNow()
+        let registry = environment.registry, context = environment.recordings.context
+        _ = await withTimeout(60) {
+            await RecordingTranslator.translateRemaining(item, registry: registry, context: context)
+        }
     }
+
+    /// A seed step that hangs (a model that never answers) is skipped instead of stalling the rest.
+    private static func withTimeout<T: Sendable>(_ seconds: Double, _ work: @escaping @MainActor () async -> T) async -> T? {
+        await withTaskGroup(of: T?.self) { group in
+            group.addTask { await work() }
+            group.addTask {
+                try? await Task.sleep(for: .seconds(seconds))
+                return nil
+            }
+            let first = await group.next() ?? nil
+            group.cancelAll()
+            return first
+        }
+    }
+
+    /// A silent audio file of the recording's length, so its screen shows the player as after a real one.
+    private static func silentAudio(id: UUID, seconds: Double) -> String? {
+        guard let url = try? RecordingStore.newAudioURL(id: id),
+              let format = AVAudioFormat(standardFormatWithSampleRate: 16_000, channels: 1),
+              let file = try? AVAudioFile(forWriting: url, settings: format.settings),
+              let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(seconds * 16_000))
+        else { return nil }
+        buffer.frameLength = buffer.frameCapacity
+        try? file.write(from: buffer)
+        return url.lastPathComponent
+    }
+
+    /// The word tapped for the dictionary screenshot.
+    static var lookupWord: String { target == .english ? "design" : "デザイン" }
 
     /// Installed engines first; ML Kit downloads its model without any UI when needed.
     private static func translate(_ text: String, _ pair: LanguagePair,
                                   _ environment: AppEnvironment) async -> (String, Engine)? {
+        await withTimeout(25) { await translateNow(text, pair, environment) } ?? nil
+    }
+
+    private static func translateNow(_ text: String, _ pair: LanguagePair,
+                                     _ environment: AppEnvironment) async -> (String, Engine)? {
         let plan = EngineRouter().route(pair, statuses: await environment.registry.statuses(for: pair), context: .text)
         if let engine = plan.primary, let output = try? await environment.registry.translate(text, pair: pair, with: engine) {
             return (output, engine)
@@ -77,7 +115,7 @@ enum DemoContent {
                ("Blueberry pancakes with maple syrup   $11", false), ("Lunch", true),
                ("Grilled chicken salad   $14", false), ("Tomato soup with sourdough bread   $9", false),
                ("Drinks", true), ("Fresh orange juice   $5", false), ("Iced vanilla latte   $6", false)]
-        let size = CGSize(width: 1170, height: 1700)
+        let size = CGSize(width: 1170, height: 1900)
         return UIGraphicsImageRenderer(size: size).image { context in
             UIColor(red: 0.96, green: 0.93, blue: 0.86, alpha: 1).setFill()
             context.fill(CGRect(origin: .zero, size: size))
@@ -98,7 +136,8 @@ enum DemoContent {
                     .font: font ?? .systemFont(ofSize: 46), .foregroundColor: ink, .paragraphStyle: style])
                 if heading && !isTitle { y += 40 }
                 string.draw(in: CGRect(x: 120, y: y, width: size.width - 240, height: 140))
-                y += isTitle ? 160 : (heading ? 100 : 82)
+                // Items far enough apart that each is read as its own line, not one paragraph.
+                y += isTitle ? 170 : (heading ? 150 : 120)
             }
         }
     }
@@ -171,6 +210,7 @@ enum DemoContent {
         "次回の会議は木曜日の午後三時からです。",
     ]
 
-    static let englishWords = ["empathy", "prototype", "reservation", "receipt", "allergy"]
-    static let japaneseWords = ["予約", "領収書", "進捗", "会議", "締め切り"]
+    /// Concrete words: a single word without context translates reliably only when it has one meaning.
+    static let englishWords = ["breakfast", "airport", "pharmacy", "receipt", "allergy"]
+    static let japaneseWords = ["朝食", "空港", "薬局", "領収書", "アレルギー"]
 }

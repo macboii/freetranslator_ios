@@ -6547,6 +6547,83 @@
         }
       }
     },
+    "houseAd.get": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "받기"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "入手"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "获取"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取得"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obter"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obtener"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obtenir"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhận"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รับ"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dapatkan"
+          }
+        }
+      }
+    },
     "houseAd.hide": {
       "extractionState": "manual",
       "localizations": {
@@ -13791,73 +13868,73 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ready on this iPhone"
+            "value": "Device Readiness"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 iPhone에서 준비 상태"
+            "value": "기기 준비 상태"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このiPhoneの準備状況"
+            "value": "デバイスの準備状況"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "这台 iPhone 的准备状态"
+            "value": "设备准备状态"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "這支 iPhone 的準備狀態"
+            "value": "裝置準備狀態"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pronto neste iPhone"
+            "value": "Status do aparelho"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Listo en este iPhone"
+            "value": "Estado del dispositivo"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bereit auf diesem iPhone"
+            "value": "Gerätebereitschaft"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prêt sur cet iPhone"
+            "value": "État de l’appareil"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sẵn sàng trên iPhone này"
+            "value": "Trạng thái thiết bị"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ความพร้อมบน iPhone เครื่องนี้"
+            "value": "ความพร้อมของอุปกรณ์"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Siap di iPhone ini"
+            "value": "Kesiapan Perangkat"
           }
         }
       }
@@ -19945,6 +20022,468 @@
         }
       }
     },
+    "settings.contact": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contact & Report a Problem"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "문의 및 오류 신고"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "お問い合わせ・不具合の報告"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "联系我们与问题反馈"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聯絡我們與問題回報"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contato e relatar problema"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contacto e informar de un problema"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontakt & Problem melden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contact et signaler un problème"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liên hệ và báo lỗi"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ติดต่อและแจ้งปัญหา"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hubungi & Laporkan Masalah"
+          }
+        }
+      }
+    },
+    "settings.data": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "History & Data"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기록 및 데이터"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "履歴とデータ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "记录与数据"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記錄與資料"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Histórico e dados"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historial y datos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verlauf & Daten"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historique et données"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lịch sử và dữ liệu"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ประวัติและข้อมูล"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riwayat & Data"
+          }
+        }
+      }
+    },
+    "settings.deleteHistory": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete All History"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "번역 기록 전체 삭제"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翻訳履歴をすべて削除"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除全部翻译记录"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刪除全部翻譯記錄"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagar todo o histórico"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar todo el historial"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesamten Verlauf löschen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effacer tout l’historique"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xóa toàn bộ lịch sử"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ลบประวัติการแปลทั้งหมด"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hapus Semua Riwayat"
+          }
+        }
+      }
+    },
+    "settings.deleteHistory.confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete All"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모두 삭제"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべて削除"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部删除"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部刪除"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagar tudo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar todo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles löschen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout effacer"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xóa tất cả"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ลบทั้งหมด"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hapus Semua"
+          }
+        }
+      }
+    },
+    "settings.deleteHistory.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favorites are kept."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "즐겨찾기한 기록은 남아요."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "お気に入りの履歴は残ります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收藏的记录会保留。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已收藏的記錄會保留。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os favoritos são mantidos."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los favoritos se conservan."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favoriten bleiben erhalten."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les favoris sont conservés."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mục yêu thích vẫn được giữ lại."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รายการโปรดจะยังอยู่"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favorit tetap disimpan."
+          }
+        }
+      }
+    },
+    "settings.device": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Device"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기기 상태"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイス"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设备"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "裝置"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aparelho"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dispositivo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerät"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appareil"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thiết bị"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อุปกรณ์"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perangkat"
+          }
+        }
+      }
+    },
     "settings.display": {
       "extractionState": "manual",
       "localizations": {
@@ -20028,73 +20567,73 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Engines & Google attribution"
+            "value": "Translation Engines & Licenses"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "번역 엔진과 Google 표기"
+            "value": "번역 엔진 및 라이선스"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "翻訳エンジンと Google の表記"
+            "value": "翻訳エンジンとライセンス"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "翻译引擎与 Google 声明"
+            "value": "翻译引擎与许可"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "翻譯引擎與 Google 聲明"
+            "value": "翻譯引擎與授權"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mecanismos e atribuição do Google"
+            "value": "Motores de tradução e licenças"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Motores y atribución de Google"
+            "value": "Motores de traducción y licencias"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Engines & Google-Hinweis"
+            "value": "Übersetzungs-Engines & Lizenzen"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Moteurs et mention Google"
+            "value": "Moteurs de traduction et licences"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Công cụ & ghi nhận Google"
+            "value": "Công cụ dịch và giấy phép"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เครื่องมือแปลและการระบุที่มาของ Google"
+            "value": "เครื่องมือแปลและสัญญาอนุญาต"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mesin & atribusi Google"
+            "value": "Mesin Terjemahan & Lisensi"
           }
         }
       }
@@ -20330,79 +20869,233 @@
         }
       }
     },
+    "settings.freeNote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every feature is free. No subscription or sign-up needed. Translations are processed on this device."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 기능을 무료로 이용할 수 있어요. 구독이나 회원가입이 필요하지 않아요. 번역은 이 기기에서 처리돼요."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべての機能を無料で使えます。サブスクリプションや会員登録は不要です。翻訳はこのデバイスで処理されます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有功能均可免费使用。无需订阅或注册。翻译在此设备上处理。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有功能皆可免費使用。無需訂閱或註冊。翻譯在此裝置上處理。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos os recursos são gratuitos. Sem assinatura nem cadastro. As traduções são processadas neste aparelho."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas las funciones son gratis. Sin suscripción ni registro. Las traducciones se procesan en este dispositivo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Funktionen sind kostenlos. Kein Abo, keine Registrierung. Übersetzungen werden auf diesem Gerät verarbeitet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toutes les fonctions sont gratuites. Sans abonnement ni inscription. Les traductions sont traitées sur cet appareil."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mọi tính năng đều miễn phí. Không cần đăng ký hay gói thuê bao. Bản dịch được xử lý trên thiết bị này."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ใช้ทุกฟีเจอร์ได้ฟรี ไม่ต้องสมัครสมาชิกหรือสมัครใช้งาน การแปลประมวลผลบนอุปกรณ์นี้"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semua fitur gratis. Tanpa langganan atau pendaftaran. Terjemahan diproses di perangkat ini."
+          }
+        }
+      }
+    },
+    "settings.languages": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Languages"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "언어"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "言語"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "语言"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語言"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idiomas"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idiomas"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprachen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Langues"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ngôn ngữ"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ภาษา"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bahasa"
+          }
+        }
+      }
+    },
     "settings.otherApps": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "More apps from the developer"
+            "value": "More Apps by Appscape"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "만든 사람의 다른 앱"
+            "value": "Appscape의 다른 앱"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "開発者のほかのアプリ"
+            "value": "Appscapeのその他のアプリ"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "开发者的其他 App"
+            "value": "Appscape 的其他 App"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "開發者的其他 App"
+            "value": "Appscape 的其他 App"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mais apps do desenvolvedor"
+            "value": "Mais apps da Appscape"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Más apps del desarrollador"
+            "value": "Más apps de Appscape"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Weitere Apps des Entwicklers"
+            "value": "Weitere Apps von Appscape"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Autres apps du développeur"
+            "value": "Autres apps d’Appscape"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ứng dụng khác của nhà phát triển"
+            "value": "Ứng dụng khác của Appscape"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "แอปอื่นจากนักพัฒนา"
+            "value": "แอปอื่นจาก Appscape"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "App lain dari pengembang"
+            "value": "App lain dari Appscape"
           }
         }
       }
@@ -20484,55 +21177,209 @@
         }
       }
     },
+    "settings.privacyPolicy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy Policy"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "개인정보 처리방침"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プライバシーポリシー"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐私政策"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隱私權政策"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Política de privacidade"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Política de privacidad"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datenschutzerklärung"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Politique de confidentialité"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chính sách quyền riêng tư"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "นโยบายความเป็นส่วนตัว"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kebijakan Privasi"
+          }
+        }
+      }
+    },
+    "settings.rate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rate the App"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱 평가하기"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリを評価"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "评价此 App"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "評分此 App"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avaliar o app"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valorar la app"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App bewerten"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noter l’app"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đánh giá ứng dụng"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ให้คะแนนแอป"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beri Nilai App"
+          }
+        }
+      }
+    },
     "settings.recordingAICorrection": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI fixes for recording transcripts"
+            "value": "AI Transcript Correction"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "녹음 받아쓰기 AI 교정"
+            "value": "AI 받아쓰기 교정"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "録音の文字起こしをAIで修正"
+            "value": "AI文字起こし補正"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "用 AI 修正录音文字稿"
+            "value": "AI 转写校正"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "用 AI 修正錄音逐字稿"
+            "value": "AI 轉寫校正"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Correção por IA nas transcrições"
+            "value": "Correção de transcrição com IA"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Corrección con IA de transcripciones"
+            "value": "Corrección IA de transcripciones"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "KI-Korrektur für Aufnahme-Transkripte"
+            "value": "KI-Korrektur für Transkripte"
           }
         },
         "fr": {
@@ -20544,19 +21391,19 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI sửa bản ghi ghi âm"
+            "value": "AI sửa bản ghi lời nói"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ให้ AI แก้ข้อความถอดเสียงจากการบันทึก"
+            "value": "AI แก้ไขคำถอดเสียง"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Perbaikan AI untuk transkrip rekaman"
+            "value": "Koreksi Transkrip AI"
           }
         }
       }
@@ -20567,73 +21414,73 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reset engine choices"
+            "value": "Reset Translation Engines"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "엔진 선택 초기화"
+            "value": "번역 엔진 초기화"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "エンジンの選択をリセット"
+            "value": "翻訳エンジンをリセット"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "重置引擎选择"
+            "value": "重置翻译引擎"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "重置引擎選擇"
+            "value": "重設翻譯引擎"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Redefinir mecanismos"
+            "value": "Redefinir motores de tradução"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Restablecer motores elegidos"
+            "value": "Restablecer motores de traducción"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Engine-Auswahl zurücksetzen"
+            "value": "Übersetzungs-Engines zurücksetzen"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Réinitialiser les moteurs choisis"
+            "value": "Réinitialiser les moteurs"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đặt lại lựa chọn công cụ"
+            "value": "Đặt lại công cụ dịch"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "รีเซ็ตตัวเลือกเครื่องมือ"
+            "value": "รีเซ็ตเครื่องมือแปล"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Atur ulang pilihan mesin"
+            "value": "Atur Ulang Mesin Terjemahan"
           }
         }
       }
@@ -20869,6 +21716,83 @@
         }
       }
     },
+    "settings.share": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share with Friends"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "친구에게 앱 공유하기"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "友だちにアプリを共有"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分享给朋友"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分享給朋友"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartilhar com amigos"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir con amigos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Freunden teilen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partager avec des amis"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chia sẻ với bạn bè"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แชร์ให้เพื่อน"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bagikan ke Teman"
+          }
+        }
+      }
+    },
     "settings.speakSlowly": {
       "extractionState": "manual",
       "localizations": {
@@ -21096,6 +22020,83 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pengenal suara"
+          }
+        }
+      }
+    },
+    "settings.support": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help & Support"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "도움말 및 지원"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ヘルプとサポート"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帮助与支持"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "說明與支援"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajuda e suporte"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayuda y soporte"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hilfe & Support"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aide et assistance"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trợ giúp và hỗ trợ"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ความช่วยเหลือและการสนับสนุน"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bantuan & Dukungan"
           }
         }
       }

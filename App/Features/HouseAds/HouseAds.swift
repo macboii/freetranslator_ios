@@ -22,8 +22,8 @@ struct HouseAd: Decodable, Identifiable, Equatable {
     }
 }
 
+/// Card placements; the settings screen lists every app instead (`MoreAppRow`).
 enum HouseAdPlacement: String {
-    case settings
     case historyFooter
     case reviewSummary
 }
@@ -110,5 +110,97 @@ struct HouseAdCard: View {
             }
         }
         .onAppear { ad = HouseAds.ad(for: placement) }
+    }
+}
+
+/// One of the developer's apps as a native list row: icon, name, tagline and a "Get" button that
+/// opens the App Store page over the app (StoreKit overlay, nothing fetched before the tap).
+struct MoreAppRow: View {
+    let ad: HouseAd
+    @State private var showStore = false
+
+    var body: some View {
+        HStack(spacing: Spacing.s) {
+            if let icon = ad.icon {
+                Image(icon)
+                    .resizable()
+                    .frame(width: 56, height: 56)
+                    .clipShape(RoundedRectangle(cornerRadius: 12.5, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 12.5, style: .continuous).stroke(.separator, lineWidth: 0.5))
+                    .accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(ad.localized(ad.name)).font(.body.weight(.semibold))
+                Text(ad.localized(ad.tagline)).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
+            }
+            Spacer(minLength: 0)
+            Button("houseAd.get") { showStore = true }
+                .font(.subheadline.weight(.bold))
+                .buttonStyle(.bordered)
+                .buttonBorderShape(.capsule)
+                .accessibilityIdentifier("moreApps.get.\(ad.id)")
+        }
+        .padding(.vertical, Spacing.xxs)
+        .appStoreOverlay(isPresented: $showStore) {
+            SKOverlay.AppConfiguration(appIdentifier: ad.appStoreID, position: .bottom)
+        }
+    }
+}
+
+/// This app's App Store and support links. The pieces below are app-agnostic so other Appscape apps
+/// can copy this file and change only these values plus `HouseAds.json`.
+enum AppStoreLinks {
+    static let appStoreID = "6847429872"
+    static let appName = "Zero Translator"
+    static let supportEmail = "contact@appscape.io"
+    static let appURL = URL(string: "https://apps.apple.com/app/id\(appStoreID)")!
+    static let reviewURL = URL(string: "https://apps.apple.com/app/id\(appStoreID)?action=write-review")!
+    static let privacyURL = URL(string: "https://appscape.io/zero-translator/privacy")!
+
+    /// A mail draft with the app version, iOS version and device model filled in (nothing else).
+    static var contactURL: URL {
+        let info = Bundle.main.infoDictionary
+        let version = "\(info?["CFBundleShortVersionString"] as? String ?? "–") (\(info?["CFBundleVersion"] as? String ?? "–"))"
+        var system = utsname()
+        uname(&system)
+        let model = withUnsafeBytes(of: &system.machine) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+        var components = URLComponents()
+        components.scheme = "mailto"
+        components.path = supportEmail
+        components.queryItems = [
+            URLQueryItem(name: "subject", value: "\(appName) \(version)"),
+            URLQueryItem(name: "body", value: "\n\n—\n\(appName) \(version) · iOS \(UIDevice.current.systemVersion) · \(model)"),
+        ]
+        return components.url ?? URL(string: "mailto:\(supportEmail)")!
+    }
+}
+
+/// Rate, share with friends, contact: the free app's way to grow by word of mouth.
+struct AppscapeSupportRows: View {
+    var body: some View {
+        Link(destination: AppStoreLinks.reviewURL) {
+            Label("settings.rate", systemImage: "star")
+        }
+        ShareLink(item: AppStoreLinks.appURL) {
+            Label("settings.share", systemImage: "square.and.arrow.up")
+        }
+        Link(destination: AppStoreLinks.contactURL) {
+            Label("settings.contact", systemImage: "envelope")
+        }
+    }
+}
+
+/// "More Apps by Appscape": every app in `HouseAds.json`, always shown, no hiding.
+struct MoreAppsSection: View {
+    var body: some View {
+        if !HouseAds.all.isEmpty {
+            Section {
+                ForEach(HouseAds.all) { MoreAppRow(ad: $0) }
+            } header: {
+                Text("settings.otherApps")
+            } footer: {
+                Text(verbatim: "Appscape Inc.")
+            }
+        }
     }
 }

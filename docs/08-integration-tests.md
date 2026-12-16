@@ -178,3 +178,4 @@
 | IT-129 | 카메라 화면에서 글자 영역을 탭하면 번역문이 먼저 나오고, 그 아래 원문과 단어 칩이 있으며 단어를 누르면 사전 뜻 | — | — | ⏳ (iPhone 17) |
 | IT-130 | 저장된 녹음 상세에서 원문 단어를 누르면 사전 팝업(문장 언어 기준), 단어 밖을 누르면 그 문장부터 재생 | — | — | ⏳ (iPhone 17) |
 | IT-131 | 녹음 후처리: 번역이 끝나면 "AI가 번역을 다듬고 있어요" 표시 후 Apple Intelligence가 번역문을 다듬는다(글자 체계·길이가 크게 바뀐 결과는 버림) | 단위 `implausibleTranslationReviewsAreDropped` | ✅ | ⏳ (iPhone 17) |
+| IT-132 | 설정 맨 아래 "Appscape" 섹션(앱 평가하기·앱 공유하기·개인정보 처리방침)과 "Appscape의 다른 앱"(미니하우스 아이콘·소개·[받기] → App Store 오버레이) | UI `testSettingsListsMoreApps` | ✅ | ⏳ (출시 후 평가 링크) |

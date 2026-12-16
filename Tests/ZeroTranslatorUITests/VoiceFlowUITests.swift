@@ -72,7 +72,7 @@ final class CameraFlowUITests: XCTestCase {
 
 final class SpeechFailureUITests: XCTestCase {
     // IT-115: hearing nothing → guidance with "speak again" and "check readiness"; the latter opens
-    // Settings > Ready on this iPhone.
+    // Settings > Device Readiness.
     func testNothingHeardOffersFixesAndReadiness() {
         continueAfterFailure = false
         let app = XCUIApplication()
@@ -82,7 +82,7 @@ final class SpeechFailureUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["아무 말도 듣지 못했어요. 다시 눌러 말해 주세요."].waitForExistence(timeout: 15))
         XCTAssertTrue(app.buttons["다시 말하기"].exists)
         app.buttons["준비 상태 보기"].tap()
-        XCTAssertTrue(app.navigationBars["이 iPhone에서 준비 상태"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.navigationBars["기기 준비 상태"].waitForExistence(timeout: 15))
         XCTAssertTrue(app.descendants(matching: .any)["readiness.mic"].waitForExistence(timeout: 5))
     }
 
@@ -97,6 +97,20 @@ final class SpeechFailureUITests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 15))
         row.tap()
         XCTAssertTrue(app.descendants(matching: .any)["readiness.speech"].waitForExistence(timeout: 10))
+    }
+
+    /// Settings ends with rate/share/privacy and the developer's other apps with a Get button.
+    func testSettingsListsMoreApps() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing", "-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
+        app.launch()
+        app.tabBars.buttons.element(boundBy: 3).tap()
+        let get = app.buttons["moreApps.get.minihouse"]
+        for _ in 0..<8 where !get.isHittable { app.swipeUp() }
+        XCTAssertTrue(get.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["미니하우스"].exists)
+        XCTAssertTrue(app.buttons["앱 평가하기"].exists || app.links["앱 평가하기"].exists)
     }
 }
 
