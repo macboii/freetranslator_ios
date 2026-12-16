@@ -175,7 +175,7 @@ final class AppEnvironment {
         await speech.preloadVoices()
         let target = translate.target
         let source = translate.effectiveSource ?? (target == .korean ? .english : .korean)
-        await readiness.load(side: .target, anchor: source)
+        await readiness.load(side: .target, anchor: source, includeAnchor: translate.isAutoDetect)
         await readiness.load(side: .source, anchor: target)
     }
 

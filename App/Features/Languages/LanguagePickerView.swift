@@ -58,18 +58,26 @@ struct LanguagePickerView: View {
                     Button("action.cancel") { dismiss() }
                 }
             }
-            .task { await environment.readiness.load(side: side, anchor: anchor) }
+            .task { await environment.readiness.load(side: side, anchor: anchor, includeAnchor: anchorIsGuess) }
         }
         .presentationDragIndicator(.visible)
     }
 
     private var anchor: Language {
         if let custom { return side == .source ? custom.target : (custom.source ?? .korean) }
-        return side == .source ? model.target : (model.effectiveSource ?? .korean)
+        // Same fallback as the launch warm-up, so the picker opens on a warm cache.
+        return side == .source ? model.target
+            : (model.effectiveSource ?? (model.target == .korean ? .english : .korean))
+    }
+
+    /// Choosing a target in auto detect: the source is only a guess, so no language is left out.
+    private var anchorIsGuess: Bool {
+        guard side == .target else { return false }
+        return custom.map { $0.source == nil } ?? model.isAutoDetect
     }
 
     private var readiness: [Language: PairStatus]? {
-        environment.readiness.readiness(side: side, anchor: anchor)
+        environment.readiness.readiness(side: side, anchor: anchor, includeAnchor: anchorIsGuess)
     }
 
     private var selected: Language? {
