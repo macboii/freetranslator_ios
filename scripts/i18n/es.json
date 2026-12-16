@@ -153,7 +153,7 @@
   "translate.input.placeholder": "Escribe texto",
   "translate.needsDownload %@": "Hay que descargar %@",
   "translate.needsDownload.detail": "Descarga una vez y traduce sin internet.",
-  "translate.needsDownload.mlKit": "Este idioma usa Google ML Kit. Descárgalo una vez (unos 30 MB, con Wi-Fi) para traducir sin conexión. Tu texto nunca sale del dispositivo, pero Google recibe estadísticas de uso (tipo de dispositivo, versión de la app, par de idiomas, errores).",
+  "translate.needsDownload.mlKit": "Este idioma usa Google ML Kit. Descárgalo una vez (unos 30 MB) para traducir sin conexión. Tu texto nunca sale del dispositivo, pero Google recibe estadísticas de uso (tipo de dispositivo, versión de la app, par de idiomas, errores).",
   "translate.placeholder.result": "La traducción aparece aquí",
   "translate.recent": "Recientes",
   "translate.translating": "Traduciendo",

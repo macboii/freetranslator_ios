@@ -153,7 +153,7 @@
   "translate.input.placeholder": "Masukkan teks",
   "translate.needsDownload %@": "%@ perlu diunduh",
   "translate.needsDownload.detail": "Unduh sekali dan terjemahkan tanpa internet.",
-  "translate.needsDownload.mlKit": "Bahasa ini menggunakan Google ML Kit. Unduh sekali (sekitar 30 MB, Wi-Fi) untuk menerjemahkan secara offline. Teks Anda tidak pernah meninggalkan perangkat, tetapi Google menerima statistik penggunaan (jenis perangkat, versi app, pasangan bahasa, error).",
+  "translate.needsDownload.mlKit": "Bahasa ini menggunakan Google ML Kit. Unduh sekali (sekitar 30 MB) untuk menerjemahkan secara offline. Teks Anda tidak pernah meninggalkan perangkat, tetapi Google menerima statistik penggunaan (jenis perangkat, versi app, pasangan bahasa, error).",
   "translate.placeholder.result": "Terjemahan muncul di sini",
   "translate.recent": "Terbaru",
   "translate.translating": "Menerjemahkan",

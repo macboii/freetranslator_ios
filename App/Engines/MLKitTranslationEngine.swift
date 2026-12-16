@@ -75,7 +75,9 @@ final class MLKitTranslationEngine: TranslationEngine {
         // First ML Kit use: from here on the SDK may send usage metrics (disclosed before download).
         defaults.set(true, forKey: Self.activatedKey)
         let translator = translator(for: pair)
-        let conditions = ModelDownloadConditions(allowsCellularAccess: false, allowsBackgroundDownloading: true)
+        // Mobile data too (user decision 2026-12-16): tapping Download is the consent, and travellers
+        // on roaming or eSIM often have no Wi-Fi; Wi-Fi-only downloads waited forever.
+        let conditions = ModelDownloadConditions(allowsCellularAccess: true, allowsBackgroundDownloading: true)
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             translator.downloadModelIfNeeded(with: conditions) { error in
                 if let error {

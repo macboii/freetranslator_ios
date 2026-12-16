@@ -25033,73 +25033,73 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This language uses Google ML Kit. Download once (about 30 MB, Wi-Fi) to translate offline. Your text never leaves the device, but Google receives usage statistics (device type, app version, language pair, errors)."
+            "value": "This language uses Google ML Kit. Download once (about 30 MB) to translate offline. Your text never leaves the device, but Google receives usage statistics (device type, app version, language pair, errors)."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 언어는 Google ML Kit 번역을 써요. 한 번 받으면(약 30MB, Wi-Fi) 인터넷 없이 번역돼요. 번역 내용은 기기 밖으로 나가지 않지만, Google이 사용 통계(기기 종류, 앱 버전, 언어 쌍, 오류)를 받아요."
+            "value": "이 언어는 Google ML Kit 번역을 써요. 한 번 받으면(약 30MB) 인터넷 없이 번역돼요. 번역 내용은 기기 밖으로 나가지 않지만, Google이 사용 통계(기기 종류, 앱 버전, 언어 쌍, 오류)를 받아요."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "この言語は Google ML Kit を使用します。一度取得 (約30MB、Wi-Fi) すれば、オフラインで翻訳できます。テキストがデバイスの外に出ることはありませんが、Google が使用状況の統計 (デバイスの種類、アプリのバージョン、言語ペア、エラー) を受信します。"
+            "value": "この言語は Google ML Kit を使用します。一度取得 (約30MB) すれば、オフラインで翻訳できます。テキストがデバイスの外に出ることはありませんが、Google が使用状況の統計 (デバイスの種類、アプリのバージョン、言語ペア、エラー) を受信します。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "此语言使用 Google ML Kit。下载一次 (约 30 MB，请使用 Wi-Fi) 即可离线翻译。你的文字不会离开设备，但 Google 会收到使用统计数据 (设备类型、App 版本、语言组合、错误)。"
+            "value": "此语言使用 Google ML Kit。下载一次 (约 30 MB) 即可离线翻译。你的文字不会离开设备，但 Google 会收到使用统计数据 (设备类型、App 版本、语言组合、错误)。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "此語言使用 Google ML Kit。下載一次 (約 30 MB，使用 Wi-Fi) 即可離線翻譯。您的文字不會離開裝置，但 Google 會收到使用統計資料 (裝置類型、App 版本、語言組合、錯誤)。"
+            "value": "此語言使用 Google ML Kit。下載一次 (約 30 MB) 即可離線翻譯。您的文字不會離開裝置，但 Google 會收到使用統計資料 (裝置類型、App 版本、語言組合、錯誤)。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este idioma usa o Google ML Kit. Baixe uma vez (cerca de 30 MB, Wi-Fi) para traduzir off-line. Seu texto nunca sai do aparelho, mas o Google recebe estatísticas de uso (tipo de aparelho, versão do app, par de idiomas, erros)."
+            "value": "Este idioma usa o Google ML Kit. Baixe uma vez (cerca de 30 MB) para traduzir off-line. Seu texto nunca sai do aparelho, mas o Google recebe estatísticas de uso (tipo de aparelho, versão do app, par de idiomas, erros)."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este idioma usa Google ML Kit. Descárgalo una vez (unos 30 MB, con Wi-Fi) para traducir sin conexión. Tu texto nunca sale del dispositivo, pero Google recibe estadísticas de uso (tipo de dispositivo, versión de la app, par de idiomas, errores)."
+            "value": "Este idioma usa Google ML Kit. Descárgalo una vez (unos 30 MB) para traducir sin conexión. Tu texto nunca sale del dispositivo, pero Google recibe estadísticas de uso (tipo de dispositivo, versión de la app, par de idiomas, errores)."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diese Sprache nutzt Google ML Kit. Lade sie einmal herunter (ca. 30 MB, WLAN), um offline zu übersetzen. Dein Text verlässt das Gerät nie, aber Google erhält Nutzungsstatistiken (Gerätetyp, App-Version, Sprachpaar, Fehler)."
+            "value": "Diese Sprache nutzt Google ML Kit. Lade sie einmal herunter (ca. 30 MB), um offline zu übersetzen. Dein Text verlässt das Gerät nie, aber Google erhält Nutzungsstatistiken (Gerätetyp, App-Version, Sprachpaar, Fehler)."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cette langue utilise Google ML Kit. Téléchargez-la une fois (environ 30 Mo, Wi-Fi) pour traduire hors ligne. Votre texte ne quitte jamais l’appareil, mais Google reçoit des statistiques d’utilisation (type d’appareil, version de l’app, paire de langues, erreurs)."
+            "value": "Cette langue utilise Google ML Kit. Téléchargez-la une fois (environ 30 Mo) pour traduire hors ligne. Votre texte ne quitte jamais l’appareil, mais Google reçoit des statistiques d’utilisation (type d’appareil, version de l’app, paire de langues, erreurs)."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ngôn ngữ này dùng Google ML Kit. Tải một lần (khoảng 30 MB, qua Wi-Fi) để dịch ngoại tuyến. Văn bản của bạn không bao giờ rời khỏi thiết bị, nhưng Google nhận được số liệu thống kê sử dụng (loại thiết bị, phiên bản ứng dụng, cặp ngôn ngữ, lỗi)."
+            "value": "Ngôn ngữ này dùng Google ML Kit. Tải một lần (khoảng 30 MB) để dịch ngoại tuyến. Văn bản của bạn không bao giờ rời khỏi thiết bị, nhưng Google nhận được số liệu thống kê sử dụng (loại thiết bị, phiên bản ứng dụng, cặp ngôn ngữ, lỗi)."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ภาษานี้ใช้ Google ML Kit ดาวน์โหลดครั้งเดียว (ประมาณ 30 MB ผ่าน Wi-Fi) เพื่อแปลแบบออฟไลน์ ข้อความของคุณจะไม่ออกจากอุปกรณ์ แต่ Google จะได้รับสถิติการใช้งาน (ประเภทอุปกรณ์ เวอร์ชันแอป คู่ภาษา ข้อผิดพลาด)"
+            "value": "ภาษานี้ใช้ Google ML Kit ดาวน์โหลดครั้งเดียว (ประมาณ 30 MB) เพื่อแปลแบบออฟไลน์ ข้อความของคุณจะไม่ออกจากอุปกรณ์ แต่ Google จะได้รับสถิติการใช้งาน (ประเภทอุปกรณ์ เวอร์ชันแอป คู่ภาษา ข้อผิดพลาด)"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bahasa ini menggunakan Google ML Kit. Unduh sekali (sekitar 30 MB, Wi-Fi) untuk menerjemahkan secara offline. Teks Anda tidak pernah meninggalkan perangkat, tetapi Google menerima statistik penggunaan (jenis perangkat, versi app, pasangan bahasa, error)."
+            "value": "Bahasa ini menggunakan Google ML Kit. Unduh sekali (sekitar 30 MB) untuk menerjemahkan secara offline. Teks Anda tidak pernah meninggalkan perangkat, tetapi Google menerima statistik penggunaan (jenis perangkat, versi app, pasangan bahasa, error)."
           }
         }
       }

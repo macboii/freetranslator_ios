@@ -153,7 +153,7 @@
   "translate.input.placeholder": "Nhập văn bản",
   "translate.needsDownload %@": "Cần tải %@ về",
   "translate.needsDownload.detail": "Tải một lần và dịch không cần internet.",
-  "translate.needsDownload.mlKit": "Ngôn ngữ này dùng Google ML Kit. Tải một lần (khoảng 30 MB, qua Wi-Fi) để dịch ngoại tuyến. Văn bản của bạn không bao giờ rời khỏi thiết bị, nhưng Google nhận được số liệu thống kê sử dụng (loại thiết bị, phiên bản ứng dụng, cặp ngôn ngữ, lỗi).",
+  "translate.needsDownload.mlKit": "Ngôn ngữ này dùng Google ML Kit. Tải một lần (khoảng 30 MB) để dịch ngoại tuyến. Văn bản của bạn không bao giờ rời khỏi thiết bị, nhưng Google nhận được số liệu thống kê sử dụng (loại thiết bị, phiên bản ứng dụng, cặp ngôn ngữ, lỗi).",
   "translate.placeholder.result": "Bản dịch hiển thị ở đây",
   "translate.recent": "Gần đây",
   "translate.translating": "Đang dịch",

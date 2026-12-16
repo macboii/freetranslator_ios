@@ -16,8 +16,11 @@ final class AppStoreScreenshotUITests: XCTestCase {
     }
 
     func testScreenshots() throws {
-        let requested = ProcessInfo.processInfo.environment["SHOT_LANGS"]?.split(separator: " ").map(String.init)
-        for language in requested ?? Self.allLanguages {
+        // On demand only: it needs a device with network and takes about 20 minutes.
+        guard let requested = ProcessInfo.processInfo.environment["SHOT_LANGS"]?.split(separator: " ").map(String.init) else {
+            throw XCTSkip("Set TEST_RUNNER_SHOT_LANGS to shoot App Store screenshots")
+        }
+        for language in requested.contains("all") ? Self.allLanguages : requested {
             shoot(language)
         }
     }
@@ -42,7 +45,7 @@ final class AppStoreScreenshotUITests: XCTestCase {
         app.launch()
 
         // 1. Home: a question translated (seeding downloads models on the first run).
-        guard app.staticTexts["result.primary"].waitForExistence(timeout: 150) else {
+        guard app.staticTexts["result.primary"].waitForExistence(timeout: 200) else {
             save("0_stuck")
             XCTFail("\(language): no result")
             return

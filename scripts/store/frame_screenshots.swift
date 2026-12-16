@@ -167,7 +167,9 @@ var written = 0
 for (locale, list) in captions.sorted(by: { $0.key < $1.key }) where only?.contains(locale) ?? true {
     let folder = out.appending(path: locale)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-    let source = raw.appending(path: uiLanguage(locale))
+    // A UI language not shot yet falls back to the English screens.
+    var source = raw.appending(path: uiLanguage(locale))
+    if !FileManager.default.fileExists(atPath: source.path) { source = raw.appending(path: "en") }
     for (index, name) in screens.enumerated() where index < list.count {
         let file = source.appending(path: "\(name).png")
         guard let image = NSImage(contentsOf: file) else { continue }

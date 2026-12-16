@@ -153,7 +153,7 @@
   "translate.input.placeholder": "翻訳するテキストを入力",
   "translate.needsDownload %@": "%@の取得が必要です",
   "translate.needsDownload.detail": "一度取得すれば、インターネットなしで翻訳できます。",
-  "translate.needsDownload.mlKit": "この言語は Google ML Kit を使用します。一度取得 (約30MB、Wi-Fi) すれば、オフラインで翻訳できます。テキストがデバイスの外に出ることはありませんが、Google が使用状況の統計 (デバイスの種類、アプリのバージョン、言語ペア、エラー) を受信します。",
+  "translate.needsDownload.mlKit": "この言語は Google ML Kit を使用します。一度取得 (約30MB) すれば、オフラインで翻訳できます。テキストがデバイスの外に出ることはありませんが、Google が使用状況の統計 (デバイスの種類、アプリのバージョン、言語ペア、エラー) を受信します。",
   "translate.placeholder.result": "翻訳結果がここに表示されます",
   "translate.recent": "最近の翻訳",
   "translate.translating": "翻訳中",

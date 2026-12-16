@@ -153,7 +153,7 @@
   "translate.input.placeholder": "輸入文字",
   "translate.needsDownload %@": "需要下載%@",
   "translate.needsDownload.detail": "下載一次，就能不用網路翻譯。",
-  "translate.needsDownload.mlKit": "此語言使用 Google ML Kit。下載一次 (約 30 MB，使用 Wi-Fi) 即可離線翻譯。您的文字不會離開裝置，但 Google 會收到使用統計資料 (裝置類型、App 版本、語言組合、錯誤)。",
+  "translate.needsDownload.mlKit": "此語言使用 Google ML Kit。下載一次 (約 30 MB) 即可離線翻譯。您的文字不會離開裝置，但 Google 會收到使用統計資料 (裝置類型、App 版本、語言組合、錯誤)。",
   "translate.placeholder.result": "譯文會顯示在這裡",
   "translate.recent": "最近翻譯",
   "translate.translating": "正在翻譯",

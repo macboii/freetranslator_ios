@@ -153,7 +153,7 @@
   "translate.input.placeholder": "Text eingeben",
   "translate.needsDownload %@": "%@ muss geladen werden",
   "translate.needsDownload.detail": "Einmal laden und ohne Internet übersetzen.",
-  "translate.needsDownload.mlKit": "Diese Sprache nutzt Google ML Kit. Lade sie einmal herunter (ca. 30 MB, WLAN), um offline zu übersetzen. Dein Text verlässt das Gerät nie, aber Google erhält Nutzungsstatistiken (Gerätetyp, App-Version, Sprachpaar, Fehler).",
+  "translate.needsDownload.mlKit": "Diese Sprache nutzt Google ML Kit. Lade sie einmal herunter (ca. 30 MB), um offline zu übersetzen. Dein Text verlässt das Gerät nie, aber Google erhält Nutzungsstatistiken (Gerätetyp, App-Version, Sprachpaar, Fehler).",
   "translate.placeholder.result": "Übersetzung erscheint hier",
   "translate.recent": "Zuletzt",
   "translate.translating": "Übersetzung läuft",

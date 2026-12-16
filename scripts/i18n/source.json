@@ -1301,8 +1301,8 @@
    "en": "Download once and translate without internet."
   },
   "translate.needsDownload.mlKit": {
-   "ko": "이 언어는 Google ML Kit 번역을 써요. 한 번 받으면(약 30MB, Wi-Fi) 인터넷 없이 번역돼요. 번역 내용은 기기 밖으로 나가지 않지만, Google이 사용 통계(기기 종류, 앱 버전, 언어 쌍, 오류)를 받아요.",
-   "en": "This language uses Google ML Kit. Download once (about 30 MB, Wi-Fi) to translate offline. Your text never leaves the device, but Google receives usage statistics (device type, app version, language pair, errors)."
+   "ko": "이 언어는 Google ML Kit 번역을 써요. 한 번 받으면(약 30MB) 인터넷 없이 번역돼요. 번역 내용은 기기 밖으로 나가지 않지만, Google이 사용 통계(기기 종류, 앱 버전, 언어 쌍, 오류)를 받아요.",
+   "en": "This language uses Google ML Kit. Download once (about 30 MB) to translate offline. Your text never leaves the device, but Google receives usage statistics (device type, app version, language pair, errors)."
   },
   "translate.placeholder.result": {
    "ko": "번역 결과가 여기에 나타나요",

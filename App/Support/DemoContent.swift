@@ -1,4 +1,5 @@
 import AVFoundation
+import os
 import UIKit
 import FTCore
 
@@ -18,7 +19,9 @@ enum DemoContent {
     static func seed(_ environment: AppEnvironment) async {
         let native = language, foreign = target
         let lines = phrases[native.code] ?? phrases["en"]!
-        // The home screen first: it is the first screenshot, and nothing below may hold it up.
+        // The home screen first: it is the first screenshot, and nothing below may hold it up. Translating
+        // it once here downloads the ML Kit model when Apple's languages are not on the device.
+        _ = await translate(lines.home, LanguagePair(source: native, target: foreign), environment, timeout: 120)
         environment.translate.inputText = lines.home
         environment.translate.translateNow()
 
@@ -57,18 +60,25 @@ enum DemoContent {
         }
     }
 
-    /// A seed step that hangs (a model that never answers) is skipped instead of stalling the rest.
+    /// A seed step that hangs (a model download that never starts) is left behind instead of stalling the rest.
+    /// Not a task group: leaving one waits for every child, including the one that hangs.
     private static func withTimeout<T: Sendable>(_ seconds: Double, _ work: @escaping @MainActor () async -> T) async -> T? {
-        await withTaskGroup(of: T?.self) { group in
-            group.addTask { await work() }
-            group.addTask {
-                try? await Task.sleep(for: .seconds(seconds))
-                return nil
+        await withCheckedContinuation { (continuation: CheckedContinuation<T?, Never>) in
+            let once = Once()
+            Task { @MainActor in
+                let value = await work()
+                if once.claim() { continuation.resume(returning: value) }
             }
-            let first = await group.next() ?? nil
-            group.cancelAll()
-            return first
+            Task {
+                try? await Task.sleep(for: .seconds(seconds))
+                if once.claim() { continuation.resume(returning: nil) }
+            }
         }
+    }
+
+    private final class Once: Sendable {
+        private let taken = OSAllocatedUnfairLock(initialState: false)
+        func claim() -> Bool { taken.withLock { taken in defer { taken = true }; return !taken } }
     }
 
     /// A silent audio file of the recording's length, so its screen shows the player as after a real one.
@@ -87,9 +97,10 @@ enum DemoContent {
     static var lookupWord: String { target == .english ? "design" : "デザイン" }
 
     /// Installed engines first; ML Kit downloads its model without any UI when needed.
-    private static func translate(_ text: String, _ pair: LanguagePair,
-                                  _ environment: AppEnvironment) async -> (String, Engine)? {
-        await withTimeout(25) { await translateNow(text, pair, environment) } ?? nil
+    /// The first translation of a language may download its ML Kit model (about 30 MB), so it waits longer.
+    private static func translate(_ text: String, _ pair: LanguagePair, _ environment: AppEnvironment,
+                                  timeout: Double = 25) async -> (String, Engine)? {
+        await withTimeout(timeout) { await translateNow(text, pair, environment) } ?? nil
     }
 
     private static func translateNow(_ text: String, _ pair: LanguagePair,
@@ -180,7 +191,7 @@ enum DemoContent {
                       history: ["Deux billets pour l'aéroport, s'il vous plaît.", "Je peux payer par carte ?",
                                 "J'ai réservé une table pour deux à 19 heures."],
                       recordingTitle: "Cours de design thinking"),
-        "vi": Phrases(home: "Gần đây có hiệu thuốc nào mở cửa muộn không?",
+        "vi": Phrases(home: "Gần đây có nhà thuốc nào mở cửa đến khuya không?",
                       history: ["Cho tôi hai vé đi sân bay.", "Tôi có thể trả bằng thẻ không?",
                                 "Tôi đã đặt bàn cho hai người lúc 7 giờ."],
                       recordingTitle: "Bài giảng Tư duy thiết kế"),
@@ -211,6 +222,6 @@ enum DemoContent {
     ]
 
     /// Concrete words: a single word without context translates reliably only when it has one meaning.
-    static let englishWords = ["breakfast", "airport", "pharmacy", "receipt", "allergy"]
-    static let japaneseWords = ["朝食", "空港", "薬局", "領収書", "アレルギー"]
+    static let englishWords = ["breakfast", "airport", "pharmacy", "passport", "allergy"]
+    static let japaneseWords = ["朝食", "空港", "薬局", "パスポート", "アレルギー"]
 }
