@@ -236,3 +236,21 @@ Google Translate: https://cloud.google.com/translate
   - 대표 언어(ko, en, ja)부터 만들고, 나머지는 영어 영상을 쓴다.
 - [ ] iPhone Duo 스크린샷 — 해당 기기 사용자가 늘면 추가(선택)
 - [ ] pt-BR 스크린샷·헤더 재촬영(포르투갈어 화면)
+
+## 8. 출시와 웹사이트 (2026-12-19 기준)
+
+- **출시:** 1.0이 2026-12-17 App Store에 나왔다. 무료, iOS 18 이상, 카테고리 생산성. 앱 ID `6847429872`.
+  - 한국: https://apps.apple.com/kr/app/id6847429872
+  - 미국: https://apps.apple.com/us/app/id6847429872
+  - 개발자 페이지: https://apps.apple.com/us/developer/appscape-inc/id1532364137
+- **소개 페이지:** https://appscape.io/ko/zero-translator/ (한국 스토어 버튼), https://appscape.io/zero-translator/ (미국 스토어 버튼). '출시 예정' 문구를 내리고 상단에 다운로드 버튼을 넣었다. 홈 제품 카드도 '서비스 중 / Available now'와 App Store 링크로 바꿨다. 웹사이트만 고친 것이라 앱 재제출은 필요 없다. 원본은 `appscape_web` 저장소.
+- **개인정보 처리방침·지원 주소는 옮기지 않는다:** `/zero-translator/privacy`, `/zero-translator/support`는 App Store Connect에 등록돼 있다.
+- **검색·AI 노출(SEO·AEO):**
+  - 소개 페이지 구조화 데이터: MobileApplication(스토어 주소, 출시일, 가격 0, 생산성), FAQPage, BreadcrumbList. 지원 페이지 FAQPage.
+  - `https://appscape.io/llms.txt`: 앱 요약과 한·미 스토어 링크(AI 검색용).
+  - 검색·AI 봇(Googlebot, 네이버 Yeti, GPTBot, ClaudeBot 등)은 나라별 언어 이동을 건너뛰어 한·영 주소를 각각 그대로 읽는다. 일반 방문자는 한국이면 `/ko/`로 간다.
+  - 모든 페이지에 링크 공유 이미지(`og:image`, 큰 카드)가 있다.
+- **남은 일:**
+  - [ ] Google Search Console·네이버 서치어드바이저에 사이트맵(https://appscape.io/sitemap.xml) 재제출, 소개 페이지 색인 요청 (직접)
+  - [ ] 평점이 쌓이면 구조화 데이터에 `aggregateRating`을 넣는다. 지금은 평가 0건이라 넣지 않는다(꾸며 넣기 금지). 이게 있어야 Google 앱 리치 결과가 나온다.
+  - [ ] 앱 설명·기능이 바뀌면 소개 페이지 한·영, FAQ, `llms.txt`를 같이 고친다.
